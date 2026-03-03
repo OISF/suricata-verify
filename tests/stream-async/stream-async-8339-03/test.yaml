@@ -1,0 +1,25 @@
+requires:
+  min-version: 9
+
+args:
+- --set stream.async-oneside=true
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        flow.pkts_toserver: 1
+        flow.pkts_toclient: 1
+        tcp.state: syn_sent
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.flow.tcp: 1
+        stats.tcp.asymmetric_sessions: 0
