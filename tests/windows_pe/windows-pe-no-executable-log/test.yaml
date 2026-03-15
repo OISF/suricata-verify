@@ -1,0 +1,31 @@
+requires:
+  min-version: 9.0
+
+pcap: ../windows-pe-import/input.pcap
+
+args:
+- -k none
+
+checks:
+# The rule matches both PEs.
+- filter:
+    count: 2
+    match:
+      event_type: alert
+      alert.signature_id: 1
+# The fileinfo events leave the executable object out...
+- filter:
+    count: 2
+    match:
+      event_type: fileinfo
+      not-has-key: executable
+- filter:
+    count: 0
+    match:
+      has-key: executable
+# ...while the alerts, which have their own option, still carry it.
+- filter:
+    count: 2
+    match:
+      event_type: alert
+      has-key: files[0].executable.arch
