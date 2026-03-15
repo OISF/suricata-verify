@@ -1,0 +1,27 @@
+requires:
+  min-version: 9.0
+
+pcap: ../windows-pe-import/input.pcap
+
+args:
+- -k none
+
+checks:
+- filter:
+    count: 2
+    match:
+      event_type: alert
+      alert.signature_id: 1
+# The alerts leave the executable object out of their files array...
+- filter:
+    count: 2
+    match:
+      event_type: alert
+      has-key: files[0].filename
+      not-has-key: files[0].executable
+# ...while the fileinfo events, which have their own option, still carry it.
+- filter:
+    count: 2
+    match:
+      event_type: fileinfo
+      has-key: executable.arch
