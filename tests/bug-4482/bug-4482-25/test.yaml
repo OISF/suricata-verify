@@ -1,0 +1,34 @@
+requires:
+  min-version: 9
+
+# A DNS response with exactly 1024 names in all four sections: one
+# question, 300 answers, 300 names in the authority section and 423 in
+# the additional section. The authority and additional sections hold NS
+# records, with two names each, and A records. The last name is
+# inspected and no event is raised.
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: dns
+        dns.type: response
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 2260019
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: detect.TOO_MANY_BUFFERS

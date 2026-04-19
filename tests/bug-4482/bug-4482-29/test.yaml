@@ -1,0 +1,23 @@
+requires:
+  min-version: 9
+
+args:
+- --simulate-ips
+- --set app-layer.protocols.http.libhtp.default-config.swf-decompression.enabled=yes
+
+# A valid CWS file in IPS mode. The first packet ends after the 8-byte SWF
+# header. The file decompresses and raises no event.
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly

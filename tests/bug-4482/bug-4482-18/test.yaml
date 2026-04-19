@@ -1,0 +1,16 @@
+requires:
+  min-version: 9
+
+pcap: ../bug-4482-01/input.pcap
+
+args:
+- --strict-rule-keywords=all
+
+# The rule names an event from the other keyword's set, so it fails to
+# load in strict mode.
+exit-code: 1
+
+checks:
+  - shell:
+      args: grep -c "doesn't have event\|unknown detect engine event" suricata.log
+      expect: 1

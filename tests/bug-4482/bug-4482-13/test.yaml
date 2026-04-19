@@ -1,0 +1,24 @@
+requires:
+  min-version: 9
+
+args:
+- --set app-layer.protocols.http.libhtp.default-config.swf-decompression.enabled=yes
+
+# A ZWS (LZMA) file with invalid LZMA properties. The LZMA library
+# reports this as an I/O error.
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2260013
+        tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.event: file.LZMA_IO_ERROR
+  - filter:
+      count: 2
+      match:
+        event_type: alert

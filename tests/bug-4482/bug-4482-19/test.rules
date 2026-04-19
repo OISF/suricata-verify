@@ -1,0 +1,3 @@
+alert dns any any -> any any (msg:"last name, prefilter"; dns.response.rrname; content:"lastname"; sid:1;)
+alert dns any any -> any any (msg:"last name, no prefilter"; dns.response.rrname; pcre:"/^lastname/"; sid:2;)
+alert ip any any -> any any (msg:"SURICATA Detect too many buffers"; detect-event:TOO_MANY_BUFFERS; classtype:protocol-command-decode; sid:2260019; rev:1;)
