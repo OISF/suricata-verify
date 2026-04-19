@@ -1,0 +1,31 @@
+requires:
+  min-version: 9
+
+# A DNS response with exactly 1024 names: one question and 1023 A
+# records. The last name is inspected and no event is raised.
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: dns
+        dns.type: response
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 2260019
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: detect.TOO_MANY_BUFFERS

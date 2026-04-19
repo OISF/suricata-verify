@@ -1,0 +1,21 @@
+requires:
+  min-version: 9
+
+# A DNS query with 1025 questions: one more name than the 1024 buffers
+# of one type that a transaction can have inspected.
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2260019
+        tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.event: detect.TOO_MANY_BUFFERS
+  - filter:
+      count: 1
+      match:
+        event_type: alert

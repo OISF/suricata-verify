@@ -1,0 +1,26 @@
+requires:
+  min-version: 9
+
+args:
+- --set app-layer.protocols.http.libhtp.default-config.swf-decompression.enabled=yes
+
+# Two pipelined responses in one TCP segment: a corrupt SWF (tx 0)
+# followed by a plain text body (tx 1). The file decoder event raised
+# while inspecting tx 0 must not match tx 1.
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.event: file.Z_DATA_ERROR

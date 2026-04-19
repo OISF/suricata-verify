@@ -1,0 +1,17 @@
+requires:
+  min-version: 9
+
+pcap: ../bug-4482-01/input.pcap
+
+# In strict mode an unknown event name fails the rule load.
+args:
+- --strict-rule-keywords=all
+
+checks:
+  # All 13 file decoder event rules and 2 detect-event rules load. No
+  # alerts: SWF decompression is disabled, and nothing in this pcap
+  # raises a detect engine event.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
