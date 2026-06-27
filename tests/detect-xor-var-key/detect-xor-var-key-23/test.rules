@@ -1,0 +1,1 @@
+alert http any any -> any any (msg:"XOR var key from the same buffer"; http.request_body; byte_extract:1,0,xkey; xor:offset 1,var xkey; content:"SECRET"; sid:1;)

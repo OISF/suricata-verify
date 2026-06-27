@@ -1,0 +1,29 @@
+requires:
+  min-version: 9
+
+pcap: ../detect-xor-var-key-01/input.pcap
+
+args:
+  - -k none
+
+checks:
+  # prefilter or fast_pattern on a content in the transformed buffer is
+  # ignored with a warning, and each rule is still inspected and alerts.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 3
+  - shell:
+      args: grep -c "fast_pattern or prefilter is ignored" suricata.log | xargs
+      expect: 3
