@@ -1,0 +1,3 @@
+alert http any any -> any any (msg:"XOR var prefilter ignored"; http.uri; byte_extract:1,1,xkey; http.request_body; xor:var xkey; content:"SECRET"; prefilter; sid:1;)
+alert http any any -> any any (msg:"XOR var fast_pattern ignored"; http.uri; byte_extract:1,1,xkey; http.request_body; xor:var xkey; content:"SECRET"; fast_pattern; sid:2;)
+alert http any any -> any any (msg:"XOR var prefilter ignored, uri fast_pattern used"; http.uri; content:"/CD/"; fast_pattern; byte_extract:1,1,xkey; http.request_body; xor:var xkey; content:"SECRET"; prefilter; sid:3;)

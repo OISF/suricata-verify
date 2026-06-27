@@ -1,0 +1,19 @@
+requires:
+  min-version: 9
+
+pcap: ../detect-xor-var-key-01/input.pcap
+
+args:
+  - -k none
+
+exit-code: 1
+
+checks:
+  - shell:
+      args: grep -c "unknown byte_extract or byte_math variable 'k'" suricata.log | xargs
+      expect: 1
+  # sid 2 loads, so the byte_extract on the packet payload is accepted and
+  # only xor:var rejects sid 1.
+  - shell:
+      args: grep -c "1 rules successfully loaded, 1 rules failed" suricata.log | xargs
+      expect: 1
