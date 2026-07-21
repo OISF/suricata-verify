@@ -1,0 +1,22 @@
+requires:
+  min-version: 9.0
+
+pcap: ../windows-pe-file-version/input.pcap
+
+args:
+- -k none
+
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      fileinfo.filename: ver_old.exe
+      executable.file_version: 6.1.7601.17514
+
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      fileinfo.filename: ver_new.exe
+      executable.file_version: 10.0.19041.1
