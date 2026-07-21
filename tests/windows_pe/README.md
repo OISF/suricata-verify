@@ -28,6 +28,10 @@ or more test directories below:
 | `section_wx`        | `windows-pe-section-wx`         | Detect Write+Execute sections        |
 | `export_name`       | `windows-pe-export-name`        | PE export directory DLL name         |
 | *(DLL import)*      | `windows-pe-import`             | Match imported DLL names             |
+| `signature`/`cert_*`| `windows-pe-signature`          | Authenticode signing-certificate identity |
+| `cert_*` (chain)    | `windows-pe-multicert`          | Signer (leaf) resolution in a cert chain |
+| `cert_*` (large)    | `windows-pe-large-signed`       | Buffering config for large signed files |
+| `file_version`      | `windows-pe-file-version`       | FileVersion from the VERSIONINFO resource |
 | *(combined)*        | `windows-pe-combined`           | Multiple options in one keyword      |
 | *(combined)*        | `windows-pe-new-fields-combined`| Combined new-field checks            |
 | *(bare keyword)*    | `windows-pe-valid`              | Match a 1024-byte PE32 file          |
@@ -41,6 +45,15 @@ or more test directories below:
 | `num_imports`/`num_exports` | `windows-pe-tables-past-data` | Counts whose table is past the data Suricata keeps |
 | *(logging)*         | `windows-pe-no-executable-log`  | `executable: no` in the eve files output |
 | *(logging)*         | `windows-pe-no-executable-log-alert` | `executable: no` in the eve alert output |
+| *(logging)*         | `windows-pe-header-only-file-version`| FileVersion from a header-only rule |
+| *(no file.data)*    | `windows-pe-ungated`            | Rules inspected while the file arrives |
+
+The signing-certificate options are `signature` (presence flag),
+`cert_thumbprint`, `cert_serial`, `cert_subject`, and `cert_issuer`; the
+certificate identity is matched but not cryptographically verified. Because the
+certificate table and `VERSIONINFO` resource sit near the end of a PE, `cert_*`
+and `file_version` match only once the buffer that starts at offset 0 reaches
+that data; see `windows-pe-large-signed` for the buffering settings this needs.
 
 ## Test Structure
 
