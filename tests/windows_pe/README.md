@@ -32,6 +32,7 @@ or more test directories below:
 | `cert_*` (chain)    | `windows-pe-multicert`          | Signer (leaf) resolution in a cert chain |
 | `cert_*` (large)    | `windows-pe-large-signed`       | Buffering config for large signed files |
 | `file_version`      | `windows-pe-file-version`       | FileVersion from the VERSIONINFO resource |
+| `version_info`      | `windows-pe-version-info`       | VERSIONINFO StringFileInfo strings (substring/regex) |
 | *(combined)*        | `windows-pe-combined`           | Multiple options in one keyword      |
 | *(combined)*        | `windows-pe-new-fields-combined`| Combined new-field checks            |
 | *(bare keyword)*    | `windows-pe-valid`              | Match a 1024-byte PE32 file          |
@@ -51,9 +52,10 @@ or more test directories below:
 The signing-certificate options are `signature` (presence flag),
 `cert_thumbprint`, `cert_serial`, `cert_subject`, and `cert_issuer`; the
 certificate identity is matched but not cryptographically verified. Because the
-certificate table and `VERSIONINFO` resource sit near the end of a PE, `cert_*`
-and `file_version` match only once the buffer that starts at offset 0 reaches
-that data; see `windows-pe-large-signed` for the buffering settings this needs.
+certificate table and `VERSIONINFO` resource sit near the end of a PE,
+`cert_*`, `file_version` and `version_info` match only once the buffer that
+starts at offset 0 reaches that data; see `windows-pe-large-signed` for the
+buffering settings this needs.
 
 ## Test Structure
 
