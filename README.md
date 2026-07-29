@@ -136,6 +136,10 @@ skip:
   # Skip a test if a feature is present, with a message that is logged.
   - feature: HAVE_LUA
     msg: eve dns v1 not supported by rust
+  # Skip a test if any of the environment variables is set.
+  - env:
+      - SV_LANDLOCK
+    msg: not supported with Landlock
 
 # Add additional arguments to Suricata.
 args:
