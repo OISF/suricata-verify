@@ -307,6 +307,7 @@ class SuricataConfig:
         self.config = {}
         # a veth pair
         self.interface = None
+        self.extra_set = []
         self.load_build_info()
 
     def load_build_info(self):
@@ -858,6 +859,12 @@ class TestRunner:
 
         args += ["-c", self.get_suricata_yaml_path()]
 
+        # Extra command line arguments provided on the run.py command
+        # line. Added late so they take precedence over the values set
+        # above.
+        for keyvalue in self.suricata_config.extra_set:
+            args += ["--set", keyvalue]
+
         # Find pcaps.
         if self.suricata_config.interface != None:
             args += ["-i", self.suricata_config.interface+"_rx"]
@@ -1062,6 +1069,9 @@ def main():
                         help="Outputs to custom directory")
     parser.add_argument("--valgrind", dest="valgrind", action="store_true",
                         help="Run tests in with valgrind")
+    parser.add_argument("--set", dest="extra_set", action="append", default=[],
+                        metavar="KEY=VALUE",
+                        help="Pass --set KEY=VALUE to Suricata (may be used multiple times)")
     parser.add_argument("--self-test", action="store_true",
                         help="Run self tests")
     parser.add_argument("--debug-failed", dest="debugfailed", action="store_true",
@@ -1132,6 +1142,7 @@ def main():
             print("error: suricatasc binary is missing")
 
     suricata_config.valgrind = args.valgrind
+    suricata_config.extra_set = args.extra_set
     tdir = os.path.join(TOPDIR, "tests")
     if args.replay:
         # We use one interface, so we cannot have parallel jobs
