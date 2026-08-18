@@ -1,0 +1,22 @@
+requires:
+  min-version: 9.0
+
+pcap: ../ftp-memcap-response-line/ftp-memcap-response-line.pcap
+
+args:
+  - -k none
+  - --set app-layer.protocols.ftp.memcap=0
+
+checks:
+  # 0 means unlimited, so the 3000 byte reply that the 2048 byte memcap
+  # refuses is stored here and nothing is counted as a memcap hit.
+  - stats:
+      ftp.memuse: 0
+      ftp.memcap: 0
+
+  - filter:
+      count: 1
+      match:
+        event_type: ftp
+        ftp.command: USER
+        ftp.completion_code[0]: "331"

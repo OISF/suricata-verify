@@ -1,0 +1,43 @@
+requires:
+  min-version: 9.0
+pcap: false
+
+args:
+  - --set app-layer.protocols.ftp.memcap=10mb
+
+unix-commands:
+  - "memcap-show ftp"
+  - "memcap-set ftp 32mb"
+  - "memcap-show ftp"
+  - "memcap-set ftp 0"
+  - "memcap-show ftp"
+
+checks:
+  - filter:
+      filename: sc.json
+      count: 5
+      match:
+        return: OK
+
+  # memcap-show reports the configured limit, not the number of times the
+  # limit has been hit.
+  - shell:
+      args: 'grep -c "value.:.10mb" sc.json | xargs'
+      expect: 1
+
+  # memcap-set changes the limit that is enforced, and memcap-show sees it.
+  - shell:
+      args: 'grep -c "updated: 33554432" sc.json | xargs'
+      expect: 1
+  - shell:
+      args: 'grep -c "value.:.32mb" sc.json | xargs'
+      expect: 1
+
+  # 0 is accepted and means unlimited, as it does for the HTTP and stream
+  # memcaps.
+  - shell:
+      args: 'grep -c "updated: 0 (unlimited)" sc.json | xargs'
+      expect: 1
+  - shell:
+      args: 'grep -c "value.:.unlimited" sc.json | xargs'
+      expect: 1
