@@ -1,0 +1,25 @@
+# POC: mixing regular http keywords with frame based http detection
+# (tx-child frame model). Every rule below combines a regular app-layer
+# part with a frame part; both parts must match for an alert.
+#
+# All positive rules mix a response (to-client) app keyword with the
+# response frame (also to-client), i.e. the regular part and the frame
+# part are in the same direction. Cross-direction mixing (e.g. a request
+# keyword + the response frame) is a known POC limitation.
+
+# response content-type + response frame content (flow 1)
+alert http any any -> any any (http.content_type; content:"text/html"; frame:http1.response; content:"POCEND1"; sid:100; rev:1;)
+
+# response content-type + response frame content (flow 2)
+alert http any any -> any any (http.content_type; content:"text/html"; frame:http1.response; content:"POCEND2"; sid:101; rev:1;)
+
+# response content-type + response frame content, marker mid-body (flow 3)
+alert http any any -> any any (http.content_type; content:"text/html"; frame:http1.response; content:"MIDMARK3"; sid:102; rev:1;)
+
+# negative: regular part matches on every flow, but the frame content is
+# absent -> no alert expected
+alert http any any -> any any (http.content_type; content:"text/html"; frame:http1.response; content:"NOSUCHMARKER"; sid:103; rev:1;)
+
+# negative: frame content is present (flow 1), but the regular part
+# (method POST) can't match (requests are GET) -> no alert expected
+alert http any any -> any any (http.method; content:"POST"; frame:http1.response; content:"POCEND1"; sid:104; rev:1;)
