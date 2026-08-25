@@ -1,0 +1,41 @@
+requires:
+  min-version: 9
+  # DTLS support only exists from the branch that adds it, so skip
+  # where the protocol is not there (probe as other tests do).
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.version: "DTLS 1.0"
+        dtls.sni: "dtls.example.com"
+        dtls.ja3.hash: "1af412ecdee4d6abb0fe11eed6484b0f"
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        pcap_cnt: 1
+        pkt_src: wire/pcap
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444
+  - filter:
+      count: 1
+      match:
+        app_proto: dtls
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        event_type: flow
+        flow.age: 0
+        flow.alerted: false
+        flow.bytes_toclient: 0
+        flow.bytes_toserver: 209
+        flow.pkts_toclient: 0
+        flow.pkts_toserver: 1
+        flow.reason: shutdown
+        flow.state: new
+        flow.tx_cnt: 1
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444
