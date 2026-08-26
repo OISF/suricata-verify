@@ -1,0 +1,90 @@
+requires:
+  min-version: 9
+  # DTLS support only exists from the branch that adds it, so skip
+  # where the protocol is not there (probe as other tests do).
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+
+checks:
+  # The fragmented ClientHello is reassembled and logged once, when
+  # the second fragment arrives (pcap_cnt 2).
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.version: "DTLS 1.2"
+        dtls.sni: "dtls.example.com"
+        dtls.ja3.hash: "ed1c575f772ee025b8b89903605afd19"
+        dtls.alpn[0]: "dtls-example"
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        pcap_cnt: 2
+        pkt_src: wire/pcap
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444
+  # The HelloVerifyRequest: a complete handshake message whose body
+  # is not parsed, logged with the version only.
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.version: "DTLS 1.2"
+        dest_ip: 10.0.0.1
+        dest_port: 33444
+        pcap_cnt: 3
+        pkt_src: wire/pcap
+        proto: UDP
+        src_ip: 10.0.0.2
+        src_port: 5060
+  # The ClientHello retransmitted after the HelloVerifyRequest reuses
+  # message sequence number 0 with a longer (cookie) body, fragmented
+  # again: it must reassemble against its own length and be logged as
+  # a complete ClientHello (same JA3, the cookie is not part of it).
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.version: "DTLS 1.2"
+        dtls.sni: "dtls.example.com"
+        dtls.ja3.hash: "ed1c575f772ee025b8b89903605afd19"
+        dtls.alpn[0]: "dtls-example"
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        pcap_cnt: 5
+        pkt_src: wire/pcap
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444
+  # The ServerHello is still parsed and logged after the retransmission
+  # round: the parser must not have been disabled by the sequence
+  # number reuse.
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.version: "DTLS 1.2"
+        dtls.ja3s.hash: "99d016ee9c198bbd95fc56c052b1387e"
+        dtls.alpn[0]: "dtls-example"
+        dest_ip: 10.0.0.1
+        dest_port: 33444
+        pcap_cnt: 6
+        pkt_src: wire/pcap
+        proto: UDP
+        src_ip: 10.0.0.2
+        src_port: 5060
+  - filter:
+      count: 1
+      match:
+        app_proto: dtls
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        event_type: flow
+        flow.age: 0
+        flow.pkts_toclient: 2
+        flow.pkts_toserver: 4
+        flow.reason: shutdown
+        flow.state: established
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444
