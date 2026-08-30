@@ -1,0 +1,18 @@
+# POC tx-child frame model: TLS PDU frames owned by the (single)
+# transaction, frame detection runs in the transaction pass. A rule
+# mixing regular keywords with frame keywords is evaluated in the tx
+# pass, the frame part at the point the regular part fully matches.
+
+# frame-only rule: ClientHello record header (handshake, TLS 1.0/1.2
+# record version in a TLS 1.3 client hello)
+alert tls any any -> any any (msg:"tls frame only hello"; flow:to_server; frame:tls.pdu; content:"|16 03 01|"; startswith; sid:1; rev:1;)
+# mixed rule: tls.sni + frame content, both in the (single) tx
+alert tls any any -> any any (msg:"tls mixed sni"; flow:to_server; tls.sni; content:"localhost"; frame:tls.pdu; content:"localhost"; sid:2; rev:1;)
+# negative: value mismatch - the regular part matches (sni localhost),
+# the frame content is absent -> no alert
+alert tls any any -> any any (msg:"tls neg absent content"; tls.sni; content:"localhost"; frame:tls.pdu; content:"NOSUCHMARKER"; sid:3; rev:1;)
+# negative: frame type/value mismatch - the bytes exist in the PDU frames
+# (record header + payload) but the rule targets the tls.data frame
+# (record payload only), which never starts with the record header
+# bytes -> no alert
+alert tls any any -> any any (msg:"tls neg data frame type"; flow:to_server; tls.sni; content:"localhost"; frame:tls.data; content:"|17 03 03|"; startswith; sid:4; rev:1;)
