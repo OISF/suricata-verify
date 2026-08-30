@@ -1,0 +1,15 @@
+# frame-only rule: SMB1 PDU frame (tx-child), TREE_CONNECT request tree path
+alert smb any any -> any any (msg:"smb1 frame only"; flow:to_server; frame:smb1.pdu; content:"|5c|127.0.0.1|5c|IPC|24|"; sid:1; rev:1;)
+# mixed rule: regular keyword (smb_named_pipe) + frame keyword
+alert smb any any -> any any (msg:"smb1 mixed named pipe"; flow:to_server; smb_named_pipe; content:"IPC$"; frame:smb1.pdu; content:"|5c|127.0.0.1|5c|IPC|24|"; sid:2; rev:1;)
+# frame-only rule, response direction: SESSION_SETUP response machine name (UTF-16)
+alert smb any any -> any any (msg:"smb1 frame only toclient"; flow:to_client; frame:smb1.pdu; content:"|57 00 69 00 6e 00 64 00 6f 00 77 00 73|"; sid:3; rev:1;)
+
+# negative: value mismatch - smb_named_pipe matches the TREE_CONNECT tx, the
+# machine name only exists in the SESSION_SETUP response PDU frames (other
+# txs): both parts match on the flow, but never on the same tx -> no alert
+alert smb any any -> any any (msg:"smb1 neg different tx"; smb_named_pipe; content:"IPC$"; frame:smb1.pdu; content:"|57 00 69 00 6e 00 64 00 6f 00 77 00 73|"; sid:100; rev:1;)
+# negative: frame type mismatch - the rule targets the smb1.hdr frame, which
+# is not owned by a tx (legacy container), so the frame part of the tx pass
+# never sees it, even though the content exists on the same tx -> no alert
+alert smb any any -> any any (msg:"smb1 neg legacy frame type"; smb_named_pipe; content:"IPC$"; frame:smb1.hdr; content:"|ff 53 4d 42 75|"; startswith; sid:101; rev:1;)
