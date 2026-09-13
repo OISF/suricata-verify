@@ -1,0 +1,22 @@
+pcap: ../quic-ietf/input.pcap
+
+requires:
+  min-version: 9
+  features:
+    - HAVE_LUA
+    - HAVE_JA3
+
+args:
+  - -k none --set default-rule-path=.
+
+checks:
+  # The server name is in the handshake, and quic.sni matches it
+  - filter:
+      count: 1
+      match:
+        alert.signature_id: 1
+  # The same server name read from lua
+  - filter:
+      count: 1
+      match:
+        alert.signature_id: 2

@@ -1,0 +1,4 @@
+# The detect engine reads the server name of a QUIC connection
+alert quic any any -> any any (msg:"QUIC SNI read by quic.sni"; quic.sni; content:"msquic.net"; sid:1; rev:1;)
+# ... and so does a lua script, through suricata.quic
+alert ip any any -> any any (msg:"QUIC SNI read from lua"; requires: feature ja3; lua:test-quic-sni.lua; sid:2; rev:1;)
