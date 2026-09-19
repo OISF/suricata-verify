@@ -16,6 +16,11 @@ alert http any any -> any any (http.content_type; content:"text/html"; frame:htt
 # response content-type + response frame content, marker mid-body (flow 3)
 alert http any any -> any any (http.content_type; content:"text/html"; frame:http1.response; content:"MIDMARK3"; sid:102; rev:1;)
 
+# an explicit fast_pattern on the frame content: the mixed rule must stay
+# alive (the MPM is kept in the regular buffer, not the frame buffer) and
+# alert like the same rule without fast_pattern (flow 1)
+alert http any any -> any any (http.content_type; content:"text/html"; frame:http1.response; content:"POCEND1"; fast_pattern; sid:105; rev:1;)
+
 # negative: regular part matches on every flow, but the frame content is
 # absent -> no alert expected
 alert http any any -> any any (http.content_type; content:"text/html"; frame:http1.response; content:"NOSUCHMARKER"; sid:103; rev:1;)
