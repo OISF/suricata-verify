@@ -56,6 +56,14 @@ checks:
         event_type: alert
         alert.signature_id: 105
 
+  # negated-only regular content + frame content: no load-time crash, and
+  # the rule is not dead (no MPM, tx non-prefilter candidate)
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 111
+
   # the alert is attributed to the tx and carries the response frame
   - filter:
       count: 1

@@ -21,6 +21,13 @@ alert http any any -> any any (http.content_type; content:"text/html"; frame:htt
 # alert like the same rule without fast_pattern (flow 1)
 alert http any any -> any any (http.content_type; content:"text/html"; frame:http1.response; content:"POCEND1"; fast_pattern; sid:105; rev:1;)
 
+# the only positive content is in a frame buffer and the regular (uri)
+# content is negated: the rule must not hit the load-time fast-pattern
+# BUG_ON - it stays alive as a tx non-prefilter candidate (no MPM) and is
+# inspected on every tx visit of the regular part's direction. Alerts on
+# flows 1 and 3 (uri != "/2" and GET in the request frame).
+alert http any any -> any any (http.uri; content:!"/2"; frame:http1.request; content:"GET"; sid:111; rev:1;)
+
 # negative: regular part matches on every flow, but the frame content is
 # absent -> no alert expected
 alert http any any -> any any (http.content_type; content:"text/html"; frame:http1.response; content:"NOSUCHMARKER"; sid:103; rev:1;)
