@@ -30,12 +30,14 @@ checks:
         alert.signature_id: 2
         tx_id: 0
 
-  # Frame-only rule on the data frame. Expected: 1. (In the legacy frame
-  # pass the same rule matches twice on this flow - the frame pass runs on
-  # every app-layer updated packet and re-matches on a later visit of the
-  # same frame; the tx pass visits the tx less often and matches once.)
+  # Frame-only rule on the data frame. Expected: 2: the mail body contains
+  # "Content-Type" in more than one place (the MIME headers and a part of
+  # the nested multipart), and the frame content engine alerts once per
+  # scan visit that contains a new occurrence (the frame data is pinned by
+  # the tx containers, so every occurrence is scanned). The legacy frame
+  # pass has the same semantics on this flow.
   - filter:
-      count: 1
+      count: 2
       match:
         event_type: alert
         alert.signature_id: 3

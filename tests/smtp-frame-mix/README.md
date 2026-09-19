@@ -15,7 +15,10 @@ The pcap is the full mail transaction from the bug-3616-smtp test
   `frame:smtp.data` — the envelope keyword and the body frame must belong
   to the same tx
 - sid 2: frame-only rule on a `response_line` frame (the 235 AUTH reply)
-- sid 3: frame-only rule on the `data` frame
+- sid 3: frame-only rule on the `data` frame — expected 2 alerts: the mail
+  body contains `Content-Type` in more than one place, and the frame content
+  engine alerts once per scan visit containing a new occurrence (the same
+  semantics the legacy frame pass has on this flow).
 
 Negative tests pin the tx-scoped matching:
 
@@ -33,8 +36,8 @@ Notes:
   engines, so the rule is only a candidate in the toserver direction.
   Cross-direction mixing (request keyword + response frame) is a POC
   limitation, as for the other protocols.
-- The legacy frame pass matches the frame-only data rule of sid 3 twice on
-  this flow (the frame pass runs on every app-layer updated packet and
-  re-matches on a later visit of the same frame); the tx pass visits the
-  tx less often and matches once. The tx-child behavior has fewer
-  duplicate alerts.
+- Frame content matching alerts once per scan visit containing a new
+  occurrence: the tx containers pin the frame data (left edge), each visit
+  scans the bytes added since the last one, so a frame containing the
+  content in several places alerts several times - the same semantics the
+  legacy frame pass has on this flow.

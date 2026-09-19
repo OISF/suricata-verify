@@ -6,7 +6,10 @@ alert smtp any any -> any any (msg:"smtp mixed mail+body"; smtp.mail_from; conte
 # frame-only rule on a response_line frame (tx-child frame): the 235 reply
 # of the AUTH LOGIN exchange
 alert smtp any any -> any any (msg:"smtp frame only reply"; frame:smtp.response_line; content:"Authentication succeeded"; sid:2; rev:1;)
-# frame-only rule on the data frame (tx-child frame)
+# frame-only rule on the data frame (tx-child frame). The mail body
+# contains "Content-Type" in more than one place: the rule alerts once per
+# scan visit that contains a new occurrence (expected: 2 alerts on this
+# pcap; see the test.yaml comment).
 alert smtp any any -> any any (msg:"smtp frame only data"; frame:smtp.data; content:"Content-Type"; sid:3; rev:1;)
 
 # negative: value mismatch - the envelope keyword matches the tx, and
