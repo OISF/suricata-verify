@@ -49,6 +49,13 @@ checks:
         event_type: alert
         alert.signature_id: 102
 
+  # explicit fast_pattern on the frame content: the rule is not dead
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 105
+
   # the alert is attributed to the tx and carries the response frame
   - filter:
       count: 1
