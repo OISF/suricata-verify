@@ -1,0 +1,2 @@
+alert http any any -> any any (msg:"request line + later response frame"; http_request_line; content:"GET /x"; frame:http1.response; content:"RESPMARK"; sid:1; rev:1;)
+alert http any any -> any any (msg:"control: response frame alone"; frame:http1.response; content:"RESPMARK"; sid:2; rev:1;)

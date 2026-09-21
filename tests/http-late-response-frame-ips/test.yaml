@@ -1,0 +1,21 @@
+%YAML 1.1
+---
+requires:
+  min-version: 9
+pcap: input.pcap
+args:
+  - -k none
+  - --simulate-ips
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        frame.type: response
+  # control: the response frame exists and matches on its own
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2

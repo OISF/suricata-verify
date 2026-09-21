@@ -87,3 +87,26 @@ checks:
       match:
         event_type: alert
         alert.signature_id: 104
+
+  # cross-direction mixing: regular part in the request, frame part in the
+  # response frame (flow 1)
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 112
+
+  # negative: cross-direction, frame content absent -> no alert
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 113
+
+  # non-prefilter builder: frame buffer before the app buffer is still a
+  # live rule (flow 1)
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 114

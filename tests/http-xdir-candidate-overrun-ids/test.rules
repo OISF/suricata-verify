@@ -1,0 +1,3 @@
+alert http any any -> any any (msg:"mixed, response frame part never matches"; http_request_line; content:"GET /x"; frame:http1.response; content:"NOTHERE"; sid:1; rev:1;)
+alert http any any -> any any (msg:"body rule 2"; flow:to_client; http.stat_code; pcre:"/^200$/"; file.data; pcre:"/ZZZZ2/"; sid:2; rev:1;)
+alert http any any -> any any (msg:"body rule 3"; flow:to_client; http.stat_code; pcre:"/^200$/"; file.data; pcre:"/ZZZZ3/"; sid:3; rev:1;)

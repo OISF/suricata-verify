@@ -2,10 +2,11 @@
 # (tx-child frame model). Every rule below combines a regular app-layer
 # part with a frame part; both parts must match for an alert.
 #
-# All positive rules mix a response (to-client) app keyword with the
-# response frame (also to-client), i.e. the regular part and the frame
-# part are in the same direction. Cross-direction mixing (e.g. a request
-# keyword + the response frame) is a known POC limitation.
+# Same-direction mixing (regular part and frame part in one direction)
+# is the basic case; cross-direction mixing (e.g. a request keyword +
+# the response frame) is supported as well: the frame part is evaluated
+# on visits of the regular part's direction, against the frames in the
+# other direction's container (see sids 112/113).
 
 # response content-type + response frame content (flow 1)
 alert http any any -> any any (http.content_type; content:"text/html"; frame:http1.response; content:"POCEND1"; sid:100; rev:1;)
@@ -35,3 +36,19 @@ alert http any any -> any any (http.content_type; content:"text/html"; frame:htt
 # negative: frame content is present (flow 1), but the regular part
 # (method POST) can't match (requests are GET) -> no alert expected
 alert http any any -> any any (http.method; content:"POST"; frame:http1.response; content:"POCEND1"; sid:104; rev:1;)
+
+# cross-direction: the regular part (request line, to-server) and the
+# frame part (response frame, to-client) live in different directions.
+# The frame part is evaluated on visits of the regular part's direction,
+# against the frames in the other direction's container (flow 1).
+alert http any any -> any any (http_request_line; content:"GET /1"; frame:http1.response; content:"POCEND1"; sid:112; rev:1;)
+
+# negative: cross-direction, regular part matches (flow 2), frame content
+# absent -> no alert expected
+alert http any any -> any any (http_request_line; content:"GET /2"; frame:http1.response; content:"XNOSUCHMARKER"; sid:113; rev:1;)
+
+# non-prefilter builder: the frame buffer is listed before the app buffer;
+# the app buffer still gets its tx registration (the rule is not dead) and
+# the rule alerts (flow 1: the request frame carries the Host header, the
+# request line carries "GET /1")
+alert http any any -> any any (frame:http1.request; content:"Host: poc.test"; http_request_line; content:"GET /1"; sid:114; rev:1;)
