@@ -1,0 +1,22 @@
+requires:
+  min-version: 8.0.0
+
+args:
+- -k none
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        alert.signature: issue-9114 http.header X-Pad present
+        http.url: /
+        http.http_method: GET
+  - filter:
+      count: 1
+      match:
+        event_type: http
+        http.url: /
+        http.http_method: GET
+        tx_id: 0
