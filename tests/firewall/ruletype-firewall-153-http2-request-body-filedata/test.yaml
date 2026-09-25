@@ -1,4 +1,5 @@
 requires:
+  # main only: http2 stream/global sub-state hook vocabulary
   min-version: 9
 
 pcap: input.pcap
