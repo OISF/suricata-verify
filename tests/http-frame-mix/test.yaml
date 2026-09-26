@@ -89,12 +89,20 @@ checks:
         alert.signature_id: 104
 
   # cross-direction mixing: regular part in the request, frame part in the
-  # response frame (flow 1)
+  # response frame (flow 1). The alert is attributed to the tx and its frame
+  # field must carry the matched (response) frame, looked up in the frame's
+  # own direction, not the packet's: the regular part is a request keyword,
+  # so the alert is emitted on a to-server packet while the matched frame is
+  # to-client (frame ids are per-direction, so without the direction the
+  # lookup would resolve the to-server frame with the same id)
   - filter:
       count: 1
       match:
         event_type: alert
         alert.signature_id: 112
+        tx_id: 0
+        frame.type: "response"
+        frame.tx_id: 0
 
   # negative: cross-direction, frame content absent -> no alert
   - filter:
