@@ -1,0 +1,49 @@
+requires:
+  min-version: 8.0.8
+  lt-version: 9
+
+pcap: input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+  # rule matches the %PDF in the final body part
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 400
+        alert.action: allowed
+        pcap_cnt: 8
+
+  # no firewall mode in this test
+  - filter:
+      count: 0
+      match:
+        event_type: drop
+
+  # the request and the response body are both tracked as files
+  - filter:
+      count: 2
+      match:
+        event_type: fileinfo
+
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        fileinfo.size: 56
+        fileinfo.md5: a801036a6a36c6489102d5cb7de81783
+        fileinfo.state: CLOSED
+        fileinfo.tx_id: 1
+
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        fileinfo.size: 2
+        fileinfo.md5: e0aa021e21dddbd6d8cecec71e9cf564
+        fileinfo.state: CLOSED
+        fileinfo.tx_id: 1

@@ -1,0 +1,6 @@
+# 8.0.x has no named http2 progress states, so a firewall LTE rule cannot
+# hook the filedata engine there; use a plain rule to check filedata
+# inspection on http2. With the http2 exclusion in the backport the rule
+# must still match a later stream even though an earlier completed stream
+# advanced the tx state past the engine's progress.
+alert http2 any any -> any any (file_data; content:"%PDF-1.4"; sid:400; rev:1;)
