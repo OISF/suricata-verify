@@ -1,0 +1,12 @@
+# POC: tx-child frame model, DNS (the first UDP tx-child parser). A mixed
+# rule's frame part inspects both of a tx's direction containers. For UDP a
+# frame has no stream - its bytes are the packet's datagram - so the tx pass
+# may only inspect the packet's own direction container: inspecting the other
+# container would match a frame against the wrong datagram. The frame part's
+# content (the query name, present in the first <request-len> bytes of the
+# response) would otherwise match the toserver (request) PDU frame inspected
+# against the response datagram; the alert must carry the toclient (response)
+# frame, not the toserver frame.
+alert udp any any -> any any (msg:"dns frame mix opposite dir"; flow:to_client; \
+    dns.queries.rrname; content:"suricata"; \
+    frame:dns.pdu; content:"suricata"; sid:1; rev:1;)
