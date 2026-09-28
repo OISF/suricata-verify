@@ -1,0 +1,16 @@
+# The buffer engines under test: they must alert on a later file of the
+# transaction even when an earlier file was inspected first and did not
+# match. file.magic behaves like file.name and fileext.
+alert http any any -> any any (msg:"fileext bin"; flow:established,to_server; http.uri; content:"/up"; fast_pattern; fileext:"bin"; sid:2;)
+alert http any any -> any any (msg:"file.name b.bin"; flow:established,to_server; http.uri; content:"/up"; fast_pattern; file.name; content:"b.bin"; sid:3;)
+alert http any any -> any any (msg:"file.magic pdf"; flow:established,to_server; http.uri; content:"/up"; fast_pattern; file.magic; content:"PDF"; sid:8;)
+
+# controls: engines that are already reopened for a new file of the tx.
+alert http any any -> any any (msg:"control file.data"; flow:established,to_server; http.uri; content:"/up"; fast_pattern; file.data; content:"second"; sid:4;)
+alert http any any -> any any (msg:"control filesize 6"; flow:established,to_server; http.uri; content:"/up"; fast_pattern; filesize:6; sid:5;)
+
+# the first file of the transaction still matches, and exactly once.
+alert http any any -> any any (msg:"fileext txt"; flow:established,to_server; http.uri; content:"/up"; fast_pattern; fileext:"txt"; sid:6;)
+
+# negative: no file has this extension, reopening must not invent a match.
+alert http any any -> any any (msg:"fileext zip"; flow:established,to_server; http.uri; content:"/up"; fast_pattern; fileext:"zip"; sid:7;)
