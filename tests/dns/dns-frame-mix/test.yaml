@@ -1,0 +1,25 @@
+pcap: ../dns-frames/input.pcap
+
+requires:
+  min-version: 9
+
+args:
+- -k none
+
+checks:
+# the frame part must NOT have matched the toserver (request) PDU frame
+# against the response datagram (the wrong datagram): no toserver alert.
+- filter:
+    count: 0
+    match:
+      alert.signature_id: 1
+      frame.direction: toserver
+# the frame part matched the toclient (response) PDU frame: the alert
+# carries the toclient frame.
+- filter:
+    count: 1
+    match:
+      alert.signature_id: 1
+      frame.direction: toclient
+      frame.type: pdu
+      frame.complete: true
