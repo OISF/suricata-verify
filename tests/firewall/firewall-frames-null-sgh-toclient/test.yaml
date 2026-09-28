@@ -1,0 +1,24 @@
+requires:
+  min-version: 9
+
+pcap: ../../ssh-newkeys/input.pcap
+
+args:
+  - -k none
+
+checks:
+  # The run must not crash on the toclient packets, so the whole capture
+  # must be decoded and the end of run stats event must be written.
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.decoder.pkts: 28
+
+  # The single rule is toserver only, so the packets of the toclient
+  # direction have no sig group and are only handled by the default policies.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1

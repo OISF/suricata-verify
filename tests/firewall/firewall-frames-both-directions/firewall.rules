@@ -1,0 +1,2 @@
+accept:hook,alert ssh:request_started any any -> any any (frame:ssh.record.pdu; content:"|00 00 02 04 08 14|"; sid:1;)
+accept:hook,alert ssh:response_started any any -> any any (frame:ssh.record.pdu; content:"|00 00 00 bc 08 1f|"; sid:2;)

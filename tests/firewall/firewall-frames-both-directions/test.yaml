@@ -1,0 +1,32 @@
+requires:
+  min-version: 9
+
+pcap: ../../ssh-newkeys/input.pcap
+
+args:
+  - -k none
+
+checks:
+  # The whole capture must be inspected.
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.decoder.pkts: 28
+
+  # Rule of the toserver direction, matching in a toserver frame.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        direction: to_server
+
+  # Rule of the toclient direction, matching in a toclient frame. Both
+  # directions have a sig group here, so frame inspection must still run.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        direction: to_client
