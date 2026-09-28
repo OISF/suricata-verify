@@ -1,0 +1,35 @@
+%YAML 1.1
+---
+requires:
+  min-version: 9
+pcap: input.pcap
+args:
+  - -k none
+checks:
+  # the frame rule sees the datagram that failed to parse: its pdu frame
+  # exists with no owning transaction.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        app_proto: dns
+        frame.type: pdu
+        frame.tx_id: null
+        frame.direction: toserver
+  # control: the three valid messages keep their tx-owned pdu frames.
+  - filter:
+      count: 3
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  # control: the malformed datagram is in the flow.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 3

@@ -1,0 +1,42 @@
+pcap: ../dns-frames/input.pcap
+
+requires:
+  min-version: 9
+
+args:
+- -k none
+
+checks:
+  # UDP tx-child PDU frames must be logged from the tx containers
+  # (the legacy flow container is empty for DNS). One per datagram:
+  # the request PDU (toserver, tx 0) and the response PDU (toclient, tx 1).
+- filter:
+    count: 1
+    match:
+      event_type: frame
+      proto: UDP
+      frame.direction: toserver
+      frame.type: pdu
+      frame.tx_id: 0
+      frame.complete: true
+- filter:
+    count: 1
+    match:
+      event_type: frame
+      proto: UDP
+      frame.direction: toclient
+      frame.type: pdu
+      frame.tx_id: 1
+      frame.complete: true
+  # exactly 2 UDP frame events in total (no duplicates, no flow-container loss)
+- filter:
+    count: 2
+    match:
+      event_type: frame
+      proto: UDP
+  # TCP frame logging is unaffected (2 PDU + 2 stream frames on this pcap)
+- filter:
+    count: 4
+    match:
+      event_type: frame
+      proto: TCP

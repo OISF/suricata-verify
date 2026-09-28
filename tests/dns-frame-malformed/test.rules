@@ -1,0 +1,8 @@
+# sid 1: the malformed datagram's pdu frame must be visible to frame rules.
+# QDCOUNT 5 and a junk body, carrying the marker MALFORMEDX.
+alert dns any any -> any any (msg:"malformed dns query frame"; frame:dns.pdu; content:"MALFORMEDX"; sid:1;)
+# sid 2: control: the valid messages' frames are all there (2 queries + 1
+# response carry example.*).
+alert dns any any -> any any (msg:"valid dns frames"; frame:dns.pdu; content:"example"; sid:2;)
+# sid 3: control: the malformed datagram reached the engine.
+alert udp any any -> any 53 (msg:"packet sees the junk"; content:"MALFORMEDX"; sid:3;)
