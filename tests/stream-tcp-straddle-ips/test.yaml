@@ -1,0 +1,84 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9
+
+pcap: stream-tcp-straddle-ips.pcap
+
+args:
+- -k none
+
+checks:
+# stream reassembly works: the tcp-stream rule matches the reassembled
+# stream on the first two data packets
+- filter:
+    count: 2
+    match:
+      event_type: alert
+      alert.signature_id: 10
+# packet 11 (retransmit of [33768, 34024)) must be rewritten in place
+# from the stored stream data: its head byte is Q (stream byte 33768),
+# not its own H. A missed or misaligned overlap rewrite leaves H.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 11
+# the E packet is not rewritten (it extends the stream, no overlap)
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 12
+# flow 2: the retransmit at base_seq overlaps a segment whose head was
+# pruned by the sliding stream base. Its first two bytes must be the stored
+# DNS length prefix (05 00).
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 13
+# ... and not the stored bytes 25 further into the segment (LM), which is
+# what the pre-fix offset arithmetic copies.
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 14
+# flow 2: a retransmit that straddles base_seq must have only its overlap
+# [base_seq, base_seq+4) rewritten, from the stored data.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 15
+# ... and not have its whole payload replaced from the wrong offsets
+# (HIJK), which is what the pre-fix arithmetic does.
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 16
+# flow 2: a retransmit overlapping only the tail of the pruned-head segment
+# must be rewritten from the stored data (OPQR).
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 17
+# ... pre-fix the unclamped segment end makes it count as no overlap, so the
+# packet is not rewritten at all (wwww).
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 18
+- filter:
+    count: 1
+    match:
+      event_type: flow
+      proto: TCP
+      src_ip: 10.0.0.1
+      dest_ip: 10.0.0.2
+      flow.alerted: true
