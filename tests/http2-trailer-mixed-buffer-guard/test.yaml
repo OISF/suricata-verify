@@ -1,0 +1,23 @@
+%YAML 1.1
+---
+requires:
+  min-version: 9
+
+args:
+  # checksums are not computed in the pcap
+  - -k none
+
+pcap: input.pcap
+
+checks:
+  - filter:
+      comment: "a rule must not decide before its trailer data exists"
+      count: 0
+      match:
+        event_type: alert
+  - filter:
+      comment: "the stream parses as http2 and closes normally"
+      count: 1
+      match:
+        event_type: flow
+        flow.state: closed
