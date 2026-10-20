@@ -1,0 +1,7 @@
+# Mixed header+trailer rules: the fast pattern lives on a header buffer, the
+# trailer condition can never match on this capture. If a reachability skip or
+# an ordering bug ever lets the trailer engine pass before its section exists,
+# these alert (MR 234 54739/54740). IDS mode on purpose: nothing here shares
+# the outcome with a firewall decision (54818 nit).
+alert http2 any any -> any any (msg:"fp header, then trailer content"; flow:to_server; http.user_agent; content:"Mozilla"; fast_pattern; http.trailer; content:"grpc-message"; sid:11;)
+alert http2 any any -> any any (msg:"fp header, trailer content that never appears"; flow:to_server; http.user_agent; content:"Mozilla"; fast_pattern; http.trailer; content:"NEVER-THERE"; sid:15;)
