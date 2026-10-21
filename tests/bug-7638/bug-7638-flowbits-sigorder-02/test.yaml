@@ -1,0 +1,33 @@
+requires:
+    min-version: 9
+
+pcap: false
+
+args:
+  - --engine-analysis
+
+# Smallest possible deadlock, two rules that each need the other's bit:
+#
+#   sid:12 set headtest -> sid:10 isset headtest
+#   sid:10 set moz      -> sid:12 isset moz
+#
+# No rule outside the cycle sets headtest or moz, so neither rule can ever
+# match first.
+#
+# Before the engine starts, a warning is logged for each signature in the
+# cycle saying it will never match. The rest of the resolver's details are
+# only logged at debug level.
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: engine
+        log_level: Warning
+        engine.message: "rule sid:10 will never match: unsatisfiable cyclic flowbit dependency"
+  - filter:
+      count: 1
+      match:
+        event_type: engine
+        log_level: Warning
+        engine.message: "rule sid:12 will never match: unsatisfiable cyclic flowbit dependency"
