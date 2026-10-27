@@ -1,0 +1,3 @@
+alert quic any any -> any any (msg:"real name"; quic.sni; content:"real.example"; sid:1; rev:1;)
+alert quic any any -> any any (msg:"conflicting crypto"; app-layer-event:quic.error_on_data; sid:2; rev:1;)
+alert quic any any -> any any (msg:"failed decrypt"; app-layer-event:quic.failed_decrypt; sid:3; rev:1;)

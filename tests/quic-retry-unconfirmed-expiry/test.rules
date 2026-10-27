@@ -1,0 +1,1 @@
+alert quic any any -> any any (msg:"retry_unconfirmed"; app-layer-event:quic.retry_unconfirmed; sid:1000100; rev:1;)

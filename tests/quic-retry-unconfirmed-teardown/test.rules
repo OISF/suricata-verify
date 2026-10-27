@@ -1,0 +1,2 @@
+alert quic any any -> any any (msg:"connection-1.example"; quic.sni; content:"connection-1.example"; sid:1000001; rev:1;)
+alert quic any any -> any any (msg:"retry_unconfirmed"; app-layer-event:quic.retry_unconfirmed; sid:1000100; rev:1;)

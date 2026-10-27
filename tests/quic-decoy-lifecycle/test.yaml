@@ -1,0 +1,178 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+checks:
+  - filter:
+      count: 36
+      match:
+        event_type: quic
+        quic.sni: real.example
+  - filter:
+      count: 36
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - filter:
+      count: 25
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  - filter:
+      count: 25
+      match:
+        event_type: anomaly
+        anomaly.event: error_on_data
+  - filter:
+      count: 1
+      match:
+        event_type: quic
+        src_port: 50005
+        quic.sni: real.example
+  - filter:
+      count: 1
+      match:
+        event_type: quic
+        src_port: 50006
+        quic.sni: real.example
+  - filter:
+      count: 1
+      match:
+        event_type: quic
+        src_port: 50009
+        quic.sni: real.example
+  - filter:
+      count: 1
+      match:
+        event_type: quic
+        src_port: 50010
+        quic.sni: real.example
+  - filter:
+      count: 128
+      match:
+        event_type: anomaly
+        src_port: 50005
+        anomaly.event: failed_decrypt
+  - filter:
+      count: 128
+      match:
+        event_type: anomaly
+        src_port: 50006
+        anomaly.event: failed_decrypt
+  - filter:
+      count: 200
+      match:
+        event_type: anomaly
+        src_port: 50009
+        anomaly.event: failed_decrypt
+  - filter:
+      count: 200
+      match:
+        event_type: anomaly
+        src_port: 50010
+        anomaly.event: failed_decrypt
+  - filter:
+      count: 1
+      match:
+        event_type: quic
+        src_port: 50024
+        quic.sni: real.example
+  - filter:
+      count: 1
+      match:
+        event_type: quic
+        src_port: 50025
+        quic.sni: real.example
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        src_port: 50024
+        anomaly.event: error_on_data
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        src_port: 50025
+        anomaly.event: error_on_data
+  - filter:
+      count: 2
+      match:
+        event_type: anomaly
+        src_port: 50030
+        anomaly.event: error_on_data
+  - filter:
+      count: 1
+      match:
+        event_type: quic
+        src_port: 50031
+        quic.sni: real.example
+  - filter:
+      count: 2
+      match:
+        event_type: anomaly
+        src_port: 50031
+        anomaly.event: error_on_data
+  - filter:
+      count: 1
+      match:
+        event_type: quic
+        src_port: 50032
+        quic.sni: real.example
+  - filter:
+      count: 9
+      match:
+        event_type: anomaly
+        src_port: 50032
+        anomaly.event: error_on_data
+  - filter:
+      count: 1
+      match:
+        event_type: quic
+        src_port: 50033
+        quic.sni: real.example
+  - filter:
+      count: 128
+      match:
+        event_type: anomaly
+        src_port: 50033
+        anomaly.event: failed_decrypt
+  - filter:
+      count: 1
+      match:
+        event_type: quic
+        src_port: 50034
+        quic.sni: real.example
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        src_port: 50034
+        anomaly.event: error_on_data
+  - filter:
+      count: 1
+      match:
+        event_type: quic
+        src_port: 50035
+        quic.sni: real.example
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        src_port: 50035
+        anomaly.event: error_on_data
+  - filter:
+      count: 1
+      match:
+        event_type: quic
+        src_port: 50036
+        quic.sni: real.example
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        src_port: 50036
