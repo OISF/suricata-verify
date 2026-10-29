@@ -48,12 +48,28 @@ checks:
         fileinfo.state: CLOSED
         fileinfo.tx_id: 0
 
+  # 8.0.x retains the old extracted value until the fix is backported.
   - filter:
+      requires:
+        lt-version: 9
       count: 1
       match:
         event_type: fileinfo
         fileinfo.filename: doc.pdf
         fileinfo.size: 51
         fileinfo.md5: 639e18a944d36827c03edef195c8ed90
+        fileinfo.state: CLOSED
+        fileinfo.tx_id: 0
+  # Current engines extract the 50 bytes sent by the generator, without the
+  # stray NUL byte present in the old expectation.
+  - filter:
+      requires:
+        min-version: 9
+      count: 1
+      match:
+        event_type: fileinfo
+        fileinfo.filename: doc.pdf
+        fileinfo.size: 50
+        fileinfo.md5: a03e688831951fd39c8000a5a65d633c
         fileinfo.state: CLOSED
         fileinfo.tx_id: 0

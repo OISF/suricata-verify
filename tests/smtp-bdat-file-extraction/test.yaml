@@ -1,0 +1,69 @@
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - -k none
+
+checks:
+  # Each framing must independently produce the complete email, decoded-file
+  # alert, and closed-file result; do not hide a missing flow in aggregate counts.
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 41414
+        tx_id: 0
+        smtp.mail_from: <alice@example.com>
+        smtp.rcpt_to[0]: <bob@example.com>
+        email.status: PARSE_DONE
+        email.attachment[0]: note.bin
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 41414
+        alert.signature_id: 1
+        email.attachment[0]: note.bin
+        email.status: PARSE_DONE
+        files[0].filename: note.bin
+        files[0].state: CLOSED
+        files[0].size: 35
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 41414
+        fileinfo.filename: note.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 35
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 41415
+        tx_id: 0
+        smtp.mail_from: <alice@example.com>
+        smtp.rcpt_to[0]: <bob@example.com>
+        email.status: PARSE_DONE
+        email.attachment[0]: note.bin
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 41415
+        alert.signature_id: 1
+        email.attachment[0]: note.bin
+        email.status: PARSE_DONE
+        files[0].filename: note.bin
+        files[0].state: CLOSED
+        files[0].size: 35
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 41415
+        fileinfo.filename: note.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 35
