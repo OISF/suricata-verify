@@ -1,0 +1,1 @@
+alert smtp any any -> any any (msg:"BDAT midline marker"; file.data; content:"EVILMARK"; sid:1; rev:1;)
