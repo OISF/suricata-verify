@@ -1,0 +1,39 @@
+# Regression test for a use-after-free write in the pcap file capture hook
+# (Redmine #9362). The defect is only reachable in pcap directory mode: with
+# -r <directory> the per-file PcapFileFileVars is freed when the file is done,
+# while packets recycled through the pool still carry a pointer to it. The
+# pseudo packets of the end-of-capture flow timeout pass then alert with that
+# dangling pointer. Single-file -r <pcap> does not reach it, so the pcap lives
+# in a directory and that directory is what is passed to -r. The autofp
+# runmode does not reach it either, so --runmode single is required.
+#
+# Before the fix an AddressSanitizer build aborts with a heap-use-after-free in
+# PcapFileAddAlertCount, so Suricata exits non-zero and the test fails. The
+# checks pin that every alert is raised on a flow timeout pseudo packet, which
+# is the condition that reaches the capture hook.
+requires:
+  min-version: 9
+
+pcap: pcaps
+
+args:
+  - --runmode single
+  - -k none
+
+checks:
+  - filter:
+      count: 25
+      match:
+        event_type: alert
+        alert.signature_id: 9100001
+        pkt_src: stream (flow timeout)
+  - filter:
+      count: 25
+      match:
+        event_type: alert
+        alert.signature_id: 9100004
+        pkt_src: stream (flow timeout)
+  - filter:
+      count: 50
+      match:
+        event_type: alert
