@@ -1,0 +1,31 @@
+# Companion to issue-9362-pcap-directory-uaf: in pcap directory mode the
+# delete-when-done decision for a file must see the alerts raised on the flow
+# timeout pseudo packets of the end-of-run flow drain. Before the fix the last
+# file was released, and deleted, before that drain ran, so this capture was
+# removed under non-alerts despite its 50 alerts. The pcap is copied into a
+# directory under the output directory so a failing run does not delete the
+# test input.
+requires:
+  min-version: 9
+
+pcap: false
+
+setup:
+  - script: mkdir -p $OUTPUT_DIR/pcaps && cp -f $TEST_DIR/pcaps/input.pcap $OUTPUT_DIR/pcaps/input.pcap
+
+args:
+  - -r $OUTPUT_DIR/pcaps
+  - --runmode single
+  - -k none
+  - --set pcap-file.delete-when-done=non-alerts
+
+checks:
+  - filter:
+      count: 50
+      match:
+        event_type: alert
+        pkt_src: stream (flow timeout)
+
+  - shell:
+      args: test -f $OUTPUT_DIR/pcaps/input.pcap && echo exists || echo missing
+      expect: exists
