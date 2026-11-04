@@ -1,0 +1,9 @@
+# IP-only: matches the first packet of the first flow, which the pre_stream
+# firewall rule bypassed. Its hostbit outlives the alert suppression.
+alert tcp any 40001 -> any any (msg:"TD IP-only rule on the pre_stream bypassed packet"; hostbits:set,fw_bypass_probe,src; sid:100001;)
+
+# Probe: alerts on the second flow only if sid:100001 ran on the bypassed packet.
+alert http any any -> any any (msg:"Probe: hostbit set by the bypassed packet"; flow:to_server,established; http.uri; content:"/beta"; hostbits:isset,fw_bypass_probe,src; sid:100006;)
+
+# Control: proves the second flow is inspected.
+alert http any any -> any any (msg:"Control: second flow is inspected"; flow:to_server,established; http.uri; content:"/beta"; sid:100005;)
