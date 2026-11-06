@@ -1,0 +1,51 @@
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+checks:
+  # Two messages: the one chunked across a NOOP, and the one started after it.
+  - filter:
+      count: 2
+      match:
+        event_type: smtp
+
+  # Message 1: alice -> bob, delivered in 2 chunks with a state-neutral command
+  # in between. The payload is not a MIME message, so nothing is asserted about
+  # email fields here.
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        tx_id: 0
+        smtp.mail_from: <alice@example.com>
+        smtp.rcpt_to[0]: <bob@example.com>
+        not-has-key: ["smtp.rcpt_to[1]"]
+
+  # Message 2: carol -> dave over DATA. Its body must be inspected in its own
+  # transaction, which only holds if the first message ended with its LAST
+  # chunk and not at the NOOP.
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        tx_id: 1
+        smtp.mail_from: <carol@example.com>
+        smtp.rcpt_to[0]: <dave@example.com>
+        email.from: carol@example.com
+        email.to[0]: dave@example.com
+        email.status: PARSE_DONE
+
+  # RFC 5321 4.1.1.1 lets NOOP through at any time without touching the mail
+  # transaction, so it cannot be the command that ends a chunked message
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: BDAT_LAST_MISSING
+
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: BDAT_INCOMPLETE_CHUNK
