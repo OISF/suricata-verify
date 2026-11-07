@@ -4,6 +4,9 @@ requires:
 skip:
   - feature: FUZZ
 
+args:
+  - --set app-layer.protocols.dnp3.resync-on-bad-start=no
+
 checks:
   # Baseline flow: no link-layer error, no event.
   - filter:
