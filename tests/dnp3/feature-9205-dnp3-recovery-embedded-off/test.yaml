@@ -4,6 +4,9 @@ requires:
 skip:
   - feature: FUZZ
 
+args:
+  - --set app-layer.protocols.dnp3.resync-on-bad-start=no
+
 checks:
   # Flow 10.0.6.x: a frame whose block CRC fails, with a complete request
   # embedded in its body, then a valid request. With resync-on-bad-start off

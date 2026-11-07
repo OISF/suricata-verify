@@ -4,7 +4,7 @@ from scapy.all import Ether, IP, Raw, TCP, wrpcap
 
 OUT = "input.pcap"
 
-# Frames from feature-9205-dnp3-recovery-default.
+# Frames from feature-9205-dnp3-recovery-off.
 VALID_REQUEST = bytes.fromhex("05640844010002004d6cc0c0016da0")
 VALID_RESPONSE = bytes.fromhex("05640a43030004006e47c0c08100009ce8")
 GARBAGE = bytes.fromhex("deadbeef0011")
