@@ -4,6 +4,9 @@ requires:
 skip:
   - feature: FUZZ
 
+args:
+  - --set app-layer.protocols.dnp3.resync-on-bad-start=no
+
 checks:
   # The attacker's segment overlaps the outstation's in sequence space with different octets; the
   # reassembled to-client stream holds the tail of a frame where the next should start. With

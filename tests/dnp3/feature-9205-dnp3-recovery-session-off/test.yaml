@@ -4,6 +4,9 @@ requires:
 skip:
   - feature: FUZZ
 
+args:
+  - --set app-layer.protocols.dnp3.resync-on-bad-start=no
+
 checks:
   # Long session: one bad link-header CRC, then four valid requests. All are
   # logged; dnp3.after_resync marks only the first request behind the

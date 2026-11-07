@@ -4,7 +4,7 @@ requires:
 skip:
   - feature: FUZZ
 
-pcap: ../feature-9205-dnp3-recovery-embedded-default/input.pcap
+pcap: ../feature-9205-dnp3-recovery-embedded-off/input.pcap
 
 args:
   - --set app-layer.protocols.dnp3.resync-on-bad-start=yes

@@ -1,6 +1,6 @@
 # Redmine feature 9205
 
-DNP3 link-layer recovery events with `resync-on-bad-start` off (the default).
+DNP3 link-layer recovery events with `resync-on-bad-start` set to `no`.
 
 The capture contains six flows:
 
@@ -18,7 +18,7 @@ The capture contains six flows:
    first six octets of a valid request; the rest of the request is in the next
    TCP segment.
 
-With the option off, parser behaviour is unchanged: bytes without a start
+With the option off, parser behaviour is that of earlier versions: bytes without a start
 sequence end DNP3 inspection of the flow (flows 2 and 4 do not log the request
 behind them, and `dnp3.bad_start_bytes` is not set). After the bad link CRC in
 flow 3 and the short `LENGTH` in flow 5 the parser resynchronizes as before;

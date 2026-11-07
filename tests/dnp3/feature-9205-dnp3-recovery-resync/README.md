@@ -1,7 +1,7 @@
 # Redmine feature 9205
 
 DNP3 link-layer recovery with `app-layer.protocols.dnp3.resync-on-bad-start`
-enabled, on the capture of `feature-9205-dnp3-recovery-default`.
+enabled, on the capture of `feature-9205-dnp3-recovery-off`.
 
 With the option on, octets without a start sequence are skipped and
 `dnp3.bad_start_bytes` is set: the request behind them is logged in flow 2
