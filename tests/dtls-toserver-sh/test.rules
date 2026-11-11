@@ -1,0 +1,3 @@
+alert dtls any any -> any any (msg:"SURICATA DTLS inspection survives a toserver server hello"; dtls.sni; content:"dtls.example.com"; sid:1014; rev:1;)
+alert dtls any any -> any any (msg:"SURICATA DTLS toserver server hello JA3S"; dtls.ja3s; content:"65277,49199,16-65281"; endswith; sid:1015; rev:1;)
+alert dtls any any -> any any (msg:"SURICATA DTLS toserver server hello not JA3"; dtls.ja3; content:"65277,49199,16-65281"; endswith; sid:1016; rev:1;)

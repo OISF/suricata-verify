@@ -1,0 +1,66 @@
+requires:
+  min-version: 9
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+
+# A toserver datagram holding a ClientHello and a (spoofed)
+# ServerHello: the ServerHello is in the wrong direction, so it must
+# not complete the handshake. The second datagram is the
+# cookie-carrying ClientHello of the DTLS 1.2 cookie exchange; the
+# rule on the dtls.sni buffer matches it. A direction-blind handshake
+# completion flag would have ended the inspection after the first
+# datagram and the rule would never fire.
+rules: test.rules
+checks:
+  # The cookie-carrying ClientHello is still inspected after the
+  # spoofed toserver ServerHello: the rule fires on it.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        pcap_cnt: 2
+        pkt_src: wire/pcap
+        proto: UDP
+        alert.action: allowed
+        alert.gid: 1
+        alert.signature: "SURICATA DTLS inspection survives a toserver server hello"
+        alert.signature_id: 1014
+        src_ip: 10.0.0.1
+        src_port: 33444
+  # The flow is DTLS, alerted, with the three handshake transactions
+  # (the toserver ServerHello is logged too, but did not end the
+  # inspection).
+  - filter:
+      count: 1
+      match:
+        app_proto: dtls
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        event_type: flow
+        flow.alerted: true
+        flow.bytes_toclient: 0
+        flow.bytes_toserver: 569
+        flow.pkts_toclient: 0
+        flow.pkts_toserver: 2
+        flow.reason: shutdown
+        flow.state: new
+        flow.tx_cnt: 3
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444
+
+  # The spoofed ServerHello is a server hello message whatever stream
+  # it arrived on: the JA3S buffers yield its string to-server, exactly
+  # as eve labels it, and the JA3 ones yield nothing.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1015
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1016
