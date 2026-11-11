@@ -13,5 +13,7 @@ exit-code: 1
 
 checks:
   - shell:
-      args: grep -c 'buffer http_header completes in state .* before the hooked state' stderr
+      # the refusal names the buffer engine's progress against the hook state;
+      # pin the wording, the numbers follow the states
+      args: grep -cE 'engine progress value [0-9]+ doesn.t match hook' stderr
       expect: 1
