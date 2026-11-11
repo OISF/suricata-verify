@@ -1,0 +1,32 @@
+requires:
+  min-version: 8.0.8
+  lt-version: 9
+
+pcap: ../../http2-keywords/input.pcap
+
+args:
+  # the live capture carries invalid checksums; without -k none the
+  # 8.0.x checksum check drops every packet (same as test 554)
+  - -k none
+
+checks:
+  # the http2-keywords capture: `file.data; absent;` fires per direction
+  # (21 request, 15 response) and the control rule sees the request
+  # headers (6)
+  - filter:
+      count: 21
+      match:
+        event_type: alert
+        alert.signature_id: 1
+
+  - filter:
+      count: 15
+      match:
+        event_type: alert
+        alert.signature_id: 2
+
+  - filter:
+      count: 6
+      match:
+        event_type: alert
+        alert.signature_id: 3

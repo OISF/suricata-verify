@@ -1,0 +1,31 @@
+requires:
+  min-version: 8.0.8
+  lt-version: 9
+
+pcap: ../../http2-range/http2-range.pcap
+
+args:
+  # the live capture carries invalid checksums; without -k none the
+  # 8.0.x checksum check drops every packet (same as test 554)
+  - -k none
+
+checks:
+  # the http2-range capture: same per-direction absent counts (18
+  # request, 15 response) and the control rule (3)
+  - filter:
+      count: 18
+      match:
+        event_type: alert
+        alert.signature_id: 1
+
+  - filter:
+      count: 15
+      match:
+        event_type: alert
+        alert.signature_id: 2
+
+  - filter:
+      count: 3
+      match:
+        event_type: alert
+        alert.signature_id: 3

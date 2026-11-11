@@ -1,0 +1,5 @@
+# the probe's absent.rules: `file.data; absent;` per direction, plus a
+# control rule proving the flow is inspected at all
+alert http2 any any -> any any (msg:"h2 request without file data"; flow:established,to_server; file.data; absent; sid:1;)
+alert http2 any any -> any any (msg:"h2 response without file data"; flow:established,to_client; file.data; absent; sid:2;)
+alert http2 any any -> any any (msg:"h2 request, any"; flow:established,to_server; http2.header_name; content:":method"; sid:3;)
