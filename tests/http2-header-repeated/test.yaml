@@ -1,0 +1,152 @@
+pcap: input.pcap
+
+requires:
+  min-version: 9
+
+checks:
+  # === http.cookie ===
+  # Evasion: http.cookie must see the second cookie value (admin=true)
+  # Currently FAILS — SID 10 does not fire (the bug)
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 10
+  # Raw control: http.header.raw sees admin=true
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 11
+  # Benign control: http.cookie sees first value
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 12
+
+  # === http.user_agent ===
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 20
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 21
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 22
+
+  # === http.content_type ===
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 30
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 31
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 32
+
+  # === http.accept ===
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 40
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 41
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 42
+
+  # === http.accept_lang ===
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 50
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 51
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 52
+
+  # === http.accept_enc ===
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 60
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 61
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 62
+
+  # === http.referer ===
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 70
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 71
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 72
+
+  # === http.content_len ===
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 80
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 81
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 82
+
+  # === http.host (via host header, :authority takes precedence) ===
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 91
