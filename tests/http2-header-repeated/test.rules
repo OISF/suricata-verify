@@ -1,0 +1,44 @@
+# === http.cookie ===
+alert http any any -> any any (msg:"EVASION http.cookie admin=true"; flow:established,to_server; http.cookie; content:"admin=true"; sid:10; rev:1;)
+alert http any any -> any any (msg:"RAW cookie admin=true"; flow:established,to_server; http.header.raw; content:"admin=true"; sid:11; rev:1;)
+alert http any any -> any any (msg:"CONTROL http.cookie session=legit"; flow:established,to_server; http.cookie; content:"session=legit"; sid:12; rev:1;)
+
+# === http.user_agent ===
+alert http any any -> any any (msg:"EVASION http.user_agent EvilBot"; flow:established,to_server; http.user_agent; content:"EvilBot/1.0"; sid:20; rev:1;)
+alert http any any -> any any (msg:"RAW ua EvilBot"; flow:established,to_server; http.header.raw; content:"EvilBot/1.0"; sid:21; rev:1;)
+alert http any any -> any any (msg:"CONTROL http.user_agent Mozilla"; flow:established,to_server; http.user_agent; content:"Mozilla/5.0"; sid:22; rev:1;)
+
+# === http.content_type ===
+alert http any any -> any any (msg:"EVASION http.content_type evil/payload"; flow:established,to_server; http.content_type; content:"evil/payload"; sid:30; rev:1;)
+alert http any any -> any any (msg:"RAW ct evil/payload"; flow:established,to_server; http.header.raw; content:"evil/payload"; sid:31; rev:1;)
+alert http any any -> any any (msg:"CONTROL http.content_type text/html"; flow:established,to_server; http.content_type; content:"text/html"; sid:32; rev:1;)
+
+# === http.accept ===
+alert http any any -> any any (msg:"EVASION http.accept evil/accept"; flow:established,to_server; http.accept; content:"evil/accept"; sid:40; rev:1;)
+alert http any any -> any any (msg:"RAW accept evil/accept"; flow:established,to_server; http.header.raw; content:"evil/accept"; sid:41; rev:1;)
+alert http any any -> any any (msg:"CONTROL http.accept text/html"; flow:established,to_server; http.accept; content:"text/html"; sid:42; rev:1;)
+
+# === http.accept_lang ===
+alert http any any -> any any (msg:"EVASION http.accept_lang evil-lang"; flow:established,to_server; http.accept_lang; content:"evil-lang"; sid:50; rev:1;)
+alert http any any -> any any (msg:"RAW accept-lang evil-lang"; flow:established,to_server; http.header.raw; content:"evil-lang"; sid:51; rev:1;)
+alert http any any -> any any (msg:"CONTROL http.accept_lang en-US"; flow:established,to_server; http.accept_lang; content:"en-US"; sid:52; rev:1;)
+
+# === http.accept_enc ===
+alert http any any -> any any (msg:"EVASION http.accept_enc evil-enc"; flow:established,to_server; http.accept_enc; content:"evil-enc"; sid:60; rev:1;)
+alert http any any -> any any (msg:"RAW accept-enc evil-enc"; flow:established,to_server; http.header.raw; content:"evil-enc"; sid:61; rev:1;)
+alert http any any -> any any (msg:"CONTROL http.accept_enc gzip"; flow:established,to_server; http.accept_enc; content:"gzip"; sid:62; rev:1;)
+
+# === http.referer ===
+alert http any any -> any any (msg:"EVASION http.referer evil.com"; flow:established,to_server; http.referer; content:"http://evil.com"; sid:70; rev:1;)
+alert http any any -> any any (msg:"RAW referer evil.com"; flow:established,to_server; http.header.raw; content:"http://evil.com"; sid:71; rev:1;)
+alert http any any -> any any (msg:"CONTROL http.referer good.com"; flow:established,to_server; http.referer; content:"http://good.com"; sid:72; rev:1;)
+
+# === http.content_len ===
+alert http any any -> any any (msg:"EVASION http.content_len 99999"; flow:established,to_server; http.content_len; content:"99999"; sid:80; rev:1;)
+alert http any any -> any any (msg:"RAW content-length 99999"; flow:established,to_server; http.header.raw; content:"99999"; sid:81; rev:1;)
+alert http any any -> any any (msg:"CONTROL http.content_len 100"; flow:established,to_server; http.content_len; content:"100"; sid:82; rev:1;)
+
+# === http.host (via "host" header) ===
+alert http any any -> any any (msg:"EVASION http.host evil.example.com"; flow:established,to_server; http.host; content:"evil.example.com"; sid:90; rev:1;)
+alert http any any -> any any (msg:"RAW host evil.example.com"; flow:established,to_server; http.header.raw; content:"evil.example.com"; sid:91; rev:1;)
+alert http any any -> any any (msg:"CONTROL http.host good.example.com"; flow:established,to_server; http.host; content:"good.example.com"; sid:92; rev:1;)
