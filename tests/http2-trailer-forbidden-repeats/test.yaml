@@ -1,0 +1,32 @@
+%YAML 1.1
+---
+requires:
+  min-version: 9
+
+args:
+  # checksums are not computed in the pcap
+  - -k none
+
+pcap: input.pcap
+
+checks:
+  - filter:
+      comment: "the trailer parser kept going over the repeated forbidden field"
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - filter:
+      comment: "the event rule alerts once"
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  - filter:
+      comment: "one anomaly for five trailer blocks with the forbidden field"
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.app_proto: http2
+        anomaly.event: trailer_forbidden_field
+        anomaly.type: applayer
