@@ -1,0 +1,59 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        app_proto: ssdp
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        app_proto: ssdp
+        alert.signature_id: 2
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        app_proto: ssdp
+        alert.signature_id: 3
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        app_proto: ssdp
+        alert.signature_id: 4
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        app_proto: ssdp
+        alert.signature_id: 5
+        tx_id: 0
+        ssdp.type: request
+        ssdp.method: M-SEARCH
+        frame.type: pdu
+        frame.direction: toserver
+        frame.tx_id: 0
+  - filter:
+      count: 2
+      match:
+        event_type: ssdp
+        ssdp.type: request
+  - filter:
+      count: 2
+      match:
+        event_type: flow
+        app_proto: ssdp
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.app_layer.flow.ssdp: 2
+        stats.app_layer.flow.failed_udp: 0

@@ -1,0 +1,88 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+checks:
+  - filter:
+      count: 3
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 3
+        tx_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 4
+        tx_id: 2
+  - filter:
+      count: 3
+      match:
+        event_type: alert
+        alert.signature_id: 5
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 6
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 6
+        tx_id: 2
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 7
+        tx_id: 0
+  - filter:
+      count: 3
+      match:
+        event_type: alert
+        alert.signature_id: 8
+  - filter:
+      count: 15
+      match:
+        event_type: alert
+  - filter:
+      count: 3
+      match:
+        event_type: ssdp
+        ssdp.type: request
+        ssdp.method: NOTIFY
+  - filter:
+      count: 1
+      match:
+        event_type: ssdp
+        pcap_cnt: 2
+        ssdp.headers[3].name: NTS
+        ssdp.headers[3].value: ssdp:update
+        ssdp.headers[7].name: NEXTBOOTID.UPNP.ORG
+        ssdp.headers[7].value: "2"
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: ssdp
+        dest_ip: 239.255.255.250
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.app_layer.flow.ssdp: 1
+        stats.app_layer.tx.ssdp: 3
