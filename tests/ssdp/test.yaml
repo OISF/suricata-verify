@@ -1,0 +1,97 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 3
+        tx_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 4
+        tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 5
+        tx_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 6
+        tx_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 7
+        tx_id: 1
+  - filter:
+      count: 7
+      match:
+        event_type: alert
+  - filter:
+      count: 1
+      match:
+        event_type: ssdp
+        pcap_cnt: 1
+        ssdp.type: request
+        ssdp.method: M-SEARCH
+        ssdp.uri: "*"
+        ssdp.version: HTTP/1.1
+        ssdp.headers[0].name: HOST
+        ssdp.headers[0].value: 192.0.2.20:1900
+        ssdp.headers[1].name: MAN
+        ssdp.headers[1].value: '"ssdp:discover"'
+        ssdp.headers[3].name: USER-AGENT
+        ssdp.headers[3].value: TestOS/1.0 UPnP/1.1 TestCP/1.0
+  - filter:
+      count: 1
+      match:
+        event_type: ssdp
+        pcap_cnt: 2
+        ssdp.type: response
+        ssdp.version: HTTP/1.1
+        ssdp.status: 200
+        ssdp.reason: OK
+        ssdp.headers[1].name: EXT
+        ssdp.headers[1].value: ""
+        ssdp.headers[5].name: USN
+        ssdp.headers[5].value: uuid:device-20::urn:schemas-upnp-org:device:MediaRenderer:1
+        ssdp.headers[7].name: CONFIGID.UPNP.ORG
+        ssdp.headers[7].value: "1"
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: ssdp
+        src_ip: 192.0.2.10
+        dest_port: 1900
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.app_layer.flow.ssdp: 1
+        stats.app_layer.tx.ssdp: 2
+        stats.app_layer.flow.failed_udp: 0
