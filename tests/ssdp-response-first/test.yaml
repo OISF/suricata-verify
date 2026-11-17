@@ -1,0 +1,26 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: ssdp
+        ssdp.type: response
+        ssdp.version: HTTP/1.1
+        ssdp.status: 200
+        ssdp.reason: OK
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: ssdp
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.app_layer.flow.ssdp: 1
+        stats.app_layer.flow.failed_udp: 0

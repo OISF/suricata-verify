@@ -1,0 +1,8 @@
+alert ssdp any any -> any any (app-layer-event:ssdp.missing_required_header; sid:1; rev:1;)
+alert ssdp any any -> any any (app-layer-event:ssdp.duplicate_header; sid:2; rev:1;)
+alert ssdp any any -> any any (app-layer-event:ssdp.invalid_notification_subtype; sid:3; rev:1;)
+alert ssdp any any -> any any (app-layer-event:ssdp.too_many_headers; sid:4; rev:1;)
+alert ssdp any any -> any any (app-layer-event:ssdp.malformed_data; sid:6; rev:1;)
+alert ssdp any any -> any any (ssdp.st; content:"upnp:rootdevice"; startswith; endswith; sid:7; rev:1;)
+alert ssdp any any -> any any (ssdp.user_agent; content:"HiddenAgent"; sid:8; rev:1;)
+alert ssdp any any -> any any (app-layer-event:ssdp.invalid_header; sid:9; rev:1;)

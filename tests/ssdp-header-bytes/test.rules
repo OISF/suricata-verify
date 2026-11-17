@@ -1,0 +1,1 @@
+alert ssdp any any -> any any (ssdp.user_agent; content:"Prefix|ff|Suffix|c2 a0|"; startswith; endswith; sid:1; rev:1;)
