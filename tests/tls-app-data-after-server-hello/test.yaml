@@ -1,0 +1,71 @@
+%YAML 1.1
+---
+# Both flows complete a handshake the parser can see: a ClientHello, a
+# ServerHello, and then application data from both sides of the conversation.
+# Those records end the handshake and stop payload inspection for the whole
+# flow, and they must keep doing that. This is the control for the
+# record-type-23 guard: with a guard that asks for more evidence than a
+# ServerHello, or that reads the track of the wrong stream, the markers below
+# are read as plaintext and the content rules alert - a false positive on real
+# TLS 1.2 and TLS 1.3 traffic, which is worse than the evasion the guard fixes.
+#
+# Flow A is TLS 1.2 (no supported_versions), flow B is TLS 1.3: there the
+# server flight after the ServerHello is itself a type 23 record, so the first
+# encrypted record of the flow arrives one record after the hello. That is the
+# small server flight the guard must not trip over.
+#
+# Every zero count here is stated next to a non-zero one. sid:1 to sid:4 cover
+# the client's encrypted records and sid:5 the server's, so both tracks are
+# under a bound, and sid:6 alerts on the client's own cleartext record
+# header (to_server track), so an
+# empty result cannot be read as "this direction was never inspected".
+#
+# input.pcap is crafted by craft-pcap.py (see that file).
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - --set
+  - app-layer.protocols.tls.encryption-handling=track-only
+
+checks:
+  # both flows ran through the TLS parser: the markers below are only
+  # meaningful if the flow was tracked as TLS at all
+  - filter:
+      count: 2
+      match:
+        event_type: flow
+        app_proto: tls
+  # The TLS 1.3 hello pair parsed, supported_versions included, so the small
+  # server flight of this capture is the real thing. The version is the
+  # *server's*: the logger takes server_connp.version and only falls back to
+  # the client's when the server never spoke (src/output-json-tls.c:205-215),
+  # and flow B's ServerHello carries selected_version 0x0304. Version 0x0303
+  # in the record headers is not what this pins - in TLS 1.3 that field is
+  # legacy by definition.
+  - filter:
+      count: 1
+      match:
+        event_type: tls
+        tls.sni: control.example.com
+        tls.version: TLS 1.3
+  # The lower bound: the client's own TLS 1.3 record header (16 03 03), once
+  # per flow, on the to_server track. This is what makes sid:5's zero count a
+  # statement about the encrypted record rather than about a track the engine
+  # never read. Measured: no to_client handshake byte reaches the matcher in
+  # a tracked run, so the positive is direction-pinned, not either-direction.
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 6
+        direction: to_server
+  # and no record was read as plaintext, in either direction: sid:1 to sid:4
+  # are the client's, sid:5 the server's.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id.__lt: 6

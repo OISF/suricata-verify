@@ -1,0 +1,21 @@
+# Plaintext-looking payloads carried inside encrypted application data
+# records. None of these may match: the handshake of both flows reached the
+# ServerHello, so the records that follow are encrypted and their payload is
+# not stream-inspected. An alert here means the engine started reading real
+# TLS traffic as plaintext. sid:1 to sid:4 are the client's records, sid:5 the
+# server's, and it is sid:5 that puts the to-client track under a bound.
+alert tcp any any -> any 443 (msg:"tls12 app data read as plaintext"; content:"MARKER-A1"; sid:1; rev:1;)
+alert tcp any any -> any 443 (msg:"tls12 later app data read as plaintext"; content:"MARKER-A2"; sid:2; rev:1;)
+alert tcp any any -> any 443 (msg:"tls13 app data read as plaintext"; content:"MARKER-B1"; sid:3; rev:1;)
+alert tcp any any -> any 443 (msg:"tls13 later app data read as plaintext"; content:"MARKER-B2"; sid:4; rev:1;)
+alert tcp any 443 -> any any (msg:"server app data read as plaintext"; content:"MARKER-S1"; sid:5; rev:1;)
+
+# The bound that makes sid:1-5 mean something: the client's own TLS record
+# header (16 03 03), cleartext, one alert per flow, on the to_server track.
+# Measured in a TLS-tracked run: no to_client handshake byte reaches the
+# content matcher - the ServerHello's session-id filler is unmatchable there
+# and a to_client-only 16 03 03 probe returns 0 (the crafted ServerHello
+# record header carries 0x0303, so the pattern is present in the to_client
+# bytes; what is absent is the delivery) - so the positive must come from
+# the direction that is delivered. test.yaml pins the direction.
+alert tcp any any -> any any (msg:"tls handshake payload still inspected"; content:"|16 03 03|"; sid:6; rev:1;)
