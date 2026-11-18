@@ -1,0 +1,4 @@
+alert sip any any -> any any (msg:"req line BYE"; frame:sip.request.line; content:"BYE"; sid:11;)
+alert sip any any -> any any (msg:"req line INVITE"; frame:sip.request.line; content:"INVITE"; sid:12;)
+alert sip any any -> any any (msg:"req hdr CSeq 2"; frame:sip.request.headers; content:"CSeq: 2"; sid:13;)
+alert sip any any -> any any (msg:"sip.method BYE"; sip.method; content:"BYE"; sid:14;)
