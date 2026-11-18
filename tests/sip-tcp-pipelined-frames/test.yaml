@@ -1,0 +1,42 @@
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+# disables checksum verification
+args:
+- -k none
+
+checks:
+  # the BYE request's own frames: one alert, and it covers the bytes of the
+  # second PDU in the segment (the INVITE ends at offset 192, the BYE line
+  # is 33 bytes)
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 11
+        tx_id: 1
+        frame.stream_offset: 192
+        frame.length: 33
+  # the INVITE must alert once, not once per pipelined PDU in the segment
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 12
+        tx_id: 0
+  # the second request's headers carry CSeq: 2, the first one's do not
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 13
+        tx_id: 1
+  # the regular (non-frame) keyword sees the same transaction
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 14
+        tx_id: 1
