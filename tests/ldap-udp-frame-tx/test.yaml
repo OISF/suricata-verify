@@ -1,0 +1,36 @@
+pcap: ../ldap-udp/cldap.pcap
+
+requires:
+  min-version: 9
+
+args:
+- -k none
+
+checks:
+# one alert per datagram frame: the request and the two response frames, all
+# owned by the tx the message id resolves to (0-based id 0).
+- filter:
+    count: 1
+    match:
+      alert.signature_id: 11
+      direction: to_server
+      tx_id: 0
+      frame.type: pdu
+      frame.tx_id: 0
+      frame.length: 137
+- filter:
+    count: 2
+    match:
+      alert.signature_id: 11
+      direction: to_client
+      tx_id: 0
+      frame.type: pdu
+      frame.tx_id: 0
+# eve-log: the frames of the UDP messages are tx children.
+- filter:
+    count: 3
+    match:
+      event_type: frame
+      app_proto: ldap
+      frame.type: pdu
+      frame.tx_id: 0

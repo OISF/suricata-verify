@@ -1,6 +1,12 @@
 requires:
   min-version: 8
 
+# From 9.0 the tx id a frame event carries is the 0-based id the frame API
+# uses everywhere (it is how the transaction pass resolves the owning tx). Up
+# to 8 the ldap parser annotated its frames with the parser's 1-based id, so
+# the toclient frames below logged tx_id 1 for the first message. See
+# tests/ldap-frame-tx for the frame-as-tx-child pins.
+
 args:
   - -k none
 
@@ -31,4 +37,4 @@ checks:
         frame.direction: toclient
         frame.length: 14
         frame.complete: true
-        frame.tx_id: 1
+        frame.tx_id: 0
