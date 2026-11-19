@@ -1,0 +1,11 @@
+alert dcerpc any any -> any any (msg:"bind"; frame:dcerpc.pdu; content:"|05 00 0b 03|"; depth:4; sid:20; rev:1;)
+# POC: tx-child frame model, DCERPC with pipelined calls answered out of
+# order. One rule per call half, each naming the call by the marker the stub
+# ends with. What is pinned is which transaction the frame lands on once a
+# completed call's tx has been freed from the middle of the parser's list.
+alert dcerpc any any -> any any (msg:"call 30 request"; frame:dcerpc.pdu; content:"AAAA"; sid:21; rev:1;)
+alert dcerpc any any -> any any (msg:"call 30 response"; frame:dcerpc.pdu; content:"aaaa"; sid:22; rev:1;)
+alert dcerpc any any -> any any (msg:"call 31 request"; frame:dcerpc.pdu; content:"BBBB"; sid:23; rev:1;)
+alert dcerpc any any -> any any (msg:"call 32 request"; frame:dcerpc.pdu; content:"CCCC"; sid:24; rev:1;)
+alert dcerpc any any -> any any (msg:"call 32 response"; frame:dcerpc.pdu; content:"cccc"; sid:25; rev:1;)
+alert dcerpc any any -> any any (msg:"call 31 response"; frame:dcerpc.pdu; content:"bbbb"; sid:26; rev:1;)
