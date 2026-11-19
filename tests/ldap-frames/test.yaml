@@ -1,12 +1,6 @@
 requires:
   min-version: 8
 
-# From 9.0 the tx id a frame event carries is the 0-based id the frame API
-# uses everywhere (it is how the transaction pass resolves the owning tx). Up
-# to 8 the ldap parser annotated its frames with the parser's 1-based id, so
-# the toclient frames below logged tx_id 1 for the first message. See
-# tests/ldap-frame-tx for the frame-as-tx-child pins.
-
 args:
   - -k none
 
@@ -29,7 +23,26 @@ checks:
         frame.direction: toclient
         frame.length: 137
         frame.complete: true
+  # The tx id stored with a frame becomes 0-based with the frames-as-tx-children
+  # work (Redmine #5640): with the frames in the transaction, that id is how the
+  # transaction pass resolves the owner, and the parser used to store its
+  # 1-based push id - which named the next transaction. So the check is split by
+  # version instead of flipped: up to 8.0.x the frames of the first message
+  # still log tx_id 1.
   - filter:
+      requires:
+        lt-version: 9
+      count: 1
+      match:
+        pcap_cnt: 2
+        event_type: frame
+        frame.direction: toclient
+        frame.length: 14
+        frame.complete: true
+        frame.tx_id: 1
+  - filter:
+      requires:
+        min-version: 9
       count: 1
       match:
         pcap_cnt: 2
