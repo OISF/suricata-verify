@@ -1,0 +1,10 @@
+# POC: tx-child frame model, LDAP over UDP: a transaction-owned frame belongs
+# to the datagram it was made from, and to no other.
+#
+# sid 11 matches any request (every LDAP message starts with a BER SEQUENCE),
+# so it fires once per to_server frame it inspects: on main, where tx-child UDP
+# frames survived the end of the packet, it also fires again for the *previous*
+# transaction against the next datagram's bytes. sid 12 matches bytes only in
+# the second request, and must therefore name the second transaction only.
+alert ldap any any -> any any (msg:"pdu frame of a request"; flow:to_server; frame:ldap.pdu; content:"|30|"; depth:1; sid:11; rev:1;)
+alert ldap any any -> any any (msg:"pdu frame with the second marker"; flow:to_server; frame:ldap.pdu; content:"uniqueSecondAttr"; sid:12; rev:1;)
