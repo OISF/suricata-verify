@@ -1,0 +1,7 @@
+# POC: tx-child frame model, SSH (a tx-known parser: one transaction for the
+# whole connection). The record frames are created in that tx's frames
+# container, so a rule mixing an ssh keyword with a frame part is evaluated by
+# the tx pass (before the migration the frame type lived in the flow container
+# and such a rule was rejected with a load-time warning and never matched).
+alert ssh any any -> any 22 (msg:"mixed proto and record data frame"; ssh.proto; content:"2.0"; frame:ssh.record.data; content:"curve"; sid:11; rev:1;)
+alert ssh any any -> any 22 (msg:"record hdr frame"; frame:ssh.record.hdr; content:"|15|"; endswith; bsize:6; sid:12; rev:1;)
