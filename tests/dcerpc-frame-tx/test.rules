@@ -1,0 +1,20 @@
+# POC: tx-child frame model, DCERPC (frame-first, attach deferred to the arm
+# that resolves the tx). The parser cuts a PDU's frames before it knows which
+# transaction owns them - the call id that resolves the tx is in the very
+# header the frames were made from - so they are created in the flow container
+# and moved to the tx once the PDU dispatch has found or created it. A response
+# moves its frames to the tx the request created, found by call id, which is
+# what this protocol adds over the earlier frame-first migrations.
+#
+# DCERPC looks a tx up by its own id and frees txs from the middle of its list,
+# so the id a frame carries is the parser's 1-based id less one, which is what
+# AppLayerParserGetTx resolves for this protocol.
+#
+# sid 10 is a pure frame rule: the attribution is the point, so it is asserted
+# with the tx the alert itself ran in. DCERPC exposes no app-layer keyword that
+# carries content, so there is no mixed keyword-plus-frame rule here to pin.
+#
+# sid 11 is the generic per-flow stream frame, which stays in the flow
+# container: the frames of a PDU are its children, but the stream frame is not.
+alert dcerpc any any -> any any (msg:"pdu frame alone"; frame:dcerpc.pdu; content:"|05 00|"; depth:2; sid:10; rev:1;)
+alert dcerpc any any -> any any (msg:"generic stream frame"; frame:dcerpc.stream; content:"|05 00|"; sid:11; rev:1;)
