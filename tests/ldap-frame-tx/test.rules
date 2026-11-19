@@ -1,0 +1,8 @@
+# POC: tx-child frame model, LDAP (the first frame-first parser migrated with
+# deferred attach). The message is parsed before its transaction exists, so the
+# frame is created in the flow container and moved to the tx once the tx is
+# known. A rule mixing an ldap keyword with a frame part is then evaluated by
+# the tx pass; before the migration it was rejected at load and never matched.
+alert ldap any any -> any any (msg:"pdu frame of the request"; frame:ldap.pdu; content:"jdoe"; sid:11; rev:1;)
+alert ldap any any -> any any (msg:"mixed request dn and pdu frame"; ldap.request.dn; content:"dc=example"; frame:ldap.pdu; content:"objectClass"; sid:12; rev:1;)
+alert ldap any any -> any any (msg:"second pdu frame of the same tx"; frame:ldap.pdu; content:"|30 0c 02 01 02 65|"; sid:13; rev:1;)
