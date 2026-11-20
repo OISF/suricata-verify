@@ -53,6 +53,7 @@ or more test directories below:
 | *(FTP-DATA)*        | `windows-pe-ftp-data`           | Options on a PE sent over FTP-DATA |
 | *(SMTP)*            | `windows-pe-smtp`               | Options on a PE attached to an email |
 | *(SMB2, no logging)*| `windows-pe-smb2-no-executable-log` | DLL filter with the executable object off |
+| *(prefilter)*       | `windows-pe-prefilter`          | Which rules use the exec.windows prefilter |
 
 The signing-certificate options are `signature` (presence flag),
 `cert_thumbprint`, `cert_serial`, `cert_subject`, and `cert_issuer`; the

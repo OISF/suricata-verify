@@ -1,0 +1,7 @@
+alert http any any -> any any (msg:"bare"; flow:established,to_client; exec.windows; sid:1;)
+alert http any any -> any any (msg:"with options"; flow:established,to_client; exec.windows: arch x86, ws2_32.dll; sid:2;)
+alert smb any any -> any any (msg:"bare smb"; exec.windows; sid:3;)
+alert http any any -> any any (msg:"file.data gate"; flow:established,to_client; file.data; content:"MZ"; startswith; exec.windows; sid:4;)
+alert http any any -> any any (msg:"file.data gate, prefilter"; flow:established,to_client; file.data; content:"MZ"; startswith; exec.windows; prefilter; sid:5;)
+alert http any any -> any any (msg:"uri content"; http.uri; content:".exe"; exec.windows; sid:6;)
+alert http any any -> any any (msg:"uri content, prefilter"; http.uri; content:".exe"; exec.windows; prefilter; sid:7;)
