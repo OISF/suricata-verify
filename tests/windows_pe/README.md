@@ -48,6 +48,11 @@ or more test directories below:
 | *(logging)*         | `windows-pe-no-executable-log-alert` | `executable: no` in the eve alert output |
 | *(logging)*         | `windows-pe-header-only-file-version`| FileVersion from a header-only rule |
 | *(no file.data)*    | `windows-pe-ungated`            | Rules inspected while the file arrives |
+| *(SMB2)*            | `windows-pe-smb2`               | Options on a PE copied over SMB2 |
+| *(SMB1)*            | `windows-pe-smb1`               | Options on two PEs copied over SMB1 |
+| *(FTP-DATA)*        | `windows-pe-ftp-data`           | Options on a PE sent over FTP-DATA |
+| *(SMTP)*            | `windows-pe-smtp`               | Options on a PE attached to an email |
+| *(SMB2, no logging)*| `windows-pe-smb2-no-executable-log` | DLL filter with the executable object off |
 
 The signing-certificate options are `signature` (presence flag),
 `cert_thumbprint`, `cert_serial`, `cert_subject`, and `cert_issuer`; the
@@ -64,6 +69,7 @@ Each test directory contains:
 - `test.yaml`: expected alert counts and EVE field checks
 - `test.rules`: Suricata rules exercising the keyword option(s)
 - `input.pcap` or `multi_pe.pcap`: PCAP with PE files delivered over HTTP
+  (the SMB, FTP-DATA and SMTP tests use the PCAP of another test instead)
 - `gen_pcap.py` *(optional)*: scapy script to regenerate the PCAP
 
 ## PCAP Generation
