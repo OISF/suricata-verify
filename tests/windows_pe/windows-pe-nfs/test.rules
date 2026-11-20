@@ -4,3 +4,4 @@ alert nfs any any -> any any (msg:"exec.windows x86 console"; exec.windows: arch
 alert nfs any any -> any any (msg:"exec.windows x86_64"; exec.windows: arch x86_64; sid:4;)
 alert nfs any any -> any any (msg:"exec.windows import"; exec.windows: ws2_32.dll; sid:5;)
 alert nfs any any -> any any (msg:"exec.windows missing import"; exec.windows: wininet.dll; sid:6;)
+alert nfs any any -> any any (msg:"exec.windows import, file.data"; file.data; content:"MZ"; startswith; exec.windows: ws2_32.dll; sid:7;)

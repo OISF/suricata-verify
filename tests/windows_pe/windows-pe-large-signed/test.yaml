@@ -27,3 +27,16 @@ checks:
       alert.signature_id: 2
       files[0].executable.signed: true
       files[0].executable.cert_thumbprint: 29D492AD11646EB10B9F0BC7CB816D4318C7F4D6
+# exec.windows decides on the headers, filesize and filesha256 only once the
+# file is closed: the rules must be inspected again after the exec.windows
+# prefilter fired.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 4
