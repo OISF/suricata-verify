@@ -1,0 +1,27 @@
+requires:
+  min-version: 9.0
+
+pcap: ../../smb2-07/20171220_smb_psexec_add_user.pcap
+
+args:
+- -k none --runmode=single
+
+# With the executable object off in every output, no logger keeps the PE
+# tables. Loading an exec.windows rule must keep them, so the DLL filter still
+# matches when a file.data rule lets the file buffer move past offset 0.
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 5
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      executable.type: windows_pe
