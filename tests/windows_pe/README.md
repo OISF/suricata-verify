@@ -53,6 +53,9 @@ or more test directories below:
 | *(FTP-DATA)*        | `windows-pe-ftp-data`           | Options on a PE sent over FTP-DATA |
 | *(SMTP)*            | `windows-pe-smtp`               | Options on a PE attached to an email |
 | *(SMB2, no logging)*| `windows-pe-smb2-no-executable-log` | DLL filter with the executable object off |
+| *(HTTP/2)*          | `windows-pe-http2`              | Options on a PE downloaded over h2c |
+| *(NFS)*             | `windows-pe-nfs`                | Options on a PE read over NFSv3 |
+| *(HTTP upload)*     | `windows-pe-http-upload`        | Options on a PE uploaded with PUT |
 | *(prefilter)*       | `windows-pe-prefilter`          | Which rules use the exec.windows prefilter |
 
 The signing-certificate options are `signature` (presence flag),
@@ -71,11 +74,12 @@ Each test directory contains:
 - `test.rules`: Suricata rules exercising the keyword option(s)
 - `input.pcap` or `multi_pe.pcap`: PCAP with PE files delivered over HTTP
   (the SMB, FTP-DATA and SMTP tests use the PCAP of another test instead)
-- `gen_pcap.py` *(optional)*: scapy script to regenerate the PCAP
+- `gen_pcap.py` *(optional)*: scapy script to regenerate the PCAP (HTTP, or
+  HTTP/2, NFS and HTTP upload for the tests named after them)
 
 ## PCAP Generation
 
 Tests that use `gen_pcap.py` build minimal but structurally valid PE32 files
-and deliver them inside full TCP/HTTP sessions (3-way handshake, segmented
-response, FIN teardown) so that Suricata's HTTP app-layer and file extraction
-pipeline process them correctly.
+and deliver them inside full TCP sessions (3-way handshake, segmented
+payload, FIN teardown) over HTTP, or over HTTP/2, NFS or an HTTP upload, so
+that Suricata's app-layer parsers and file extraction process them.
