@@ -5,6 +5,13 @@ args:
 - -k none --runmode=single
 
 checks:
+# sid 7 needs the import table, past the first chunk the file.data fast
+# pattern sees, so it must be inspected again after the pattern has fired.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 7
 - filter:
     count: 1
     match:
