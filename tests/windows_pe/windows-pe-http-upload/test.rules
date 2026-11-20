@@ -4,3 +4,4 @@ alert http any any -> any any (msg:"exec.windows x86 console"; flow:established,
 alert http any any -> any any (msg:"exec.windows x86_64"; flow:established,to_server; exec.windows: arch x86_64; sid:4;)
 alert http any any -> any any (msg:"exec.windows import"; flow:established,to_server; exec.windows: ws2_32.dll; sid:5;)
 alert http any any -> any any (msg:"exec.windows missing import"; flow:established,to_server; exec.windows: wininet.dll; sid:6;)
+alert http any any -> any any (msg:"exec.windows import, file.data"; flow:established,to_server; file.data; content:"MZ"; startswith; exec.windows: ws2_32.dll; sid:7;)
