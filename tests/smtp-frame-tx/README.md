@@ -1,44 +1,51 @@
-Description
-===========
-Test that the SMTP command line frames are owned by the transaction of the
-command they carry, and that a rule can then combine an envelope keyword with a
-frame keyword over them (Redmine #5640).
+SMTP command line frames, with their transactions
+=================================================
 
-SMTP cuts three frame types: `smtp.command_line` for a command line from the
-client, `smtp.response_line` for a reply line and `smtp.data` for the body of a
-`DATA` transfer. The last two are already children of the transaction; this test
-is about the first, which is the frame-first case of this parser: a line frame is
-started as soon as the parser begins reading a line (so a line spread over
-several packets keeps one frame), and only after the line is complete does the
-parser know which command it carries and whether that opens a new transaction.
-The frame is therefore cut in the flow container and moved to the transaction
-once the command is parsed.
+Two SMTP sessions, crafted by `gen_pcap.py`. Session 1 (client port 40000) sends
+EHLO, then two complete messages (each MAIL, RCPT, DATA and a body), then QUIT;
+each command arrives in its own segment. Session 2 (client port 40001) is a single
+message whose end-of-data dot shares a segment with QUIT, which is what
+PIPELINING allows.
 
-The capture is a two-message session, EHLO then two envelopes:
+The parser starts a `command_line` frame while it reads the line and only
+determines the command once the line is complete, so the frame is cut in the flow
+container and then moved to the transaction the command parser settled on. That
+gives three shapes, and the test pins all three:
 
-* tx 0: EHLO, MAIL FROM alice, RCPT TO bob, DATA and the body,
-* tx 1: MAIL FROM carol, RCPT TO dave, DATA and the body.
+- the command lines of a message, on that message's transaction: four on tx 0 of
+  session 1 and three on tx 1, five on the single transaction of session 2.
+- a command line that gets no transaction: the first QUIT, sent after the last
+  transaction was finished, so `frame.tx_id: null`.
+- a command line that lands on a transaction which is already complete: the
+  pipelined QUIT of session 2, read in the same segment as the end-of-data dot,
+  while that transaction has not been freed yet - so it goes to tx 0 with
+  `frame.complete: true`.
 
-That shape checks four things:
+The frame part of a mixed rule only sees the transaction's own frames, which is
+what the keyword and frame pairs show here:
 
-* the command lines of each message are owned by that message's transaction (4
-  and 3 of them), while the `QUIT` line ends up owned by none,
-* a mixed rule - `smtp.mail_from` for the envelope plus `frame:smtp.command_line`
-  for a command line - can only match if the two halves name the same
-  transaction. Before this change those rules could not match at all: the frame
-  part ran in the transaction pass, over a transaction that owned no command line
-  frame. Two negative controls pair one message's keyword with the other
-  message's frame.
-* a `QUIT` command line gets no transaction: SMTP reuses the current one for a
-  command that does not open a new envelope, and by `QUIT` the current one is
-  finished. Those frames stay in the flow container, and a frame-only rule still
-  sees them through the frame pass - that is what sid 14 pins, and it is why
-  moving the type to the transaction container costs nothing for rules that only
-  look at frames.
-* SMTP has cut two frames per command line for as long as it has had frames: one
-  when the line is read and one when the command is parsed, the first including
-  the line's delimiter and the second not. This test does not change that; it
-  pins the counts so a fix for it shows up as a deliberate change. The
-  transaction always gets the second one.
+- sid 10 and 11 pair each message's envelope with its own `RCPT TO` and `DATA`
+  command line; both give zero alerts against a build with only
+  `app-layer-smtp.c` reverted, where the transaction owned no command line frame.
+- sid 16 pairs erin's envelope with the pipelined QUIT line.
+- sid 12, 13 and 15 combine a keyword and a frame from different transactions:
+  0 alerts.
+- sid 14 is a pure frame rule over QUIT, and alerts on both shapes - a rule with
+  only a frame keyword is not narrowed by the migration.
 
-The capture is written by `gen_pcap.py` (scapy).
+One frame per command line
+--------------------------
+
+`SMTPGetLine()` closes the frame it started as soon as it finds the line ending,
+so an open-frame lookup in the command parser misses it. It used to cut a second
+frame over the same bytes - one without the line ending, and it was that copy
+that went to the transaction, while the first stayed unattributed, so every frame
+rule over a command line alerted twice. The command parser now carries the frame
+by id instead, so there is one frame per line, covering the line including its
+ending, and it is the transaction's. `tests/from_base64-04` is the pre-existing
+test that pinned both copies by their payloads; it now pins the remaining one per
+version.
+
+Frame counts are the arithmetic: 13 `command_line` frames (4 + 3 in session 1, 5
+in session 2, one of them unattributed), 3 `data`, 20 `response_line` and 4
+generic `stream` frames, 40 events in all.
