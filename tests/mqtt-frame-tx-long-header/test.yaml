@@ -1,0 +1,156 @@
+pcap: input.pcap
+
+requires:
+  min-version: 9
+
+args:
+ - -k none
+ - --set outputs.1.eve-log.types.1.frame.enabled=yes
+
+checks:
+  # One MQTT session: a CONNECT, then a packet with a 206-byte PUBLISH
+  # (remaining length 203, so a 3-byte fixed header) followed by a 7-byte
+  # PUBLISH (remaining length 5, 2-byte header). Three transactions, and every
+  # frame cut from a message lands on the transaction of that message: 6 for
+  # the connect and its answer, 3 + 3 for the two publishes, plus the two
+  # generic stream frames that stay in the flow container.
+  - filter:
+      count: 14
+      match:
+        event_type: frame
+  - filter:
+      count: 6
+      match:
+        event_type: frame
+        frame.tx_id: 0
+  - filter:
+      count: 3
+      match:
+        event_type: frame
+        frame.tx_id: 1
+  - filter:
+      count: 3
+      match:
+        event_type: frame
+        frame.tx_id: 2
+  - filter:
+      count: 2
+      match:
+        event_type: frame
+        frame.tx_id: null
+  # The header frame of the long message is its whole fixed header: the control
+  # byte and the two bytes of the remaining-length varint.
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: header
+        frame.tx_id: 1
+        frame.stream_offset: 18
+        frame.length: 3
+  # and its data frame starts where the varint ends, and runs to the last byte
+  # of the message.
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: data
+        frame.tx_id: 1
+        frame.stream_offset: 21
+        frame.length: 203
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: pdu
+        frame.tx_id: 1
+        frame.stream_offset: 18
+        frame.length: 206
+  # The message that follows in the same packet keeps its own, shorter header.
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: header
+        frame.tx_id: 2
+        frame.stream_offset: 224
+        frame.length: 2
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: data
+        frame.tx_id: 2
+        frame.stream_offset: 226
+        frame.length: 5
+  # Detection over those frames: the long message's header answers to its three
+  # bytes, not to the first two of them.
+  - filter:
+      count: 5
+      match:
+        event_type: alert
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        tx_id: 1
+        frame.type: header
+        frame.tx_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 3
+        tx_id: 1
+        frame.type: data
+        frame.tx_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 5
+        tx_id: 1
+        frame.type: data
+        frame.tx_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 6
+        tx_id: 2
+        frame.type: data
+        frame.tx_id: 2
+  # a keyword of the transaction and a frame of the same transaction agreeing
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 7
+        tx_id: 1
+        frame.type: header
+        frame.tx_id: 1
+  # What a 2-byte fixed header would have cut: a header frame that ends in the
+  # middle of the varint, and a data frame that starts on the last length byte.
+  # A rule asking for either must not fire.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 4
+  # Negative controls: the topic of one message with a frame of the other.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 8
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 9
