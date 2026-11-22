@@ -1,0 +1,24 @@
+# Mixed rules: a transaction keyword and a frame keyword on a command line
+# frame. Before the command line frames became tx children the frame part ran
+# in the transaction pass against a tx that owned no frame of that type, so
+# these rules could not match at all.
+#
+# The session sends two messages: alice->bob (tx 0) and carol->dave (tx 1).
+# EHLO, MAIL, RCPT and DATA belong to the message they open the envelope of;
+# SMTP gives a command line a transaction only once the command is parsed,
+# which is why the frame is moved afterwards.
+alert smtp any any -> any any (msg:"envelope of the first message with its own RCPT line"; smtp.mail_from; content:"alice@example.org"; frame:smtp.command_line; content:"RCPT TO"; sid:10; rev:1;)
+alert smtp any any -> any any (msg:"envelope of the second message with its own DATA line"; smtp.mail_from; content:"carol@example.org"; frame:smtp.command_line; content:"DATA"; startswith; sid:11; rev:1;)
+# negative: the keyword names the second message, the frame content belongs to
+# the first one's command lines; both are in the flow, never in one tx.
+alert smtp any any -> any any (msg:"cross tx keyword and frame"; smtp.mail_from; content:"carol@example.org"; frame:smtp.command_line; content:"alice@example.org"; sid:12; rev:1;)
+# negative: the first message's envelope with the second message's body frame.
+alert smtp any any -> any any (msg:"cross tx envelope and body"; smtp.mail_from; content:"alice@example.org"; frame:smtp.data; content:"second body line"; sid:13; rev:1;)
+# A frame-only rule still sees the command lines that have no transaction: QUIT
+# is not worth a tx of its own (SMTP reuses the current one unless the line
+# opens a new envelope), so its frame stays in the flow container and is
+# inspected by the frame pass. Expected: 2, the two QUIT line frames.
+alert smtp any any -> any any (msg:"frame only quit line"; flow:to_server; frame:smtp.command_line; content:"QUIT"; sid:14; rev:1;)
+# The same line cannot be combined with a transaction keyword: no transaction
+# owns it.
+alert smtp any any -> any any (msg:"quit line with an envelope keyword"; smtp.mail_from; content:"carol@example.org"; frame:smtp.command_line; content:"QUIT"; sid:15; rev:1;)

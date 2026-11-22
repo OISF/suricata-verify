@@ -55,9 +55,9 @@ checks:
 
   # Negative: frame type mismatch. "Content-Type" exists in the flow, in
   # the data frame (a tx-child frame, see sid 3), but the rule targets
-  # command_line frames, which stay in the legacy flow frame container and
-  # are never seen by the tx-pass frame part; no command line contains the
-  # string either. Expected: 0.
+  # command_line frames, and no command line contains the string - the
+  # frame part only sees the command lines of the transaction the envelope
+  # keyword matched. Expected: 0.
   - filter:
       count: 0
       match:
