@@ -18,7 +18,6 @@ alert smtp any any -> any any (msg:"smtp frame only data"; frame:smtp.data; cont
 alert smtp any any -> any any (msg:"smtp neg value mismatch"; smtp.mail_from; content:"gurpartap@patriots.in"; frame:smtp.data; content:"250 Accepted"; sid:4; rev:1;)
 # negative: frame type mismatch - "Content-Type" exists in the flow, in
 # the data frame (a tx-child frame), but the rule targets command_line
-# frames, which stay in the legacy flow frame container and are never seen
-# by the tx-pass frame part; no command line contains the string either
-# -> no alert
+# frames, and no command line contains the string: the tx-pass frame part
+# only looks at the command line frames of that transaction -> no alert
 alert smtp any any -> any any (msg:"smtp neg legacy frame type"; smtp.mail_from; content:"gurpartap@patriots.in"; frame:smtp.command_line; content:"Content-Type"; sid:5; rev:1;)

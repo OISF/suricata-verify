@@ -1,0 +1,152 @@
+pcap: input.pcap
+
+requires:
+  min-version: 9
+
+args:
+ - -k none
+ - --set outputs.1.eve-log.types.1.frame.enabled=yes
+
+checks:
+  # A two-message SMTP session: EHLO, MAIL, RCPT, DATA, body, then the same
+  # envelope again, then QUIT. The command lines of a message belong to that
+  # message's transaction (4 on tx 0, 3 on tx 1); the bodies belong to it too,
+  # as do the replies (6 and 4). What is left in the flow container is one
+  # duplicate frame per command line plus the two of the QUIT line, which has no
+  # transaction of its own, and the two generic stream frames.
+  - filter:
+      count: 31
+      match:
+        event_type: frame
+  - filter:
+      count: 4
+      match:
+        event_type: frame
+        frame.type: command_line
+        frame.tx_id: 0
+  - filter:
+      count: 3
+      match:
+        event_type: frame
+        frame.type: command_line
+        frame.tx_id: 1
+  - filter:
+      count: 9
+      match:
+        event_type: frame
+        frame.type: command_line
+        frame.tx_id: null
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: data
+        frame.tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: data
+        frame.tx_id: 1
+  - filter:
+      count: 6
+      match:
+        event_type: frame
+        frame.type: response_line
+        frame.tx_id: 0
+  - filter:
+      count: 4
+      match:
+        event_type: frame
+        frame.type: response_line
+        frame.tx_id: 1
+  - filter:
+      count: 2
+      match:
+        event_type: frame
+        frame.type: stream
+        frame.tx_id: null
+  # The RCPT line of the first message: one command, one transaction, and the
+  # frame covers the line it was cut from.
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: command_line
+        frame.tx_id: 0
+        frame.stream_offset: 56
+        frame.length: 25
+        frame.complete: true
+  # and the DATA line of the second message in the second transaction.
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: command_line
+        frame.tx_id: 1
+        frame.stream_offset: 186
+        frame.length: 4
+        frame.complete: true
+  # The QUIT line is the case a command line cannot be attributed: SMTP gives a
+  # new transaction only to a command that opens an envelope, and by QUIT time
+  # the current one is finished, so both of its frames stay flow-level.
+  - filter:
+      count: 2
+      match:
+        event_type: frame
+        frame.type: command_line
+        frame.tx_id: null
+        frame.stream_offset: 232
+        pcap_cnt: 24
+  # Detection: the envelope keyword and the frame keyword have to agree on the
+  # transaction. Before the migration these two rules could not match at all:
+  # the frame part ran in the transaction pass over a transaction that owned no
+  # command line frame.
+  - filter:
+      count: 4
+      match:
+        event_type: alert
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 10
+        tx_id: 0
+        frame.type: command_line
+        frame.tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 11
+        tx_id: 1
+        frame.type: command_line
+        frame.tx_id: 1
+  # A frame-only rule still sees the unattributed QUIT line, through the frame
+  # pass: the two frames of that line, one alert each.
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 14
+        tx_id: null
+        frame.type: command_line
+  # Negative: the keyword names the second message, the frame content is in the
+  # first message's command lines only.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 12
+  # Negative: the first message's envelope with the second message's body.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 13
+  # Negative: a transaction keyword with a frame no transaction owns.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 15

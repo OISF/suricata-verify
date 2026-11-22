@@ -1,0 +1,2 @@
+alert smtp any any -> any any (msg:"mixed smtp frame"; flow:to_server; smtp.mail_from; content:"alice@example.org"; fast_pattern; frame:smtp.command_line; content:"RCPT TO"; sid:1; rev:1;)
+alert smtp any any -> any any (msg:"frame control"; flow:to_server; frame:smtp.command_line; content:"RCPT TO"; sid:2; rev:1;)
