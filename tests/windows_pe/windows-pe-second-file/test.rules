@@ -1,0 +1,5 @@
+alert smtp any any -> any any (msg:"exec.windows bare"; exec.windows: arch x86; sid:1;)
+alert smtp any any -> any any (msg:"exec.windows file.data"; file.data; content:"MZ"; startswith; exec.windows: arch x86; sid:2;)
+alert smtp any any -> any any (msg:"smtp.helo fast pattern, exec.windows"; smtp.helo; content:"client.example.com"; exec.windows: arch x86; sid:3;)
+alert http any any -> any any (msg:"exec.windows bare"; exec.windows: arch x86; sid:4;)
+alert http any any -> any any (msg:"http.uri fast pattern, exec.windows"; http.uri; content:"/upload"; exec.windows: arch x86; sid:5;)
