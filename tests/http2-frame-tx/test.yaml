@@ -1,0 +1,188 @@
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+ - -k none
+ - --set outputs.1.eve-log.types.1.frame.enabled=yes
+
+checks:
+  # One h2c connection: two SETTINGS with a value, a SETTINGS acknowledge (no
+  # payload), two fully answered requests and a WINDOW_UPDATE. Every HTTP/2 frame
+  # is cut three ways (hdr, data, pdu), so 30 of the 32 events are those; the
+  # other 2 are the generic stream frames. The transactions are the two SETTINGS
+  # (0, 1), stream 1 (2), stream 3 (3) and the WINDOW_UPDATE (4); the 10th frame
+  # group - the SETTINGS acknowledge - gets no transaction at all, because the
+  # parser moves on before it resolves an owner for a frame with no payload.
+  - filter:
+      count: 32
+      match:
+        event_type: frame
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: pdu
+        frame.tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: hdr
+        frame.tx_id: 1
+  # stream 1 owns 9 frames: its HEADERS and the response HEADERS and DATA
+  - filter:
+      count: 3
+      match:
+        event_type: frame
+        frame.type: pdu
+        frame.tx_id: 2
+  - filter:
+      count: 3
+      match:
+        event_type: frame
+        frame.type: data
+        frame.tx_id: 3
+  # the SETTINGS acknowledge: hdr and pdu cover the 9-byte header, the data frame
+  # is empty and stays open, and none of them has a transaction
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: pdu
+        frame.tx_id: null
+        frame.stream_offset: 15
+        frame.length: 9
+        pcap_cnt: 8
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: data
+        frame.tx_id: null
+        frame.stream_offset: 24
+        frame.length: 0
+        pcap_cnt: 8
+  - filter:
+      count: 3
+      match:
+        event_type: frame
+        frame.tx_id: null
+        pcap_cnt: 8
+
+  # the request HEADERS of stream 3 (packet 13, length 0x4c, flags END_HEADERS and
+  # END_STREAM, stream id 3) belong to tx 3, which is not its position in the
+  # parser's transaction list - the first stream's transaction was freed by then
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: hdr
+        frame.tx_id: 3
+        frame.direction: toserver
+        frame.stream_offset: 125
+        frame.length: 9
+        pcap_cnt: 13
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: pdu
+        frame.tx_id: 3
+        frame.direction: toserver
+        frame.stream_offset: 125
+        frame.length: 85
+        frame.complete: true
+        pcap_cnt: 13
+  # the response DATA of stream 1, on tx 2
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: data
+        frame.tx_id: 2
+        frame.direction: toclient
+        frame.stream_offset: 71
+        frame.length: 22
+        pcap_cnt: 11
+  # the WINDOW_UPDATE on stream 0 gets its own (global) transaction
+  - filter:
+      count: 3
+      match:
+        event_type: frame
+        frame.tx_id: 4
+        frame.direction: toserver
+        pcap_cnt: 16
+
+  # frame-only rules: the SETTINGS acknowledge has no transaction, the DATA
+  # payload of stream 3 has one
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        tx_id: null
+        frame.type: pdu
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        tx_id: 3
+        frame.tx_id: 3
+        frame.type: data
+  # a toclient frame is not seen by a rule pinned to the other direction
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 3
+  # mixed rules: keyword and frame from the same transaction
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 10
+        tx_id: 3
+        frame.tx_id: 3
+        frame.type: pdu
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 11
+        tx_id: 2
+        frame.tx_id: 2
+        frame.type: data
+  # negatives: a keyword and a frame from different transactions, and a keyword
+  # against the frames no transaction owns
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 12
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 14
+  # cross-direction pairing: a request keyword with a response frame of the
+  # same transaction. The frame part is direction independent, and a rule
+  # whose targeted frames have not appeared yet is revisited while the tx is
+  # open (an empty container is not final), so the pairing completes on a
+  # later visit of the keyword direction even though the frame is created
+  # after the uri match.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 13
+        direction: to_server
+        tx_id: 2
+        frame.tx_id: 2
+        frame.type: data
+  - filter:
+      count: 5
+      match:
+        event_type: alert

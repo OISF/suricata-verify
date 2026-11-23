@@ -1,0 +1,20 @@
+# Frame-only rules. sid 1 is the SETTINGS acknowledge, whose frames reach no
+# transaction; sid 2 a response DATA frame; sid 3 asks for that same toclient
+# frame in the to_server direction, which is not there.
+alert http2 any any -> any any (sid: 1; frame:http2.pdu; content:"|00 00 00 04 00 00 00 00 00|"; flow:to_client;)
+alert http2 any any -> any any (sid: 2; frame:http2.data; content:"SECOND-BODY";)
+alert http2 any any -> any any (sid: 3; frame:http2.data; content:"SECOND-BODY"; flow:to_server;)
+# Mixed rules: keyword and frame of the same transaction and the same direction.
+# sid 10 is stream 3's request header, sid 11 the header block of stream 1's
+# request. Against a build without the migration both give zero alerts: the
+# transaction owned no frame, so the frame part had nothing to match.
+alert http2 any any -> any any (sid: 10; http.uri; content:"/b.txt"; frame:http2.pdu; content:"|00 00 4c 01 05 00 00 00 03|";)
+alert http2 any any -> any any (sid: 11; http.uri; content:"/a.txt"; frame:http2.data; content:"|3a 6d 65 74 68 6f 64|";)
+# sid 12 pairs a keyword with the other stream's bytes. sid 13 pairs a request
+# keyword with a response frame: the frame part is direction independent, and a
+# rule whose targeted frames have not appeared yet keeps being revisited while
+# the tx is open, so the pairing completes once the frame arrives. sid 14 pairs
+# a transaction keyword with the SETTINGS acknowledge, which owns no frames.
+alert http2 any any -> any any (sid: 12; http.uri; content:"/a.txt"; frame:http2.pdu; content:"/b.txt";)
+alert http2 any any -> any any (sid: 13; http.uri; content:"/a.txt"; frame:http2.data; content:"FIRST-BODY";)
+alert http2 any any -> any any (sid: 14; http.uri; content:"/a.txt"; frame:http2.hdr; content:"|00 00 00 04 00|";)
