@@ -57,6 +57,7 @@ or more test directories below:
 | *(NFS)*             | `windows-pe-nfs`                | Options on a PE read over NFSv3 |
 | *(HTTP upload)*     | `windows-pe-http-upload`        | Options on a PE uploaded with PUT |
 | *(split headers)*   | `windows-pe-split-headers`      | Header fields cut across TCP segments |
+| *(second file)*     | `windows-pe-second-file`        | A PE that is the second file of an SMTP or HTTP transaction |
 | *(prefilter)*       | `windows-pe-prefilter`          | Which rules use the exec.windows prefilter |
 
 The signing-certificate options are `signature` (presence flag),
