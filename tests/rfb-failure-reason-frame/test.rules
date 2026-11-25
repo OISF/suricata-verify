@@ -1,0 +1,5 @@
+# The FailureReason message: the 4-byte length and the 22-byte reason.
+alert rfb any any -> any any (msg:"rfb failure reason frame"; flow:to_client; frame:rfb.pdu; content:"|00 00 00 16|Authentication failure"; startswith; endswith; sid:1;)
+
+# A second reason string sent after the failure is not a handshake message.
+alert rfb any any -> any any (msg:"rfb frame after the failure"; flow:to_client; frame:rfb.pdu; content:"SECONDREASON"; sid:2;)

@@ -1,0 +1,2 @@
+alert rfb any any -> any any (msg:"long failure reason, head"; flow:to_client; frame:rfb.pdu; content:"HEADMARK"; sid:1;)
+alert rfb any any -> any any (msg:"long failure reason, tail past max-string-len"; flow:to_client; frame:rfb.pdu; content:"TAILMARK"; sid:2;)
