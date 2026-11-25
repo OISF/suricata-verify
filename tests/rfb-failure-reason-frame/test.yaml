@@ -1,0 +1,51 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+  - --set outputs.1.eve-log.types.1.frame.enabled=yes
+
+checks:
+  # The FailureReason message gets a pdu frame of its own, owned by the
+  # connection's transaction.
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: pdu
+        frame.direction: toclient
+        frame.stream_offset: 34
+        frame.length: 26
+        frame.tx_id: 0
+        frame.complete: true
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        tx_id: 0
+        frame.tx_id: 0
+        frame.stream_offset: 34
+        frame.length: 26
+
+  # The failure ends the transaction: it is logged on the packet that hands
+  # the failure to the parser (the client's ACK of it), not at flow end.
+  - filter:
+      count: 1
+      match:
+        event_type: rfb
+        pcap_cnt: 17
+        rfb.server_security_failure_reason: Authentication failure
+
+  # Nothing after the failure is parsed: the client's bytes raise no
+  # confused_state, and the second reason string is not framed.
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: confused_state
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 2
