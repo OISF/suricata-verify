@@ -1,0 +1,17 @@
+# Frame-only rule: the server's protocol version, a pdu frame owned by the
+# connection's single transaction.
+alert rfb any any -> any any (msg:"rfb pdu frame"; flow:to_client; frame:rfb.pdu; content:"RFB 003.007"; startswith; sid:1;)
+
+# Mixed rule: the keyword and the frame part have to be seen on the same
+# transaction. rfb.sectype is a toserver keyword and rfb.name a toclient one,
+# so the transactional form is needed. The frame part can only match the
+# ServerInit frame: that is the message rfb.name is parsed from, and the
+# frames before it are already out of the stream buffer by then (see the
+# negative rule below).
+alert rfb any any => any any (msg:"rfb name, sectype and frame"; rfb.sectype:1; rfb.name; content:"localhost.localdomain"; frame:rfb.pdu; content:"aneagles"; sid:10;)
+
+# Negative: rfb.name paired with the server protocol version frame. The name is
+# only known once ServerInit has been parsed, and by then the protocol version's
+# bytes have left the stream reassembly window, so the frame part never sees
+# them - a limit of the frame data lifetime, not of the ownership model.
+alert rfb any any -> any any (msg:"rfb name with an earlier frame"; rfb.name; content:"localhost.localdomain"; frame:rfb.pdu; content:"RFB 003.007"; startswith; sid:11;)
