@@ -1,0 +1,44 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.detect.engines[0].rules_loaded: 3
+        stats.detect.engines[0].rules_failed: 0
+
+  # protocol detection gives up once the flow carried more than the bound,
+  # from there the default packet policy applies
+  - filter:
+      count: 74
+      match:
+        event_type: drop
+        drop.reason: "firewall default packet policy"
+
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.firewall.accepted: 91
+        stats.firewall.blocked: 74
+        stats.firewall.drop_reason.default_packet_policy: 74
+        stats.firewall.drop_reason.rules: 0
+
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: failed
+        flow.pkts_toserver: 83
+        flow.pkts_toclient: 82

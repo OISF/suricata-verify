@@ -1,0 +1,1 @@
+alert tcp $HOME_NET any -> $EXTERNAL_NET any (msg:"proto detect must not bail on a reset flow"; flow:to_server,established; http.method; content:"GET"; sid:1; rev:1;)
