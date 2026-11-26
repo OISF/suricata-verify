@@ -1,0 +1,37 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+  - --set stream.reassembly.urgent.policy=oob
+
+# same capture as telnet-12, but with frame logging off and no pdu
+# rule: the command frame type the code opens for its own bookkeeping
+# is not created, and the command response must still be framed once
+pcap: ../telnet-01/telnet.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
+  - filter:
+      count: 5
+      match:
+        event_type: telnet
+  # one alert in total for the rule: a leaked frame per parse call
+  # shows up as 14, 13 of them on the ping tx
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  # and it is the ls -a command tx (engine tx 3)
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        tx_id: 3
+        frame.tx_id: 3

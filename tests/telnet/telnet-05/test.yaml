@@ -1,0 +1,24 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+  - --set app-layer.protocols.telnet.max-tx=1
+
+pcap: telnet.pcap
+
+checks:
+  # a completed login and the re-login prompt arrive in one server
+  # segment: the prompt overflows max-tx 1 and the retained tx
+  # carries the event
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 2245000
+        tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet

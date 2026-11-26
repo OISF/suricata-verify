@@ -1,0 +1,1 @@
+alert telnet any any -> any any (flow:to_client; frame:data; content:"Last login:"; sid:1;)

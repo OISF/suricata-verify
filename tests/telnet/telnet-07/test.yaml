@@ -1,0 +1,65 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+pcap: telnet.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
+  # one tx per exchange; the unlisted prompt starts no tx, the client
+  # line does, and it is a candidate, not a login
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.app_layer.tx.telnet: 2
+  # no login field: a line becomes the login only after a login prompt,
+  # or when a password prompt follows it
+  - filter:
+      count: 2
+      match:
+        event_type: telnet
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.auth_result: failure
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.auth_result: pending
+  # the password lines are never stored as the login name
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.login: WRONG-PASSWORD-4
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.login: RIGHT-PASSWORD-5
+  # the candidate lines are redacted in the request lines too
+  - filter:
+      count: 2
+      match:
+        event_type: telnet
+        telnet.password_redacted: true
+        telnet.request[0]: "******"
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.request[0]: WRONG-PASSWORD-4
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.request[0]: RIGHT-PASSWORD-5

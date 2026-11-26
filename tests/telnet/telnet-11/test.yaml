@@ -1,0 +1,35 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+  # the limit is lowered so the truncation does not also hit the
+  # 8 KiB exchange buffer cap: the flag comes from the clip
+  - --set app-layer.protocols.telnet.max-line-length=100
+
+pcap: telnet.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
+  # the login line is far over max-line-length: it is clipped,
+  # flagged, and its tail (up to the line end of the next line) is
+  # discarded - the "secret" line is dropped with it
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.app_layer.tx.telnet: 1
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.auth_result: pending
+        telnet.truncated: true
+        telnet.request.__len: 1
+        telnet.request[0].__len: 100
+        telnet.response[1]: "Password: "
+        telnet.response.__len: 2
