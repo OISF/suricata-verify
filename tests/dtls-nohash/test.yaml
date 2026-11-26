@@ -1,0 +1,32 @@
+requires:
+  min-version: 9
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+  features:
+    - HAVE_JA3
+
+args:
+  - --disable-hashing
+
+rules: test.rules
+checks:
+  # With --disable-hashing nothing that is a hash gets computed: the
+  # JA3 string is not a hash and is logged, its MD5 is not, and the
+  # JA4 is absent, exactly as for TLS.
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.type: client_hello
+        dtls.sni: dtls.example.com
+        dtls.ja3.string: "65277,49199-49195-49188-49187-159-158-53-47-10,0-10-11-13-16-35-23-43,29-23-21,0"
+  - filter:
+      count: 0
+      match:
+        event_type: dtls
+        dtls.ja3.hash: ed1c575f772ee025b8b89903605afd19
+  - filter:
+      count: 0
+      match:
+        event_type: dtls
+        dtls.ja4: "dd2d0908de_01c3c29c993b_4047f81a2e58"

@@ -1,0 +1,1 @@
+alert dtls any any -> any any (msg:"DTLS basics"; dtls.sni; content:"dtls.example.com"; sid:1034; rev:1;)

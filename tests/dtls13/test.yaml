@@ -14,10 +14,40 @@ checks:
         event_type: dtls
         dtls.version: "DTLS 1.3"
         dtls.sni: "dtls.example.com"
-        dtls.ja3.hash: "ed1c575f772ee025b8b89903605afd19"
         dtls.alpn[0]: "dtls-example"
         pcap_cnt: 1
         pkt_src: wire/pcap
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+  - filter:
+      requires:
+        features:
+          - HAVE_JA3
+      count: 1
+      match:
+        event_type: dtls
+        dtls.ja3.hash: "ed1c575f772ee025b8b89903605afd19"
+        pcap_cnt: 1
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+  # JA4 uses the numerically highest supported version, as tshark and
+  # Zeek do, so a hello offering both DTLS 1.3 and 1.2 gets the 1.2
+  # code (d2) even though the event version is DTLS 1.3.
+  - filter:
+      requires:
+        features:
+          - HAVE_JA4
+      count: 1
+      match:
+        event_type: dtls
+        dtls.ja4: "dd2d0908de_01c3c29c993b_4047f81a2e58"
+        pcap_cnt: 1
         proto: UDP
         src_ip: 10.0.0.1
         src_port: 33444

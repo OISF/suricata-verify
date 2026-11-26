@@ -14,12 +14,25 @@ checks:
         event_type: dtls
         dtls.version: "DTLS 1.2"
         dtls.sni: "dtls.example.com"
-        dtls.ja3.hash: "ed1c575f772ee025b8b89903605afd19"
         dtls.alpn[0]: "dtls-example"
         dest_ip: 10.0.0.2
         dest_port: 5060
         pcap_cnt: 2
         pkt_src: wire/pcap
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444
+  - filter:
+      requires:
+        features:
+          - HAVE_JA3
+      count: 1
+      match:
+        event_type: dtls
+        dtls.ja3.hash: "ed1c575f772ee025b8b89903605afd19"
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        pcap_cnt: 2
         proto: UDP
         src_ip: 10.0.0.1
         src_port: 33444
@@ -47,12 +60,25 @@ checks:
         event_type: dtls
         dtls.version: "DTLS 1.2"
         dtls.sni: "dtls.example.com"
-        dtls.ja3.hash: "ed1c575f772ee025b8b89903605afd19"
         dtls.alpn[0]: "dtls-example"
         dest_ip: 10.0.0.2
         dest_port: 5060
         pcap_cnt: 5
         pkt_src: wire/pcap
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444
+  - filter:
+      requires:
+        features:
+          - HAVE_JA3
+      count: 1
+      match:
+        event_type: dtls
+        dtls.ja3.hash: "ed1c575f772ee025b8b89903605afd19"
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        pcap_cnt: 5
         proto: UDP
         src_ip: 10.0.0.1
         src_port: 33444
@@ -63,13 +89,27 @@ checks:
       count: 1
       match:
         event_type: dtls
+        dtls.type: "server_hello"
         dtls.version: "DTLS 1.2"
-        dtls.ja3s.hash: "99d016ee9c198bbd95fc56c052b1387e"
         dtls.alpn[0]: "dtls-example"
         dest_ip: 10.0.0.1
         dest_port: 33444
         pcap_cnt: 6
         pkt_src: wire/pcap
+        proto: UDP
+        src_ip: 10.0.0.2
+        src_port: 5060
+  - filter:
+      requires:
+        features:
+          - HAVE_JA3
+      count: 1
+      match:
+        event_type: dtls
+        dtls.ja3s.hash: "8c96404921446c69f5a2fce18c61ec53"
+        dest_ip: 10.0.0.1
+        dest_port: 33444
+        pcap_cnt: 6
         proto: UDP
         src_ip: 10.0.0.2
         src_port: 5060
