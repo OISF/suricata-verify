@@ -18,18 +18,30 @@ requires:
 # ChangeCipherSpec + Finished, ChangeCipherSpec + Finished, and three
 # application data records.
 checks:
-  # The ClientHello is logged with the DTLS draft version and JA3
-  # fingerprint.
+  # The ClientHello is logged with the DTLS draft version.
   - filter:
       count: 1
       match:
-        dtls.ja3.hash: "ced8b4759f4db15181742381f214cd8c"
         dtls.version: "DTLS 1.0 draft"
         dest_ip: 127.0.0.1
         dest_port: 4433
         event_type: dtls
         pcap_cnt: 1
         pkt_src: wire/pcap
+        proto: UDP
+        src_ip: 127.0.0.1
+        src_port: 33192
+  - filter:
+      requires:
+        features:
+          - HAVE_JA3
+      count: 1
+      match:
+        dtls.ja3.hash: "ced8b4759f4db15181742381f214cd8c"
+        dest_ip: 127.0.0.1
+        dest_port: 4433
+        event_type: dtls
+        pcap_cnt: 1
         proto: UDP
         src_ip: 127.0.0.1
         src_port: 33192
@@ -51,7 +63,6 @@ checks:
   - filter:
       count: 1
       match:
-        dtls.ja3.hash: "ced8b4759f4db15181742381f214cd8c"
         dtls.version: "DTLS 1.0 draft"
         dest_ip: 127.0.0.1
         dest_port: 4433
@@ -61,17 +72,45 @@ checks:
         proto: UDP
         src_ip: 127.0.0.1
         src_port: 33192
+  - filter:
+      requires:
+        features:
+          - HAVE_JA3
+      count: 1
+      match:
+        dtls.ja3.hash: "ced8b4759f4db15181742381f214cd8c"
+        dest_ip: 127.0.0.1
+        dest_port: 4433
+        event_type: dtls
+        pcap_cnt: 3
+        proto: UDP
+        src_ip: 127.0.0.1
+        src_port: 33192
   # The ServerHello is logged with the JA3S fingerprint.
   - filter:
       count: 1
       match:
-        dtls.ja3s.hash: "8f48e117ae3543615168a2b087cda528"
         dtls.version: "DTLS 1.0 draft"
         dest_ip: 127.0.0.1
         dest_port: 33192
         event_type: dtls
+        dtls.type: "server_hello"
         pcap_cnt: 4
         pkt_src: wire/pcap
+        proto: UDP
+        src_ip: 127.0.0.1
+        src_port: 4433
+  - filter:
+      requires:
+        features:
+          - HAVE_JA3
+      count: 1
+      match:
+        dtls.ja3s.hash: "8f48e117ae3543615168a2b087cda528"
+        dest_ip: 127.0.0.1
+        dest_port: 33192
+        event_type: dtls
+        pcap_cnt: 4
         proto: UDP
         src_ip: 127.0.0.1
         src_port: 4433

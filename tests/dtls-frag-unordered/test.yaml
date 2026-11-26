@@ -15,11 +15,24 @@ checks:
         event_type: dtls
         dtls.version: "DTLS 1.2"
         dtls.sni: "dtls.example.com"
-        dtls.ja3.hash: "ed1c575f772ee025b8b89903605afd19"
         dtls.alpn[0]: "dtls-example"
         dtls.extensions[0].name: "server_name"
         pcap_cnt: 2
         pkt_src: wire/pcap
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+  - filter:
+      requires:
+        features:
+          - HAVE_JA3
+      count: 1
+      match:
+        event_type: dtls
+        dtls.ja3.hash: "ed1c575f772ee025b8b89903605afd19"
+        pcap_cnt: 2
         proto: UDP
         src_ip: 10.0.0.1
         src_port: 33444
