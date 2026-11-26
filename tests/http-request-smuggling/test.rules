@@ -1,0 +1,2 @@
+alert http any any -> any any (msg:"REQ smuggling"; flow:established,to_server; app-layer-event:http.request_smuggling; classtype:protocol-command-decode; sid:1; rev:1;)
+alert http any any -> any any (msg:"RESP smuggling"; flow:established,to_client; app-layer-event:http.response_smuggling; classtype:protocol-command-decode; sid:2; rev:1;)
