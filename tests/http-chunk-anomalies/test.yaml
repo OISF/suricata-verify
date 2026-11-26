@@ -1,0 +1,202 @@
+%YAML 1.1
+---
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+checks:
+  # Each condition is pinned to one flow by port and transaction. Anomalies are
+  # counted per event: the record is flushed with the ports of whichever packet
+  # completed the transaction, not of the direction that carries the framing.
+  # leading zeros, request and response
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 11001
+        tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        dest_port: 11002
+        tx_id: 0
+  # whitespace around the size
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 3
+        src_port: 11003
+        tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 4
+        dest_port: 11004
+        tx_id: 0
+  # chunk lines ending in a bare LF
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 5
+        src_port: 11005
+        tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 6
+        dest_port: 11006
+        tx_id: 0
+  # chunk data followed by junk instead of CRLF
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 7
+        src_port: 11007
+        tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 8
+        dest_port: 11008
+        tx_id: 0
+  # Flow 11009 carries an extension and a bad separator: the extension must not
+  # silence the separator, because the two share a flag word.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 9
+        dest_port: 11009
+        tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 8
+        dest_port: 11009
+        tx_id: 0
+  # data after the size, request and response
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 10
+        src_port: 11012
+        tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 11
+        dest_port: 11014
+        tx_id: 0
+  # a size with a leading zero in a body that never completes
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 11015
+        tx_id: 0
+  # Flows 11010, 11011 and 11013 split a terminator across a segment boundary,
+  # each part ACKed before the next. The counts below carry both halves of that:
+  # 11010 and 11013 must not add a bare LF, 11011 must still add its separator.
+  # anomaly totals
+  - filter:
+      count: 2
+      match:
+        event_type: anomaly
+        anomaly.type: applayer
+        anomaly.app_proto: http
+        anomaly.event: REQUEST_CHUNK_LEADING_ZEROS
+        anomaly.layer: proto_parser
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.type: applayer
+        anomaly.app_proto: http
+        anomaly.event: RESPONSE_CHUNK_LEADING_ZEROS
+        anomaly.layer: proto_parser
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.type: applayer
+        anomaly.app_proto: http
+        anomaly.event: REQUEST_CHUNK_WHITESPACE
+        anomaly.layer: proto_parser
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.type: applayer
+        anomaly.app_proto: http
+        anomaly.event: RESPONSE_CHUNK_WHITESPACE
+        anomaly.layer: proto_parser
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.type: applayer
+        anomaly.app_proto: http
+        anomaly.event: REQUEST_CHUNK_BARE_LF
+        anomaly.layer: proto_parser
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.type: applayer
+        anomaly.app_proto: http
+        anomaly.event: RESPONSE_CHUNK_BARE_LF
+        anomaly.layer: proto_parser
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.type: applayer
+        anomaly.app_proto: http
+        anomaly.event: REQUEST_CHUNK_BAD_SEPARATOR
+        anomaly.layer: proto_parser
+  - filter:
+      count: 3
+      match:
+        event_type: anomaly
+        anomaly.type: applayer
+        anomaly.app_proto: http
+        anomaly.event: RESPONSE_CHUNK_BAD_SEPARATOR
+        anomaly.layer: proto_parser
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.type: applayer
+        anomaly.app_proto: http
+        anomaly.event: RESPONSE_CHUNK_EXTENSION
+        anomaly.layer: proto_parser
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.type: applayer
+        anomaly.app_proto: http
+        anomaly.event: REQUEST_CHUNK_TRAILING
+        anomaly.layer: proto_parser
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.type: applayer
+        anomaly.app_proto: http
+        anomaly.event: RESPONSE_CHUNK_TRAILING
+        anomaly.layer: proto_parser
