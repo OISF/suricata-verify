@@ -1,0 +1,44 @@
+requires:
+  min-version: 9
+
+args:
+  - --simulate-ips
+  - -k none
+  - --set stream.reassembly.urgent.policy=oob
+
+pcap: ../../telnet/telnet-01/telnet.pcap
+
+checks:
+  - filter:
+      count: 0
+      match:
+        event_type: drop
+  - filter:
+      count: 5
+      match:
+        event_type: telnet
+  # the server prompt before ping opens no command: 4 command txs
+  - filter:
+      count: 4
+      match:
+        event_type: alert
+        alert.signature_id: 11
+  - filter:
+      count: 4
+      match:
+        event_type: alert
+        alert.signature_id: 12
+  # the response phase is active for every server packet of the span, so
+  # the ping output evaluates it on each of them
+  - filter:
+      count: 12
+      match:
+        event_type: alert
+        alert.signature_id: 13
+  # a command's span closes when the next client line opens the next
+  # command; the last one closes at EOF
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 14

@@ -1,0 +1,79 @@
+requires:
+  min-version: 9
+
+args:
+  - --simulate-ips
+  - -k none
+
+pcap: ../../telnet/telnet-14/telnet.pcap
+
+checks:
+  - filter:
+      count: 0
+      match:
+        event_type: drop
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
+        flow.alerted: true
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.auth_result: success
+  # to_client: the login prompt completes on its last byte, which also
+  # opens the password prompt phase; the password prompt completes on
+  # packet 8 and the result phase covers the result line and the banner
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 4
+        pcap_cnt: 4
+        firewall.hook: telnet:login:response_login_prompt
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 5
+        pcap_cnt: 4
+        firewall.hook: telnet:login:response_password_prompt
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 6
+        pcap_cnt: 8
+        firewall.hook: telnet:login:response_result
+  # to_server: the login line completes on packet 6, the password line
+  # on packet 10 - not at the end of the flow
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        pcap_cnt: 6
+        firewall.hook: telnet:login:request_login
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        pcap_cnt: 6
+        firewall.hook: telnet:login:request_password
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 3
+        pcap_cnt: 10
+        firewall.hook: telnet:login:request_complete
+  # the tx-level completion at the end of the flow
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 7
+        firewall.hook: telnet:login:response_complete
