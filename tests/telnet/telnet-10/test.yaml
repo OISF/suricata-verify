@@ -1,0 +1,55 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+pcap: telnet.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
+  # the client ends its lines with CR NUL in character mode (echoed
+  # keystrokes, RFC 854's bare CR Enter): the login and password lines
+  # complete, the exchange succeeds
+  - filter:
+      # the login plus the two post-auth commands
+      count: 1
+      match:
+        event_type: stats
+        stats.app_layer.tx.telnet: 3
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.login: root
+        telnet.auth_result: success
+        telnet.password_redacted: true
+        telnet.request[0]: root
+        telnet.request[1]: "******"
+        telnet.request.__len: 2
+        telnet.response[0]: "login: "
+        telnet.response[3]: "Last login: Mon Nov 17 10:00:00 2026 from 10.0.0.9"
+        # the exchange ends at the success line: the session that
+        # follows is captured as command transactions, not in the
+        # exchange lines
+        telnet.response.__len: 4
+  # the server holds WILL ECHO since before the login: a character
+  # mode shell that echoes the commands, so they are not redacted
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "id"
+        telnet.response[0]: "uid=0(root) gid=0(root) groups=0(root)"
+        telnet.response_len: 48
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "exit"
+        telnet.response[0]: "logout"
+        telnet.response_len: 10

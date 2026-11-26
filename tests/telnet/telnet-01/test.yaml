@@ -18,13 +18,39 @@ checks:
         event_type: flow
         app_proto: telnet
   - filter:
+      # 8.0.x keeps the old parser
+      requires:
+        lt-version: 9
       count: 32
       match:
         event_type: frame
         app_proto: telnet
         frame.type: data
   - filter:
+      # the corrected parser splits at the CR NUL in the server
+      # output as well, not only at LF; post-auth, the command
+      # response is one streaming frame per command instead of one
+      # per message
+      requires:
+        min-version: 9
+      count: 28
+      match:
+        event_type: frame
+        app_proto: telnet
+        frame.type: data
+  - filter:
+      # 8.0.x keeps the old parser
+      requires:
+        lt-version: 9
       count: 67
+      match:
+        event_type: frame
+        app_proto: telnet
+        frame.type: ctl
+  - filter:
+      requires:
+        min-version: 9
+      count: 53
       match:
         event_type: frame
         app_proto: telnet

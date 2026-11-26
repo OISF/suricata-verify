@@ -1,0 +1,22 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+pcap: telnet.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
+  # the server's result line, sent right before the reset
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        app_proto: telnet
+        frame.type: data
+        frame.payload: TG9naW4gaW5jb3JyZWN0DQo=

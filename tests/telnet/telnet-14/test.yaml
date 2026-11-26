@@ -1,0 +1,32 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+pcap: telnet.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.app_layer.tx.telnet: 1
+  # the login succeeded and the client disconnected before a command
+  # line: the exchange was still open for the post-login banner, and
+  # finalizing it at flow end must keep the success
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.login: root
+        telnet.auth_result: success
+        telnet.password_redacted: true
+        telnet.request[0]: "root"
+        telnet.request[1]: "******"
+        telnet.response[2]: "Last login: Mon Nov 17 10:00:00 2026"
