@@ -1,0 +1,24 @@
+requires:
+  min-version: 9
+
+args:
+  - --simulate-ips
+  - -k none
+
+pcap: ../../telnet/telnet-06/telnet.pcap
+
+checks:
+  # a password-only exchange that fails: the keyword is available at
+  # the result phase and drops the flow
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 32
+        alert.action: blocked
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
+        flow.action: drop
