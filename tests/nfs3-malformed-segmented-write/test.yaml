@@ -1,0 +1,52 @@
+%YAML 1.1
+---
+requires:
+  min-version: 9
+
+args:
+  # the synthetic capture carries zeroed checksums
+  - -k
+  - none
+  - --set
+  - app-layer.protocols.nfs.enabled=yes
+
+pcap: input.pcap
+
+checks:
+  - filter:
+      count: 2
+      match:
+        event_type: flow
+        app_proto: nfs
+        dest_port: 2049
+
+  # both flows report the malformed record: it is over 512 bytes, so it takes
+  # the partial-record fast path, and the record's own event must be raised
+  - filter:
+      count: 2
+      match:
+        event_type: anomaly
+        anomaly.app_proto: nfs
+        anomaly.event: malformed_data
+
+  # flow A: the segmented WRITE opens the flow, so its tx is the first
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.event: malformed_data
+        tx_id: 0
+
+  # flow B: the event must not land on the LOOKUP's transaction
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.event: malformed_data
+        tx_id: 1
+
+  # the event-only transaction is not logged as an nfs record
+  - filter:
+      count: 1
+      match:
+        event_type: nfs
