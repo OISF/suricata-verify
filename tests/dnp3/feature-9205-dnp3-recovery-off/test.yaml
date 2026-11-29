@@ -5,7 +5,7 @@ skip:
   - feature: FUZZ
 
 args:
-  - --set app-layer.protocols.dnp3.resync-on-bad-start=no
+  - --set app-layer.protocols.dnp3.resync-on-link-error=no
 
 checks:
   # Baseline flow: no link-layer error, no event.
@@ -26,7 +26,7 @@ checks:
         event_type: alert
         src_ip: 10.0.0.2
 
-  # Octets without a start sequence mid-stream: with resync-on-bad-start off,
+  # Octets without a start sequence mid-stream: with resync-on-link-error off,
   # DNP3 inspection of the flow ends there, so the request behind them is not
   # logged and no recovery event is set.
   - filter:

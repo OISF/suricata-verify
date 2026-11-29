@@ -9,7 +9,7 @@ The capture contains two flows:
 2. Twelve octets without a `0x05 0x64` start sequence in the first segment of
    the flow, and a valid request in the next segment; the server does not
    answer, so only the to-server side can detect the protocol. With
-   `resync-on-bad-start` off (this test) the to-server side is not detected
+   `resync-on-link-error` off (this test) the to-server side is not detected
    as DNP3 and the request is not logged.
 
 `feature-9205-dnp3-recovery-session-resync` runs the same capture with the

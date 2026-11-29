@@ -1,9 +1,9 @@
 # Redmine feature 9205 — long session and split first segment, option on
 
 Same capture as `feature-9205-dnp3-recovery-session-off`, with
-`app-layer.protocols.dnp3.resync-on-bad-start=yes`. The long session behaves
-as with the option off. In the second flow, protocol detection looks past the
-first link header for a start sequence with a valid header CRC, so the request
-in the second segment is detected even though the server never answers; the
-twelve octets are skipped (`dnp3.bad_start_bytes`) and the request is logged
-and marked with `dnp3.after_resync`.
+`app-layer.protocols.dnp3.resync-on-link-error=yes`. The long session behaves
+as with the option off. The second flow is seen from its handshake, so protocol
+detection does not search past offset 0 (it does only for sessions picked up
+mid-stream, see `feature-9205-dnp3-recovery-midstream-resync`); the server
+never answers, so the flow is not detected as DNP3 and the request is not
+logged, as with the option off.

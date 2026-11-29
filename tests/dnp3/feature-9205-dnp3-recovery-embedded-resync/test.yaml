@@ -7,7 +7,7 @@ skip:
 pcap: ../feature-9205-dnp3-recovery-embedded-off/input.pcap
 
 args:
-  - --set app-layer.protocols.dnp3.resync-on-bad-start=yes
+  - --set app-layer.protocols.dnp3.resync-on-link-error=yes
 
 checks:
   # Flow 10.0.6.x, option on: after the bad block CRC the parser searches for

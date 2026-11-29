@@ -1,7 +1,7 @@
 # Redmine feature 9205 — frame embedded in a failed frame, option on
 
 Same capture as `feature-9205-dnp3-recovery-embedded-off`, with
-`app-layer.protocols.dnp3.resync-on-bad-start=yes`. After the bad block CRC the
+`app-layer.protocols.dnp3.resync-on-link-error=yes`. After the bad block CRC the
 parser searches for the next start sequence from the next octet, as a
 resynchronizing endpoint does, so the request embedded in the failed frame is
 parsed and marked with `dnp3.after_resync`. The rest of the failed frame

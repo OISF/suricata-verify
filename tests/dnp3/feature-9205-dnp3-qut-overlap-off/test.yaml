@@ -5,12 +5,12 @@ skip:
   - feature: FUZZ
 
 args:
-  - --set app-layer.protocols.dnp3.resync-on-bad-start=no
+  - --set app-layer.protocols.dnp3.resync-on-link-error=no
 
 checks:
   # The attacker's segment overlaps the outstation's in sequence space with different octets; the
   # reassembled to-client stream holds the tail of a frame where the next should start. With
-  # resync-on-bad-start off (shipped behaviour) DNP3 inspection ends there, silently.
+  # resync-on-link-error off (shipped behaviour) DNP3 inspection ends there, silently.
   - filter:
       count: 1
       match:

@@ -1,6 +1,6 @@
 # Redmine feature 9205
 
-DNP3 link-layer recovery with `app-layer.protocols.dnp3.resync-on-bad-start`
+DNP3 link-layer recovery with `app-layer.protocols.dnp3.resync-on-link-error`
 enabled, on the capture of `feature-9205-dnp3-recovery-off`.
 
 With the option on, octets without a start sequence are skipped and
