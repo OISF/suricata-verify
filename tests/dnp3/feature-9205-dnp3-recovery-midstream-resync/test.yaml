@@ -5,7 +5,7 @@ skip:
   - feature: FUZZ
 
 args:
-  - --set app-layer.protocols.dnp3.resync-on-bad-start=yes
+  - --set app-layer.protocols.dnp3.resync-on-link-error=yes
 
 checks:
   - filter:

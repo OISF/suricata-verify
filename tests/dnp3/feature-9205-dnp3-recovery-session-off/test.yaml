@@ -5,7 +5,7 @@ skip:
   - feature: FUZZ
 
 args:
-  - --set app-layer.protocols.dnp3.resync-on-bad-start=no
+  - --set app-layer.protocols.dnp3.resync-on-link-error=no
 
 checks:
   # Long session: one bad link-header CRC, then four valid requests. All are
@@ -30,7 +30,7 @@ checks:
         alert.signature_id: 2270011
 
   # More than a link header of octets without a start sequence in the first
-  # segment: with resync-on-bad-start off, the to-server side is not detected
+  # segment: with resync-on-link-error off, the to-server side is not detected
   # as DNP3 and the request is not logged; no recovery event is raised.
   - filter:
       count: 0

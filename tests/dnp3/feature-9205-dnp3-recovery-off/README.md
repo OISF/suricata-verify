@@ -1,6 +1,6 @@
 # Redmine feature 9205
 
-DNP3 link-layer recovery events with `resync-on-bad-start` set to `no`.
+DNP3 link-layer recovery events with `resync-on-link-error` set to `no`.
 
 The capture contains six flows:
 
