@@ -1,0 +1,6 @@
+alert http any any => any any (msg:"=> pair, toclient half must not read the request buffer"; http.connection: to_server; content:"REQMARK"; fast_pattern; http.connection: to_client; content:"RESPMARK"; sid:1; rev:1;)
+
+alert http any any -> any any (msg:"request Connection value carries RESPMARK"; flow:established,to_server; http.connection; content:"RESPMARK"; sid:2; rev:1;)
+alert http any any -> any any (msg:"response Connection value does not carry RESPMARK"; flow:established,to_client; http.connection; content:"RESPMARK"; sid:3; rev:1;)
+
+alert http any any => any any (msg:"=> pair, toclient half matches the response buffer"; http.connection: to_server; content:"REQMARK"; fast_pattern; http.connection: to_client; content:"close"; sid:4; rev:1;)

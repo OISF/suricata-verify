@@ -1,0 +1,55 @@
+requires:
+  min-version: 9
+
+args:
+  - --simulate-ips
+
+pcap: input.pcap
+
+checks:
+  # The toclient half asks for RESPMARK, which only the request
+  # `Connection` value carries. The toclient side of the tx is complete and
+  # inspected on packet 5, so the toserver pass on packet 6 runs the
+  # toclient half itself; it must not be handed the request bytes the
+  # toserver half cached for the same buffer list id.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1
+
+  # pins: the request value does carry RESPMARK ...
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        pcap_cnt: 6
+
+  # ... and the response value does not, so sid 1 has nothing to match on
+  # the response side.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 3
+
+  # The pair whose toclient half does match the response headers must still
+  # close: the toclient half has to see the response bytes, not the request
+  # ones, and the pair can only close in the toserver pass of packet 6.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 4
+        pcap_cnt: 6
+
+  # pin the exchange so the checks above cannot pass vacuously
+  - filter:
+      count: 1
+      match:
+        event_type: http
+        http.hostname: example.com
+        http.url: /upload
+        http.http_method: POST
+        http.status: 200
