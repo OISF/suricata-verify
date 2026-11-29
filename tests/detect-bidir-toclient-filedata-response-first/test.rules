@@ -1,0 +1,2 @@
+alert http any any -> any any (msg:"ordinary toclient file.data"; flow:established,to_client; file.data; content:"RESPBODY"; sid:21; rev:1;)
+alert http any any => any any (msg:"=> pair, toclient file.data half asks for the response body"; http.connection: to_server; content:"REQMARK"; fast_pattern; file.data: to_client; content:"RESPBODY"; priority:1; sid:12; rev:1;)
