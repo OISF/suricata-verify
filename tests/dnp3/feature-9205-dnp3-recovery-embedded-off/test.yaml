@@ -5,11 +5,11 @@ skip:
   - feature: FUZZ
 
 args:
-  - --set app-layer.protocols.dnp3.resync-on-bad-start=no
+  - --set app-layer.protocols.dnp3.resync-on-link-error=no
 
 checks:
   # Flow 10.0.6.x: a frame whose block CRC fails, with a complete request
-  # embedded in its body, then a valid request. With resync-on-bad-start off
+  # embedded in its body, then a valid request. With resync-on-link-error off
   # the parser skips the failed frame by its LENGTH: the embedded request is
   # not parsed, the request after it is logged and marked as the first frame
   # behind the error.

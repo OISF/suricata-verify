@@ -7,7 +7,7 @@ skip:
 pcap: ../feature-9205-dnp3-recovery-session-off/input.pcap
 
 args:
-  - --set app-layer.protocols.dnp3.resync-on-bad-start=yes
+  - --set app-layer.protocols.dnp3.resync-on-link-error=yes
 
 checks:
   # Long session: unchanged by the option. dnp3.after_resync marks only
@@ -31,31 +31,23 @@ checks:
         alert.signature_id: 2270011
 
   # More than a link header of octets without a start sequence in the first
-  # segment, the request in the next one: protocol detection keeps looking
-  # past the first link header, the octets are skipped and the request is
-  # logged and marked.
+  # segment, the request in the next one, and no answer: the session is not
+  # mid-stream, so protocol detection does not search past offset 0 and the
+  # flow is not detected as DNP3, as with the option off.
   - filter:
-      count: 1
+      count: 0
       match:
         event_type: dnp3
         src_ip: 10.0.5.1
-        dnp3.type: request
   - filter:
-      count: 1
+      count: 0
       match:
         event_type: alert
         src_ip: 10.0.5.1
-        alert.signature_id: 2270010
-  - filter:
-      count: 1
-      match:
-        event_type: alert
-        src_ip: 10.0.5.1
-        alert.signature_id: 2270011
 
-  # Over the whole capture: one after_resync per flow.
+  # Over the whole capture: the one after_resync of the long session.
   - filter:
-      count: 2
+      count: 1
       match:
         event_type: alert
         alert.signature_id: 2270011
