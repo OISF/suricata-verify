@@ -1,0 +1,45 @@
+requires:
+  min-version: 9
+
+args:
+  - --simulate-ips
+
+pcap: input.pcap
+
+checks:
+  # The ordinary file.data rule has to alert on the last request packet. The
+  # toserver pass of that packet runs the toclient half of the '=>' rule
+  # above, which inspects file.data too, and that half must not disturb the
+  # request file contents the ordinary rule cached for this pass: file.data
+  # is a streaming buffer, so a refetch comes back empty.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 20
+        pcap_cnt: 6
+
+  # the '=>' rule never matches: its toclient half asks for content that is
+  # not in the response file
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 10
+
+  # pin the exchange so the checks above cannot pass vacuously: the request
+  # body is a file for file.data and the response side is complete
+  - filter:
+      count: 1
+      match:
+        event_type: http
+        http.hostname: example.com
+        http.url: /upload
+        http.http_method: PUT
+        http.status: 200
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        fileinfo.filename: /upload
+        fileinfo.size: 40000
