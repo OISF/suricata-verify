@@ -46,6 +46,10 @@ or more test directories below:
 | `num_imports`/`num_exports` | `windows-pe-tables-past-data` | Counts whose table is past the data Suricata keeps |
 | *(logging)*         | `windows-pe-no-executable-log`  | `executable: no` in the eve files output |
 | *(logging)*         | `windows-pe-no-executable-log-alert` | `executable: no` in the eve alert output |
+| *(logging)*         | `windows-pe-log-no-hold`        | Logging alone does not keep the start of a file |
+| *(logging)*         | `windows-pe-hold-with-rule`     | A loaded rule keeps the start of a file for its tables |
+| *(file-store)*      | `windows-pe-filestore-executable` | The executable object in file-store fileinfo records |
+| *(file-store)*      | `windows-pe-filestore-no-executable` | `executable: no` in the file-store output |
 | *(logging)*         | `windows-pe-header-only-file-version`| FileVersion from a header-only rule |
 | *(no file.data)*    | `windows-pe-ungated`            | Rules inspected while the file arrives |
 | *(SMB2)*            | `windows-pe-smb2`               | Options on a PE copied over SMB2 |
