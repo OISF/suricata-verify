@@ -1,0 +1,4 @@
+alert smb any any -> any any (msg:"SURICATA SMB DCERPC bind ack results mismatch"; flow:to_client; app-layer-event:smb.dcerpc_bind_ack_mismatch; classtype:protocol-command-decode; sid:2225021; rev:1;)
+alert smb any any -> any any (msg:"SAMR opnum 27 (SamrOpenAlias)"; flow:to_server,established; dcerpc.iface:12345778-1234-abcd-ef00-0123456789ac; dcerpc.opnum:27; sid:1; rev:1;)
+alert smb any any -> any any (msg:"LSARPC opnum 0 (LsarClose)"; flow:to_server,established; dcerpc.iface:12345778-1234-abcd-ef00-0123456789ab; dcerpc.opnum:0; sid:2; rev:1;)
+alert smb any any -> any any (msg:"SRVSVC opnum 28 (NetrRemoteTOD)"; flow:to_server,established; dcerpc.iface:4b324fc8-1670-01d3-1278-5a47bf6ee188; dcerpc.opnum:28; sid:3; rev:1;)
