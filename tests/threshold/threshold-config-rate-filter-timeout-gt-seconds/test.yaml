@@ -1,0 +1,40 @@
+%YAML 1.1
+---
+pcap: input.pcap
+
+requires:
+  min-version: 9
+
+args:
+- --set threshold-file=${TEST_DIR}/threshold.config
+- --simulate-ips
+
+checks:
+  # SYNs at t=0.0/0.1/0.2 cross "count 2, seconds 1", arming new_action drop.
+  # The timeout runs from the trip and is compared in whole seconds, so the
+  # drop holds until t=21.
+  - filter:
+      count: 11
+      match:
+        event_type: alert
+        alert.signature_id: 1000001
+  # trip at t=0.2 plus the probes at t=1.5 through t=20.0
+  - filter:
+      count: 8
+      match:
+        event_type: alert
+        alert.signature_id: 1000001
+        alert.action: blocked
+  # t=0.0 and t=0.1 only count towards the trip, t=22.0 is past the timeout
+  # (the probes are > "seconds" apart, so none of them re-trips on its own)
+  - filter:
+      count: 3
+      match:
+        event_type: alert
+        alert.signature_id: 1000001
+        alert.action: allowed
+  - filter:
+      count: 8
+      match:
+        event_type: drop
+        drop.reason: threshold detection_filter

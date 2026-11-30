@@ -1,0 +1,16 @@
+%YAML 1.1
+---
+
+# autofp with a single detect thread: the store is pruned on capture time, so
+# the default thread count hides the bug and `runmode: single` wanders (3..5)
+threading:
+  detect-thread-ratio: 0.01
+
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - alert
+        - drop

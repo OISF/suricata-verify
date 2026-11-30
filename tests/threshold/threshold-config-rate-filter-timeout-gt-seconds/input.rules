@@ -1,0 +1,1 @@
+alert tcp any any -> any 22 (msg:"rate_filter timeout check"; flags:S; sid:1000001; rev:1;)
