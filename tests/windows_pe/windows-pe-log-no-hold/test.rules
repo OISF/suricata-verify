@@ -1,0 +1,2 @@
+# No exec.windows rule: only the eve outputs ask for the PE metadata.
+alert http any any -> any any (msg:"TEST HTTP response"; flow:established,to_client; http.stat_code; content:"200"; noalert; sid:1; rev:1;)
