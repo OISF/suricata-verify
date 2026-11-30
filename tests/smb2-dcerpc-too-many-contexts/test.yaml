@@ -1,0 +1,95 @@
+requires:
+  min-version: 9
+
+pcap: ../smb2-dcerpc-iface-multi-pipe/input.pcap
+
+args:
+  - --set app-layer.protocols.smb.max-dcerpc-pipe-contexts=1
+
+checks:
+  # only the two events alert: the calls are not matched by dcerpc.iface
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+  # each BIND proposes 3 contexts for a limit of 1
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 2225019
+        smb.dcerpc.request: BIND
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2225019
+        smb.dcerpc.request: BIND
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ac
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2225019
+        smb.dcerpc.request: BIND
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ab
+  - filter:
+      count: 2
+      match:
+        event_type: anomaly
+        anomaly.app_proto: smb
+        anomaly.type: applayer
+        anomaly.event: dcerpc_too_many_contexts
+  - filter:
+      count: 2
+      match:
+        event_type: anomaly
+  # only the context 0 is tracked and logged
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: BIND
+        smb.dcerpc.response: BINDACK
+        smb.dcerpc.interfaces.__len: 1
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ac
+        smb.dcerpc.interfaces[0].context_id: 0
+        smb.dcerpc.interfaces[0].ack_result: 2
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: BIND
+        smb.dcerpc.response: BINDACK
+        smb.dcerpc.interfaces.__len: 1
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ab
+        smb.dcerpc.interfaces[0].context_id: 0
+        smb.dcerpc.interfaces[0].ack_result: 2
+  # the calls are made on context 1, which is not tracked: dcerpc.iface
+  # does not match them and they are logged without interface
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 3
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: REQUEST
+        smb.dcerpc.opnum: 27
+        smb.dcerpc.context_id: 1
+        not-has-key: smb.dcerpc.interfaces
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: REQUEST
+        smb.dcerpc.opnum: 0
+        smb.dcerpc.context_id: 1
+        not-has-key: smb.dcerpc.interfaces
