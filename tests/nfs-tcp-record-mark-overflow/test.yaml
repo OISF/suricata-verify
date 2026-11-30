@@ -28,12 +28,12 @@ checks:
       count: 0
       match:
         event_type: nfs
-  # The rule from test.rules must actually fire, or the two checks below
-  # would pass on a run that produced no alert at all. There are two: the
-  # packet carrying the forged mark, and the reply-direction packet seen
-  # while the event is still set.
+  # The rule from test.rules must actually fire, or the checks below would
+  # pass on a run that produced no alert at all. It fires once: the event
+  # transaction carries the forged mark's direction, so the reply-direction
+  # packet no longer alerts on it.
   - filter:
-      count: 2
+      count: 1
       match:
         event_type: alert
         alert.signature_id: 2223010
