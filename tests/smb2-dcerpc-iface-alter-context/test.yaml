@@ -1,0 +1,318 @@
+requires:
+  min-version: 9
+
+checks:
+  # 8 calls, each alerting on its opnum (sids 1001 to 1107), and 5 of them
+  # alerting on the interface of their context
+  - filter:
+      count: 13
+      match:
+        event_type: alert
+  # each call is seen as a DCERPC request
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1001
+        smb.dcerpc.opnum: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1002
+        smb.dcerpc.opnum: 2
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1003
+        smb.dcerpc.opnum: 3
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1004
+        smb.dcerpc.opnum: 4
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1105
+        smb.dcerpc.opnum: 105
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1106
+        smb.dcerpc.opnum: 106
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1107
+        smb.dcerpc.opnum: 107
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1008
+        smb.dcerpc.opnum: 8
+  # context 0, bound to SAMR by the BIND
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        smb.dcerpc.opnum: 1
+        smb.dcerpc.context_id: 0
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ac
+        smb.dcerpc.interfaces[0].context_id: 0
+  # context 1 is not LSARPC before the ALTER_CONTEXT_RESP
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 7
+  # and it is not the SAMR of context 0
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 6
+  # context 1 is LSARPC once the ALTER_CONTEXT is acked, and only LSARPC
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 12
+        smb.dcerpc.opnum: 3
+        smb.dcerpc.context_id: 1
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ab
+        smb.dcerpc.interfaces[0].context_id: 1
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 11
+  # context 0 is still SAMR, and only SAMR
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 16
+        smb.dcerpc.opnum: 4
+        smb.dcerpc.context_id: 0
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ac
+        smb.dcerpc.interfaces[0].context_id: 0
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 17
+  # context 2: DRSUAPI was rejected
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 23
+  # pipelined ALTER_CONTEXT: context 3 is NETLOGON, accepted by the first
+  # response, and context 4 is SRVSVC, rejected by the second one
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 29
+        smb.dcerpc.opnum: 106
+        smb.dcerpc.context_id: 3
+        smb.dcerpc.interfaces[0].uuid: 12345678-1234-abcd-ef00-01234567cffb
+        smb.dcerpc.interfaces[0].context_id: 3
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 30
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 34
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 35
+  # context 0 is still SAMR when it is presented again by an ALTER_CONTEXT
+  # which gets no response
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 36
+        smb.dcerpc.opnum: 8
+        smb.dcerpc.context_id: 0
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ac
+        smb.dcerpc.interfaces[0].context_id: 0
+  # the BIND and each ALTER_CONTEXT are logged with the interface they
+  # negotiated, its context id and its result
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: BIND
+        smb.dcerpc.response: BINDACK
+        smb.dcerpc.call_id: 1
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ac
+        smb.dcerpc.interfaces[0].version: "1.0"
+        smb.dcerpc.interfaces[0].context_id: 0
+        smb.dcerpc.interfaces[0].ack_result: 0
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: ALTER_CONTEXT
+        smb.dcerpc.response: ALTER_CONTEXT_RESP
+        smb.dcerpc.call_id: 3
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ab
+        smb.dcerpc.interfaces[0].version: "0.0"
+        smb.dcerpc.interfaces[0].context_id: 1
+        smb.dcerpc.interfaces[0].ack_result: 0
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: ALTER_CONTEXT
+        smb.dcerpc.response: ALTER_CONTEXT_RESP
+        smb.dcerpc.call_id: 7
+        smb.dcerpc.interfaces[0].uuid: e3514235-4b06-11d1-ab04-00c04fc2dcd2
+        smb.dcerpc.interfaces[0].version: "4.0"
+        smb.dcerpc.interfaces[0].context_id: 2
+        smb.dcerpc.interfaces[0].ack_result: 2
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: ALTER_CONTEXT
+        smb.dcerpc.response: ALTER_CONTEXT_RESP
+        smb.dcerpc.call_id: 9
+        smb.dcerpc.interfaces[0].uuid: 12345678-1234-abcd-ef00-01234567cffb
+        smb.dcerpc.interfaces[0].version: "1.0"
+        smb.dcerpc.interfaces[0].context_id: 3
+        smb.dcerpc.interfaces[0].ack_result: 0
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: ALTER_CONTEXT
+        smb.dcerpc.response: ALTER_CONTEXT_RESP
+        smb.dcerpc.call_id: 10
+        smb.dcerpc.interfaces[0].uuid: 4b324fc8-1670-01d3-1278-5a47bf6ee188
+        smb.dcerpc.interfaces[0].version: "3.0"
+        smb.dcerpc.interfaces[0].context_id: 4
+        smb.dcerpc.interfaces[0].ack_result: 2
+  # the ALTER_CONTEXT without response, logged after the pipe is closed,
+  # still has the interface it proposed
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: ALTER_CONTEXT
+        smb.dcerpc.response: UNREPLIED
+        smb.dcerpc.call_id: 13
+        smb.dcerpc.interfaces.__len: 1
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ac
+        smb.dcerpc.interfaces[0].context_id: 0
+        not-has-key: smb.dcerpc.interfaces[0].ack_result
+  - filter:
+      count: 5
+      match:
+        event_type: smb
+        smb.dcerpc.request: ALTER_CONTEXT
+  # each call is logged with its context id, and the ones made on an
+  # accepted context with the interface of this context
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: REQUEST
+        smb.dcerpc.response: RESPONSE
+        smb.dcerpc.call_id: 2
+        smb.dcerpc.opnum: 1
+        smb.dcerpc.context_id: 0
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ac
+        smb.dcerpc.interfaces[0].context_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: REQUEST
+        smb.dcerpc.response: RESPONSE
+        smb.dcerpc.call_id: 4
+        smb.dcerpc.opnum: 2
+        smb.dcerpc.context_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: REQUEST
+        smb.dcerpc.response: RESPONSE
+        smb.dcerpc.call_id: 5
+        smb.dcerpc.opnum: 3
+        smb.dcerpc.context_id: 1
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ab
+        smb.dcerpc.interfaces[0].context_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: REQUEST
+        smb.dcerpc.response: RESPONSE
+        smb.dcerpc.call_id: 6
+        smb.dcerpc.opnum: 4
+        smb.dcerpc.context_id: 0
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ac
+        smb.dcerpc.interfaces[0].context_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: REQUEST
+        smb.dcerpc.response: RESPONSE
+        smb.dcerpc.call_id: 8
+        smb.dcerpc.opnum: 105
+        smb.dcerpc.context_id: 2
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: REQUEST
+        smb.dcerpc.response: RESPONSE
+        smb.dcerpc.call_id: 11
+        smb.dcerpc.opnum: 106
+        smb.dcerpc.context_id: 3
+        smb.dcerpc.interfaces[0].uuid: 12345678-1234-abcd-ef00-01234567cffb
+        smb.dcerpc.interfaces[0].context_id: 3
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: REQUEST
+        smb.dcerpc.response: RESPONSE
+        smb.dcerpc.call_id: 12
+        smb.dcerpc.opnum: 107
+        smb.dcerpc.context_id: 4
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: REQUEST
+        smb.dcerpc.response: RESPONSE
+        smb.dcerpc.call_id: 14
+        smb.dcerpc.opnum: 8
+        smb.dcerpc.context_id: 0
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ac
+        smb.dcerpc.interfaces[0].context_id: 0
+  - filter:
+      count: 8
+      match:
+        event_type: smb
+        smb.dcerpc.request: REQUEST
