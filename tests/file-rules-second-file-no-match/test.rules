@@ -1,0 +1,7 @@
+# a.bin (60 bytes) is the first file of each transaction and b.bin (66560
+# bytes) the second; both start with "MZ". The HTTP rule for the first file
+# uses http.uri: file.data does not see a.bin in this upload, on main too.
+alert smtp any any -> any any (msg:"smtp first file only"; file.data; content:"MZ"; startswith; filesize:<1000; sid:1;)
+alert smtp any any -> any any (msg:"smtp neither file"; file.data; content:"MZ"; startswith; filesize:>100000; sid:2;)
+alert http any any -> any any (msg:"http first file only"; http.uri; content:"/upload"; filesize:<1000; sid:3;)
+alert http any any -> any any (msg:"http neither file"; file.data; content:"MZ"; startswith; filesize:>100000; sid:4;)
