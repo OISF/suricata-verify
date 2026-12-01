@@ -2,7 +2,7 @@
 environment: inline
 
 requires:
-  min-version: 9
+  min-version: 8.0.9
   command:
     - grep
     - python3
