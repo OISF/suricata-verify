@@ -1,0 +1,42 @@
+requires:
+  min-version: 9.0
+
+pcap: ../../file-data-filesize-large-file/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+  - --set app-layer.protocols.http.libhtp.default-config.response-body-limit=0
+
+# The 66560-byte download does not fit filesize:<1000. No packet is dropped
+# while the rule waits for the file; the fail-closed default app policy
+# drops the flow when the file is closed (packet 100), and the five packets
+# after it are dropped as part of that flow.
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: drop
+        drop.reason: "firewall default app policy"
+        pcap_cnt: 100
+  - filter:
+      count: 6
+      match:
+        event_type: drop
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2201001
+        pcap_cnt: 100
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 200
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        fileinfo.size: 66560
+        fileinfo.state: CLOSED
