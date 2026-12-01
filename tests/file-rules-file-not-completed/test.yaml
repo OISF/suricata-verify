@@ -1,0 +1,40 @@
+requires:
+  min-version: 9.0
+
+args:
+- -k none --runmode=single
+
+# Each file ends without arriving whole: big.bin is truncated at the
+# 100 KiB response-body-limit, short.bin stops 20000 bytes short of its
+# Content-Length and gap.bin misses a segment. filesize decides on the size
+# Suricata saw, so sid 1 matches all three and sid 2 none.
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 1
+      files[0].filename: /big.bin
+      files[0].size: 102400
+      files[0].state: TRUNCATED
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 1
+      files[0].filename: /short.bin
+      files[0].size: 60000
+      files[0].state: CLOSED
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 1
+      files[0].filename: /gap.bin
+      files[0].size: 60000
+      files[0].state: TRUNCATED
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 2
