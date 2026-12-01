@@ -1,0 +1,55 @@
+%YAML 1.1
+---
+# The fatal-alert half of the handshake-evidence change. The client's own
+# fatal alert must not advance the server track, because that track is what
+# lets an application_data record end the handshake and switch payload
+# inspection off for the flow. No ServerHello anywhere, so both markers are
+# cleartext and both must alert; see README.md.
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - --set
+  - app-layer.protocols.tls.encryption-handling=track-only
+
+checks:
+  # the flow ran through the TLS parser: the checks below are about the
+  # inspection decision, not about a flow the engine never decoded
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: tls
+  # Premise, first half: TLS 1.2, and the value is what the *client* asserted
+  # in its hello. Nothing was negotiated, and an eve tls.version cannot say
+  # more than that here (src/output-json-tls.c:205-215).
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 3
+  # Premise, second half: the server never handshook. sid:4 is the same keyword
+  # in the to-client direction, where a match requires the server's own hello to
+  # have decoded, so a count of 0 here is the absence of a ServerHello rather
+  # than the absence of an event.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 4
+  # the application_data record glued behind the client's own fatal alert: the
+  # alert closed the client track, so this payload stays under inspection
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  # a later client record: inspection must still be on, i.e. one client-sent
+  # alert does not blind the flow for good
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
