@@ -1,0 +1,21 @@
+requires:
+  min-version: 9.0
+
+pcap: ../bug-4877/input.pcap
+
+args:
+- -k none --runmode=single
+
+checks:
+- filter:
+    count: 2
+    match:
+      event_type: alert
+      alert.signature_id: 1
+      files[0].filename: notepad.exe
+      files[0].size: 69120
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 2

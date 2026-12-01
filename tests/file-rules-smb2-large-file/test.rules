@@ -1,0 +1,4 @@
+# PSEXESVC.exe (145568 bytes) is written over SMB2 in several requests; the
+# fast pattern matches only the first.
+alert smb any any -> any any (msg:"smb filesize over 1000"; file.data; content:"MZ"; startswith; filesize:>1000; sid:1;)
+alert smb any any -> any any (msg:"smb filesize under 1000"; file.data; content:"MZ"; startswith; filesize:<1000; sid:2;)
