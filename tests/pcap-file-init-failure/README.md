@@ -29,3 +29,9 @@ serves many captures.
 linktype 147 (`DLT_USER0`), which the pcap-file source does not decode. A user
 linktype is used rather than a real one so that gaining support for it later
 cannot turn this into a test of something else.
+
+Siblings pin the rest of the paths that converge here:
+pcap-file-init-failure-empty, -garbage and -truncated for the other ways
+InitPcapFile() fails, pcap-file-truncated-mid-run and pcap-file-directory-*
+for what must keep exiting 0, and pcap-file-empty-capture
+for the valid file with no packets.

@@ -1,0 +1,19 @@
+%YAML 1.1
+---
+# Redmine #3040: a file that is not a pcap at all must not exit 0.
+
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+exit-code: 1
+
+checks:
+  - shell:
+      args: grep "unknown file format" suricata.log | wc -l | xargs
+      expect: 1
+
+  - shell:
+      args: grep "Failed to init pcap file" suricata.log | wc -l | xargs
+      expect: 1
