@@ -66,7 +66,7 @@ checks:
         tcp.tc_max_regions: 1
   - filter:
       requires:
-        lt-version: 9.0
+        lt-version: 8.0.9
       count: 1
       match:
         event_type: stats
@@ -77,7 +77,7 @@ checks:
         stats.flow.tcp: 1
   - filter:
       requires:
-        min-version: 9.0
+        min-version: 8.0.9
       count: 1
       match:
         event_type: stats

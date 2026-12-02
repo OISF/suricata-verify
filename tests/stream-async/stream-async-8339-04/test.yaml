@@ -1,5 +1,5 @@
 requires:
-  min-version: 9
+  min-version: 8.0.9
 
 pcap: ../stream-async-8339-03/input.pcap
 
