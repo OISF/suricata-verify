@@ -1,0 +1,82 @@
+requires:
+  min-version: 9
+
+pcap: ../ruletype-firewall-176-pre-stream-bypass-skips-td/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+  - --runmode single
+
+checks:
+# The flow_start rule accepted and bypassed the first flow on the SYN.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 1
+      src_port: 40001
+      verdict.action: accept
+
+# TD alerts for the bypassed SYN are discarded.
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 100001
+
+# The TD packet drop is not evaluated after the fw bypass.
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 100003
+
+# sid:100003's alert would be discarded anyway; its hostbit would not.
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 100007
+
+# The rest of the bypassed flow is not inspected.
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 100002
+
+# Known limitation (#9505): IP-only TD runs before the packet:filter
+# firewall rule, so its hostbit is set despite the bypass.
+# Expected to become 0 once #9505 is fixed.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 100006
+
+# Control: the second flow is inspected.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 100005
+
+# If this fails, the first flow was not bypassed and the test proves nothing.
+- filter:
+    count: 1
+    match:
+      event_type: flow
+      src_port: 40001
+      flow.state: bypassed
+      flow.bypass: local
+      flow.action: accept
+
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.ips.blocked: 0
+      stats.ips.drop_reason.rules: 0
+      stats.firewall.blocked: 0
+      stats.flow.end.state.local_bypassed: 1
