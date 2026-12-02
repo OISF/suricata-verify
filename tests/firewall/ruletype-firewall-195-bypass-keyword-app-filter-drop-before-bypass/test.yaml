@@ -1,0 +1,36 @@
+requires:
+  min-version: 9
+
+pcap: ../ruletype-firewall-176-pre-stream-bypass-skips-td/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+  - --runmode single
+
+checks:
+# The firewall drop rule matched first.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 108
+      src_port: 40001
+      verdict.action: drop
+
+- filter:
+    count: 1
+    match:
+      event_type: flow
+      src_port: 40001
+      flow.action: drop
+
+# The later bypass rule must not bypass the dropped flow.
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.firewall.blocked: 7
+      stats.firewall.drop_reason.rules: 1
+      stats.firewall.drop_reason.flow_drop: 6
+      stats.flow.end.state.local_bypassed: 0
