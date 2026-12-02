@@ -1,0 +1,5 @@
+# Packet TD drop on the very packet that firewall sid:1 accepts and bypasses.
+drop:packet tcp-pkt any any -> any any (msg:"TD packet drop on raw HTTP host"; flow:to_server,established; content:"www.testmyids.com"; sid:100003;)
+
+# Would alert on the response body if the flow were still being inspected.
+alert http any any -> any any (msg:"Response body inspected after bypass"; flow:to_client,established; http.response_body; content:"uid=0|28|root|29|"; sid:100001;)

@@ -1,0 +1,53 @@
+requires:
+  min-version: 9
+
+pcap: ../../flowbit-oring/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+# The packet:filter rule accepted and bypassed the flow on the HTTP request packet.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 1
+      pcap_cnt: 4
+      verdict.action: accept
+
+# Threat detection must not be consulted for the bypassed packet.
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 100003
+
+# The rest of the flow is not inspected after the bypass.
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 100001
+
+# If this fails, the test is not reproducing the intended scenario.
+- filter:
+    count: 1
+    match:
+      event_type: flow
+      flow.state: bypassed
+      flow.bypass: local
+      flow.action: accept
+
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.ips.blocked: 0
+      stats.ips.accepted: 3
+      stats.ips.drop_reason.rules: 0
+      stats.firewall.accepted: 4
+      stats.firewall.blocked: 0
+      stats.flow.end.state.local_bypassed: 1
+      stats.flow_bypassed.local_pkts: 6
