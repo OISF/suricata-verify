@@ -3,7 +3,7 @@
 pcap: input.pcap
 
 requires:
-  min-version: 9
+  min-version: 8.0.9
 
 args:
 - --set threshold-file=${TEST_DIR}/threshold.config
