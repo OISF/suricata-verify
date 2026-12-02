@@ -1,0 +1,3 @@
+alert dnp3 any any -> any any (msg:"CROB object"; dnp3_obj:12,1; sid:1; rev:1;)
+alert dnp3 any any -> any any (msg:"g70v1 object"; dnp3_obj:70,1; sid:2; rev:1;)
+alert dnp3 any any -> any any (msg:"direct operate"; dnp3_func:direct_operate; sid:3; rev:1;)
