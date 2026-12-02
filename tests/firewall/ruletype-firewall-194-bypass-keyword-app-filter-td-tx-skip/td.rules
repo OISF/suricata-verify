@@ -1,0 +1,9 @@
+# TD drop on the tx that firewall sid:103 bypasses: not evaluated after the fw
+# bypass. Its hostbit shows whether it ran, as its alert is discarded either way.
+drop:packet http any 40001 -> any any (msg:"TD drop on the bypassed tx"; flow:to_server,established; http.host; content:"www.example.com"; hostbits:set,fw_bypass_tx_probe,src; sid:100002;)
+
+# Probe: alerts on the second flow if sid:100002 ran on the bypassed tx.
+alert http any any -> any any (msg:"Probe: hostbit set by skipped TD tx rule"; flow:to_server,established; http.uri; content:"/beta"; hostbits:isset,fw_bypass_tx_probe,src; sid:100006;)
+
+# Control: proves the second flow is inspected.
+alert http any any -> any any (msg:"Control: second flow is inspected"; flow:to_server,established; http.uri; content:"/beta"; sid:100005;)
