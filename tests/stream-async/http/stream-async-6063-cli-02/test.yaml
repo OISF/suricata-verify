@@ -30,7 +30,7 @@ checks:
         tcp.tc_max_regions: 1
   - filter:
       requires:
-        lt-version: 9.0
+        lt-version: 8.0.9
       count: 1
       match:
         event_type: stats
@@ -41,7 +41,7 @@ checks:
         stats.tcp.midstream_pickups: 0
   - filter:
       requires:
-        min-version: 9.0
+        min-version: 8.0.9
       count: 1
       match:
         event_type: stats
