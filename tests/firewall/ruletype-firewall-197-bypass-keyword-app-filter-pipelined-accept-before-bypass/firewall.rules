@@ -1,0 +1,7 @@
+accept:hook tcp:all any any -> any any (sid:100;)
+
+# Accepts the flow on the first pipelined request (/bar/), without bypass. First
+# in the file, so it wins at finalize.
+accept:flow,alert http1:request_line any any -> any any (msg:"Firewall accept flow on first tx"; http.uri; content:"/bar/"; sid:5001;)
+# Rule under test: matches the second pipelined request (/foo/), but loses to sid:5001.
+accept:flow,alert http1:request_line any any -> any any (msg:"Firewall accept flow with bypass on second tx"; http.uri; content:"/foo/"; bypass; sid:5003;)
