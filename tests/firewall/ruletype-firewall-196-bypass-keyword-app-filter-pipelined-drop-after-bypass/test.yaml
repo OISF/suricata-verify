@@ -1,0 +1,32 @@
+requires:
+  min-version: 9
+
+pcap: ../ruletype-firewall-88-default-accept-tx-pipeline/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+  - --runmode single
+
+checks:
+# The firewall drop on the second pipelined request.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 5002
+      alert.action: blocked
+      http.url: /foo/
+
+- filter:
+    count: 1
+    match:
+      event_type: flow
+      flow.action: drop
+
+# The bypass from the first request must not be applied to the dropped flow.
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.flow.end.state.local_bypassed: 0

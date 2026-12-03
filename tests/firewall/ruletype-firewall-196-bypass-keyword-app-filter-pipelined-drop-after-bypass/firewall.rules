@@ -1,0 +1,7 @@
+accept:hook tcp:all any any -> any any (sid:100;)
+
+# Denies the second pipelined request (/foo/). First in the file, so its alert
+# is handled first at finalize.
+drop:flow,alert http1:request_line any any -> any any (msg:"Firewall drop flow on second tx"; http.uri; content:"/foo/"; sid:5002;)
+# Rule under test: bypasses on the first pipelined request (/bar/).
+accept:flow,alert http1:request_line any any -> any any (msg:"Firewall accept flow with bypass on first tx"; http.uri; content:"/bar/"; bypass; sid:5001;)
