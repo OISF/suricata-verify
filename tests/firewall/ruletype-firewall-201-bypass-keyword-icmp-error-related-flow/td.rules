@@ -1,0 +1,1 @@
+alert http any any -> any any (msg:"TD evil"; http.uri; content:"/evil"; sid:900;)
