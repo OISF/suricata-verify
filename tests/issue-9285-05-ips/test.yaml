@@ -1,0 +1,35 @@
+requires:
+  min-version: 8
+
+args:
+  - -k none
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: failed
+  # the pre-detection first data packet is accepted: a negation does not
+  # match while the protocol is unknown
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        pcap_cnt: 4
+  # once detection gives up the flow is failed, which counts as known, so the
+  # negated deny rule matches the later to_server packets
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        alert.action: blocked
+        pcap_cnt: 7
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.ips.accepted: 16
+        stats.ips.blocked: 11
+        stats.ips.drop_reason.rules: 11

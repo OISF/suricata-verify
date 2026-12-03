@@ -1,0 +1,1 @@
+accept:hook tcp:all any any <> any any (tcp.session:setup,established; app-layer-protocol:unknown|tls; sid:1;)
