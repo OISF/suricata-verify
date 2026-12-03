@@ -1,0 +1,3 @@
+alert http any any -> any any (msg:"TD tx1 setter"; http.uri; content:"/one"; hostbits:set,probe,src; sid:900;)
+alert http any any -> any any (msg:"probe"; http.uri; content:"/beta"; hostbits:isset,probe,src; sid:901;)
+alert http any any -> any any (msg:"control"; http.uri; content:"/beta"; sid:902;)
