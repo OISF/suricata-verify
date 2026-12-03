@@ -1,0 +1,24 @@
+%YAML 1.1
+---
+# Regression test for Redmine #3040: a capture file the pcap-file source
+# cannot initialize must not end in a successful exit code.
+
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+# Linktype 147 (DLT_USER0) is not decoded by the pcap-file source, so
+# InitPcapFile() fails in the receive thread's ThreadInit. The two greps pin
+# why the run produced nothing; the exit code is what separates the fix from
+# main, where the same errors ended in a successful exit.
+exit-code: 1
+
+checks:
+  - shell:
+      args: grep "datalink type 147 not (yet) supported" suricata.log | wc -l | xargs
+      expect: 1
+
+  - shell:
+      args: grep "Failed to init pcap file" suricata.log | wc -l | xargs
+      expect: 1

@@ -1,0 +1,24 @@
+%YAML 1.1
+---
+# Redmine #3040: a bpf filter that matches nothing in a readable file is zero
+# packets, not a failed read. Same first-read path as an empty capture, reached
+# through the filter instead of the file.
+
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - --set bpf-filter=ip6
+
+exit-code: 0
+
+checks:
+  - shell:
+      args: grep -c "read 1 file, 0 packets" suricata.log | xargs
+      expect: 1
+
+  - shell:
+      args: grep "Failed to init pcap file" suricata.log | wc -l | xargs
+      expect: 0

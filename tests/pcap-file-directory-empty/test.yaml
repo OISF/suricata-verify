@@ -1,0 +1,21 @@
+%YAML 1.1
+---
+# Redmine #3040 scope check: a directory with nothing in it is an empty run,
+# not a failed one.
+
+requires:
+  min-version: 9
+  pcap: false
+
+setup:
+  - script: mkdir -p empty
+
+command: |
+  ${SRCDIR}/src/suricata --set classification-file="${SRCDIR}/etc/classification.config" --set reference-config-file="${SRCDIR}/etc/reference.config" --init-errors-fatal --disable-detection -l ${OUTPUT_DIR} -c ${SRCDIR}/suricata.yaml -r ${OUTPUT_DIR}/empty
+
+exit-code: 0
+
+checks:
+  - shell:
+      args: grep -c "read 0 files, 0 packets, 0 bytes" suricata.log | xargs
+      expect: 1

@@ -1,0 +1,22 @@
+%YAML 1.1
+---
+# Redmine #3040 boundary: the file gets through init because the first record
+# is complete, then the read fails mid-run. That error is logged but the run is
+# not marked failed, so the exit code stays 0. Pinned on purpose: if read errors
+# after init ever start failing the run, this test is where it shows up.
+
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+exit-code: 0
+
+checks:
+  - shell:
+      args: grep "error code -1" suricata.log | wc -l | xargs
+      expect: 1
+
+  - shell:
+      args: grep "Failed to init pcap file" suricata.log | wc -l | xargs
+      expect: 0

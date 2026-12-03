@@ -1,0 +1,20 @@
+%YAML 1.1
+---
+# Redmine #3040: a 0-byte file is not a readable capture, so the run must not
+# report success.
+
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+exit-code: 1
+
+checks:
+  - shell:
+      args: grep "truncated dump file" suricata.log | wc -l | xargs
+      expect: 1
+
+  - shell:
+      args: grep "Failed to init pcap file" suricata.log | wc -l | xargs
+      expect: 1
