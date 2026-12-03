@@ -1,0 +1,36 @@
+requires:
+  min-version: 8
+
+pcap: ../issue-9285-05-ips/input.pcap
+
+args:
+  - -k none
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: failed
+  # the unknown pass accepts the pre-detection first data packet
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        pcap_cnt: 4
+  # the pass is packet scoped: once the flow is failed it stops matching and
+  # the unconstrained deny blocks the later to_server packets
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        alert.action: blocked
+        pcap_cnt: 7
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.ips.accepted: 16
+        stats.ips.blocked: 11
+        stats.ips.drop_reason.rules: 11

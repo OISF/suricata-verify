@@ -1,0 +1,2 @@
+pass tls any any -> any any (msg:"allow TLS"; flow:to_server,established; sid:1;)
+drop tcp any any -> any any (msg:"drop other established to_server TCP"; flow:to_server,established; sid:2;)

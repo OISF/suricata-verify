@@ -1,0 +1,3 @@
+pass tls any any -> any any (msg:"allow TLS"; flow:to_server,established; sid:1;)
+pass tcp any any -> any any (msg:"no verdict before protocol detection"; flow:to_server,established; app-layer-protocol:unknown; sid:9;)
+drop tcp any any -> any any (msg:"drop other established to_server TCP"; flow:to_server,established; sid:2;)
