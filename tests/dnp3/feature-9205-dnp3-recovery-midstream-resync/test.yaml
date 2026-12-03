@@ -1,0 +1,26 @@
+requires:
+  min-version: 9
+
+skip:
+  - feature: FUZZ
+
+args:
+  - --set app-layer.protocols.dnp3.resync-on-link-error=yes
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: dnp3
+        dnp3.type: request
+  - filter:
+      count: 2
+      match:
+        event_type: dnp3
+        dnp3.type: response
+  # The pickup starts inside a frame, which no endpoint saw as a link error:
+  # it is resynchronized like a gap, without link-layer events.
+  - filter:
+      count: 0
+      match:
+        event_type: alert

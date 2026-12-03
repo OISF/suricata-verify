@@ -1,0 +1,27 @@
+requires:
+  min-version: 9
+
+skip:
+  - feature: FUZZ
+
+pcap: ../feature-9205-dnp3-qut-overlap-off/input.pcap
+
+args:
+  - --set app-layer.protocols.dnp3.resync-on-link-error=yes
+
+checks:
+  # Same capture, option on: the same twelve transactions and no link-layer events, since the tail is
+  # the start of the mid-stream pickup. Protocol detection finds the start sequence past offset 0 in
+  # the to-client direction as well, so there is no one-direction detection anomaly.
+  - filter:
+      count: 12
+      match:
+        event_type: dnp3
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
