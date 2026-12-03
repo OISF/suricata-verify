@@ -1,0 +1,36 @@
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+  - --runmode single
+
+checks:
+# The ICMP error itself matches the ICMP firewall rule.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 1
+# Pins current behavior: the ICMP rule's accept:flow accepts the TCP flow, so
+# the firewall deny on /evil is skipped. Flip to 1 when the accept:flow on ICMP
+# errors is fixed (see ruletype-firewall-204-accept-flow-icmp-error-related-flow).
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 300
+# The ICMP error doesn't bypass the TCP flow, so TD still sees /evil.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 900
+- filter:
+    count: 0
+    match:
+      event_type: flow
+      flow.state: bypassed
