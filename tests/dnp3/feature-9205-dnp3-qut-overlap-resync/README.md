@@ -1,6 +1,6 @@
 # Redmine feature 9205 — real attack traffic, option on
 
 Same capture as `feature-9205-dnp3-qut-overlap-off`, with
-`app-layer.protocols.dnp3.resync-on-link-error=yes`: the parser skips the tail (`dnp3.bad_start_bytes`,
-once), logs the twelve transactions, and marks the first to-client frame parsed after the error with
-`dnp3.after_resync` (seven frames follow the error; the event is raised once per error).
+`app-layer.protocols.dnp3.resync-on-link-error=yes`: the twelve transactions are logged and no link-layer
+event is raised, since the tail is the start of the mid-stream pickup. Protocol detection finds the start
+sequence past offset 0 in the to-client direction too, so there is no one-direction detection anomaly.

@@ -10,27 +10,18 @@ args:
   - --set app-layer.protocols.dnp3.resync-on-link-error=yes
 
 checks:
-  # Same capture, option on: the tail is skipped (bad start bytes, once), the twelve transactions behind
-  # it are logged, and the first to-client frame after the error is marked policy-dependent (once per
-  # error, not on every later frame). The bad start bytes event is carried by the transaction current
-  # when the to-client data is parsed, so its alert direction is not checked.
+  # Same capture, option on: the same twelve transactions and no link-layer events, since the tail is
+  # the start of the mid-stream pickup. Protocol detection finds the start sequence past offset 0 in
+  # the to-client direction as well, so there is no one-direction detection anomaly.
   - filter:
       count: 12
       match:
         event_type: dnp3
   - filter:
-      count: 1
+      count: 0
       match:
         event_type: alert
-        alert.signature_id: 2270010
   - filter:
-      count: 1
+      count: 0
       match:
-        event_type: alert
-        alert.signature_id: 2270011
-        direction: to_client
-  - filter:
-      count: 1
-      match:
-        event_type: alert
-        alert.signature_id: 2270011
+        event_type: anomaly
