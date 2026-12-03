@@ -1,0 +1,8 @@
+accept:hook udp:all any any -> any any (sid:100;)
+
+accept:hook dns:request_started any any -> any any (sid:999;)
+# Rule under test: bypasses the UDP flow on the first query (A).
+accept:flow,alert dns:request_complete any any -> any any (msg:"Firewall accept flow with bypass on DNS query"; dns.query; content:"programme-tv.net"; bypass; sid:1;)
+
+accept:hook dns:response_started any any -> any any (sid:201;)
+accept:hook dns:response_complete any any -> any any (sid:202;)
