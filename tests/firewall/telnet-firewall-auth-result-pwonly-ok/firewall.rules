@@ -1,0 +1,6 @@
+# the keyword is readable at the result phase: accept a successful
+# login, drop a failed one at the same hook
+accept:hook,alert telnet:login:response_result any any <> any any (telnet.auth_result; content:"success"; sid:31;)
+drop:flow,alert telnet:login:response_result any any <> any any (telnet.auth_result; content:"failure"; sid:32;)
+accept:hook telnet:login:response_login_prompt any any <> any any (sid:33;)
+accept:hook telnet:login:response_password_prompt any any <> any any (sid:34;)
