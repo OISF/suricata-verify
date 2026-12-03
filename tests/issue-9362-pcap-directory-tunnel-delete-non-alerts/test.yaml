@@ -1,0 +1,46 @@
+# In pcap directory mode with delete-when-done set to non-alerts, an alert on
+# the inner packet of a tunnelled packet must count against the file that
+# packet was read from (Redmine #9362).
+#
+# 1.pcap holds GRE packets whose inner UDP datagram alerts, 2.pcap holds the
+# same packets with a payload that does not. In the autofp runmode the reader
+# thread is usually on 2.pcap by the time the workers raise the alerts. Before
+# the fix those alerts were counted against the current file, so 2.pcap was
+# kept and 1.pcap could be deleted.
+#
+# The pcaps are copied into a directory under the output directory so the run
+# does not delete the test input. Directory mode reads files in order of
+# modification time, so that is set to make 1.pcap the first file.
+requires:
+  min-version: 9
+
+pcap: false
+
+setup:
+  - script: mkdir -p $OUTPUT_DIR/pcaps && cp -f $TEST_DIR/pcaps/1.pcap $TEST_DIR/pcaps/2.pcap $OUTPUT_DIR/pcaps/
+  - script: touch -t 202401010000 $OUTPUT_DIR/pcaps/1.pcap && touch -t 202401010001 $OUTPUT_DIR/pcaps/2.pcap
+
+args:
+  - -r $OUTPUT_DIR/pcaps
+  - --runmode autofp
+  - -k none
+  - --set pcap-file.delete-when-done=non-alerts
+
+checks:
+  - filter:
+      count: 32
+      match:
+        event_type: alert
+        alert.signature_id: 9100021
+        tunnel.depth: 1
+  - filter:
+      count: 32
+      match:
+        event_type: alert
+
+  - shell:
+      args: test -f $OUTPUT_DIR/pcaps/1.pcap && echo exists || echo missing
+      expect: exists
+  - shell:
+      args: test -f $OUTPUT_DIR/pcaps/2.pcap && echo exists || echo missing
+      expect: missing
