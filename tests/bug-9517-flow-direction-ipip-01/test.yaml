@@ -1,0 +1,39 @@
+requires:
+  min-version: 9
+
+pcap: ../bug-7725-01/ip_in_ip.pcap
+
+args:
+- -k none
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_ip: 10.0.0.94
+        dest_ip: 10.1.0.237
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        src_ip: 10.1.0.237
+        dest_ip: 10.0.0.94
+  - filter:
+      count: 3
+      match:
+        event_type: alert
+        alert.signature_id: 3
+        src_ip: 10.1.0.237
+        dest_ip: 10.0.0.94
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        proto: IP-in-IP
+        src_ip: 10.0.0.94
+        dest_ip: 10.1.0.237
+        flow.pkts_toserver: 3
+        flow.pkts_toclient: 3
