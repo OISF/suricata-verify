@@ -1,0 +1,59 @@
+requires:
+  min-version: 9
+
+pcap: ../ruletype-firewall-176-pre-stream-bypass-skips-td/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+  - --runmode single
+
+checks:
+# The firewall rule accepted and bypassed the first flow at the request headers.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 103
+      src_port: 40001
+      verdict.action: accept
+
+# The TD drop on the bypassed tx is not evaluated.
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 100002
+
+# sid:100002's alert would be discarded anyway; its hostbit would not.
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 100006
+
+# Control: the second flow is inspected.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 100005
+
+# If this fails, the first flow was not bypassed and the test proves nothing.
+- filter:
+    count: 1
+    match:
+      event_type: flow
+      src_port: 40001
+      flow.state: bypassed
+      flow.bypass: local
+      flow.action: accept
+
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.ips.blocked: 0
+      stats.ips.drop_reason.rules: 0
+      stats.firewall.blocked: 0
+      stats.flow.end.state.local_bypassed: 1

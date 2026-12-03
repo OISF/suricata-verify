@@ -1,0 +1,19 @@
+# IP-only: matches the bypassed SYN. IP-only runs before packet:filter, so its
+# hostbit is set despite the bypass (#9505); only its alert is discarded.
+alert tcp any 40001 -> any any (msg:"TD IP-only rule on the bypassed SYN"; hostbits:set,fw_bypass_probe,src; sid:100001;)
+
+# Packet TD drop on the same SYN: not evaluated after the fw bypass. Its own
+# hostbit shows whether it ran, as its alert is discarded either way.
+drop:packet tcp-pkt any 40001 -> any any (msg:"TD packet drop on the bypassed SYN"; flow:to_server; flags:S; hostbits:set,fw_bypass_pkt_probe,src; sid:100003;)
+
+# Would alert if later packets of the bypassed flow were still inspected.
+alert http any any -> any any (msg:"HTTP inspected after bypass"; flow:to_server,established; http.uri; content:"/alpha"; sid:100002;)
+
+# Probe: alerts on the second flow if sid:100001 ran on the bypassed SYN.
+alert http any any -> any any (msg:"Probe: hostbit set by the bypassed packet"; flow:to_server,established; http.uri; content:"/beta"; hostbits:isset,fw_bypass_probe,src; sid:100006;)
+
+# Probe: alerts on the second flow if sid:100003 ran on the bypassed SYN.
+alert http any any -> any any (msg:"Probe: hostbit set by skipped TD packet rule"; flow:to_server,established; http.uri; content:"/beta"; hostbits:isset,fw_bypass_pkt_probe,src; sid:100007;)
+
+# Control: proves the second flow is inspected.
+alert http any any -> any any (msg:"Control: second flow is inspected"; flow:to_server,established; http.uri; content:"/beta"; sid:100005;)

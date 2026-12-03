@@ -1,0 +1,5 @@
+# Control: TD runs on the request, before the bypass.
+alert http any any -> any any (msg:"Control: TD on request"; flow:to_server,established; http.uri; content:"/bar/"; sid:100001;)
+
+# On the responses: discarded on the bypass packet, then not inspected.
+alert http any any -> any any (msg:"TD on responses"; flow:to_client,established; http.stat_code; content:"200"; sid:100002;)

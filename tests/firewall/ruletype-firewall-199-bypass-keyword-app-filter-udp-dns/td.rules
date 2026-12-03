@@ -1,0 +1,2 @@
+# Discarded on the bypass packet; the second query (AAAA) is not inspected.
+alert dns any any -> any any (msg:"TD on DNS queries"; dns.query; content:"programme-tv.net"; sid:100001;)

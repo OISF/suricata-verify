@@ -1,0 +1,6 @@
+# On the second pipelined request: skipped once sid:5003 matched, although the
+# bypass is not applied (known limitation: pins current behavior).
+alert http any any -> any any (msg:"TD on second tx"; flow:to_server,established; http.uri; content:"/foo/"; sid:100001;)
+
+# Control: TD runs on the accepted (not bypassed) flow's responses.
+alert http any any -> any any (msg:"Control: TD runs on responses"; flow:to_client,established; http.stat_code; content:"200"; sid:100002;)

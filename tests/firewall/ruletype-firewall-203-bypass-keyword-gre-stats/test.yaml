@@ -1,0 +1,32 @@
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+  - --runmode single
+
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: flow
+      flow.state: bypassed
+      flow.bypass: local
+# Pins current behavior: stats are counted on the tunnel root. Without GRE the
+# numbers are ips.accepted 3, firewall.accepted 4; update when
+# https://redmine.openinfosecfoundation.org/issues/7216 is fixed.
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.ips.accepted: 10
+      stats.firewall.accepted: 10
+      stats.flow_bypassed.local_pkts: 6
