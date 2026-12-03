@@ -3,7 +3,16 @@ args:
 
 checks:
   - filter:
+      requires:
+        lt-version: 9
       count: 2
+      match:
+        event_type: flow
+  # 9+: outer GRE packets get their own flow (#7841)
+  - filter:
+      requires:
+        min-version: 9
+      count: 3
       match:
         event_type: flow
   - filter:
@@ -19,6 +28,18 @@ checks:
         proto: UDP
         flow.alerted: false
   - filter:
+      requires:
+        min-version: 9
+      count: 1
+      match:
+        event_type: flow
+        proto: GRE
+        src_ip: 10.0.1.72
+        dest_ip: 10.0.2.31
+        flow.pkts_toserver: 6
+        flow.pkts_toclient: 6
+        flow.alerted: true
+  - filter:
       count: 1
       match:
         event_type: alert
@@ -29,12 +50,33 @@ checks:
         event_type: alert
         alert.signature_id: 5553
   - filter:
+      requires:
+        lt-version: 9
       count: 14
       match:
         event_type: alert
         alert.signature_id: 5554
+  # 9+: GRE has a flow, so ip-only rules match once per direction (#7841, #9517)
   - filter:
+      requires:
+        min-version: 9
+      count: 4
+      match:
+        event_type: alert
+        alert.signature_id: 5554
+  - filter:
+      requires:
+        lt-version: 9
       count: 12
+      match:
+        event_type: alert
+        alert.signature_id: 5554
+        proto: GRE
+  # 9+: GRE has a flow, so ip-only rules match once per direction (#7841, #9517)
+  - filter:
+      requires:
+        min-version: 9
+      count: 2
       match:
         event_type: alert
         alert.signature_id: 5554
@@ -46,12 +88,32 @@ checks:
         alert.signature_id: 5554
         proto: TCP
   - filter:
+      requires:
+        lt-version: 9
       count: 12
       match:
         event_type: alert
         alert.signature_id: 5555
+  # 9+: GRE has a flow, so ip-only rules match once per direction (#7841, #9517)
   - filter:
+      requires:
+        min-version: 9
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 5555
+  - filter:
+      requires:
+        lt-version: 9
       count: 12
+      match:
+        event_type: alert
+        alert.signature_id: 5556
+  # 9+: GRE has a flow, so ip-only rules match once per direction (#7841, #9517)
+  - filter:
+      requires:
+        min-version: 9
+      count: 2
       match:
         event_type: alert
         alert.signature_id: 5556
@@ -66,5 +128,3 @@ checks:
         event_type: fileinfo
         fileinfo.state: "CLOSED"
         fileinfo.size: 18
-
-
