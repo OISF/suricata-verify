@@ -9,19 +9,20 @@ args:
 
 checks:
   # The attacker's segment overlaps the outstation's in sequence space with different octets; the
-  # reassembled to-client stream holds the tail of a frame where the next should start. With
-  # resync-on-link-error off (shipped behaviour) DNP3 inspection ends there, silently.
+  # reassembled to-client stream starts with the tail of a frame. It is the first to-client data of a
+  # session picked up mid-stream, so the parser resynchronizes as after a gap, without link-layer
+  # events, and logs all twelve transactions. With the option off, protocol detection only checks
+  # offset 0, so the to-client direction is not detected on its own.
   - filter:
-      count: 1
+      count: 12
       match:
         event_type: dnp3
   - filter:
       count: 0
       match:
         event_type: alert
-        alert.signature_id: 2270010
   - filter:
-      count: 0
+      count: 1
       match:
-        event_type: alert
-        alert.signature_id: 2270011
+        event_type: anomaly
+        anomaly.event: APPLAYER_DETECT_PROTOCOL_ONLY_ONE_DIRECTION
