@@ -1,0 +1,4 @@
+accept:hook tcp:all any any -> any any (sid:100;)
+
+# Rule under test: bypass at a to_client hook, on the first response.
+accept:flow,alert http1:response_line any any -> any any (msg:"Firewall accept flow with bypass on response"; bypass; sid:5004;)
