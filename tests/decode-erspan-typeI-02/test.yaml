@@ -9,9 +9,29 @@ args:
 checks:
 
     - filter:
+        requires:
+            lt-version: 9
         count: 2
         match:
             event_type: flow
+
+    # 9+: outer GRE packets get their own flow (#7841)
+    - filter:
+        requires:
+            min-version: 9
+        count: 3
+        match:
+            event_type: flow
+
+    - filter:
+        requires:
+            min-version: 9
+        count: 1
+        match:
+            event_type: flow
+            proto: GRE
+            src_ip: 100.95.0.15
+            dest_ip: 100.95.254.129
 
     - filter:
         count: 1
