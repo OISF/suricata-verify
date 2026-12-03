@@ -1,0 +1,35 @@
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+  - --runmode single
+
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 103
+# TD alert on tx1 is discarded by the bypass on tx2 (same packet).
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 900
+# Control: the second flow is inspected.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 902
+# Pins current behavior: the hostbit set by the tx1 TD rule is visible on the
+# second flow. Flip to 0 when https://redmine.openinfosecfoundation.org/issues/9505 is fixed.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 901
