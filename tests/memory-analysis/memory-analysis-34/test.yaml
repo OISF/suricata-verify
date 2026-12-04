@@ -1,0 +1,22 @@
+requires:
+  min-version: 9.0
+
+pcap: ../../http2-bugfixes/input.pcap
+
+args:
+  - --memory-analysis
+  - --runmode=single
+  - --pidfile ${OUTPUT_DIR}/suricata.pid
+  - --set app-layer.protocols.http.memcap=32mb
+  - --set app-layer.protocols.ftp.memcap=16mb
+
+checks:
+- filter:
+    filename: memory-analysis.json
+    count: 1
+    match:
+      threads_measured: true
+# the analysis exits after thread setup and removes the pidfile
+- shell:
+    args: test -e suricata.pid; echo $?
+    expect: 1

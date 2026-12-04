@@ -1,0 +1,17 @@
+requires:
+  min-version: 9.0
+
+pcap: ../../http2-bugfixes/input.pcap
+
+args:
+  - --memory-limit=64gb
+  - --set app-layer.protocols.http.memcap=32mb
+  - --set app-layer.protocols.ftp.memcap=16mb
+  - --set resources.memory.heap=yes
+  # log at config level so suricata.log shows which allocator was found
+  - --set logging.outputs.1.file.level=config
+
+checks:
+- shell:
+    args: python3 "$TEST_DIR/check.py"
+    expect: ok

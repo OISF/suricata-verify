@@ -1,0 +1,28 @@
+requires:
+  min-version: 9.0
+  pcap: false
+
+args:
+  - --memory-analysis
+  - --set stream.memcap=0
+  - --set stream.reassembly.memcap=0
+  - --set app-layer.protocols.http.memcap=32mb
+  - --set app-layer.protocols.ftp.memcap=16mb
+
+checks:
+- filter:
+    filename: memory-analysis.json
+    count: 1
+    match:
+      memcaps[1].name: stream.memcap
+      memcaps[1].unlimited: true
+      memcaps[2].name: stream.reassembly.memcap
+      memcaps[2].unlimited: true
+      memcaps[0].name: flow.memcap
+      memcaps[0].unlimited: false
+- shell:
+    args: grep -c "stream.memcap is unlimited and is not counted" suricata.log | xargs
+    expect: 1
+- shell:
+    args: grep -c "stream.reassembly.memcap is unlimited and is not counted" suricata.log | xargs
+    expect: 1

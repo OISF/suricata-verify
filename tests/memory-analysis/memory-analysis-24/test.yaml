@@ -1,0 +1,15 @@
+requires:
+  min-version: 9.0
+  pcap: false
+
+args:
+  - --memory-analysis
+  - --set app-layer.protocols.http.memcap=32mb
+  - --set app-layer.protocols.ftp.memcap=16mb
+  # log at config level so suricata.log shows which allocator was found
+  - --set logging.outputs.1.file.level=config
+
+checks:
+- shell:
+    args: python3 "$TEST_DIR/check.py"
+    expect: ok
