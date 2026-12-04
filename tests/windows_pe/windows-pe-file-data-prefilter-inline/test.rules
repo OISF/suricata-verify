@@ -1,0 +1,10 @@
+# Rules on the exec.windows prefilter, added once per file, whose file.data
+# content is near the end of the 66560-byte download, past the first chunk
+# inspected with http-body-inline.
+alert http any any -> any any (msg:"late file.data content, keyword prefilter"; flow:established,to_client; file.data; content:"WS2_32"; exec.windows; prefilter; sid:1;)
+alert http any any -> any any (msg:"late file.data pcre, keyword prefilter"; flow:established,to_client; file.data; pcre:"/WS2_32/"; exec.windows; sid:2;)
+# The same content as a file.data fast pattern.
+alert http any any -> any any (msg:"late file.data fast pattern"; flow:established,to_client; file.data; content:"WS2_32"; exec.windows; sid:3;)
+alert http any any -> any any (msg:"absent content, keyword prefilter"; flow:established,to_client; file.data; content:"NOTTHERE"; exec.windows; prefilter; sid:4;)
+# The same with filestore, whose rules keep their tx state.
+alert http any any -> any any (msg:"late file.data content, keyword prefilter, filestore"; flow:established,to_client; file.data; content:"WS2_32"; exec.windows; prefilter; filestore; sid:5;)
