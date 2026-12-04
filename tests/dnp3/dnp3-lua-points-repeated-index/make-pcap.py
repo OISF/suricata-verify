@@ -97,12 +97,13 @@ def object_user_data():
     FIR|FIN + function code 2 (Write) + one 16384-point group-1
     variation-1 object: Suricata's 3-byte object header (group,
     variation, qualifier with prefix 1 = 2-octet start/stop), start 1,
-    stop 16384, and (count/8)+1 data bytes per the G1V1 decoder."""
+    stop 16384, and the points packed into ceil(count/8) data
+    bytes."""
     app_header = b"\xc0\x02"
     object_header = (b"\x01\x01\x01"
                      + (1).to_bytes(2, "little")
                      + (POINT_COUNT).to_bytes(2, "little"))
-    return app_header + object_header + bytes(POINT_COUNT // 8 + 1)
+    return app_header + object_header + bytes((POINT_COUNT + 7) // 8)
 
 
 def split_segments(user_data):
