@@ -1,0 +1,125 @@
+requires:
+  min-version: 9
+
+args:
+  - --simulate-ips
+  - -k none
+
+pcap: ../../telnet/telnet-14b/telnet.pcap
+
+checks:
+  - filter:
+      count: 0
+      match:
+        event_type: drop
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
+        flow.alerted: true
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.auth_result: success
+  # The to_client walk is the walk of the line-mode capture of this rule
+  # set (telnet-firewall-states-login) spread over more packets: a phase
+  # opens on the byte that ends the unit before it, so a segment
+  # boundary opens nothing and the result phase opens on the segment
+  # that ends the result line.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 4
+        pcap_cnt: 16
+        firewall.hook: telnet:login:response_login_prompt
+  - filter:
+      count: 3
+      match:
+        event_type: alert
+        alert.signature_id: 5
+        firewall.hook: telnet:login:response_password_prompt
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 5
+        pcap_cnt: 16
+        firewall.hook: telnet:login:response_password_prompt
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 5
+        pcap_cnt: 48
+        firewall.hook: telnet:login:response_password_prompt
+  # the result phase does not exist before the result line: on the
+  # password prompt segment (packet 48) the active phase is still
+  # password_prompt
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 6
+        pcap_cnt: 48
+        firewall.hook: telnet:login:response_result
+  # once on the result line, once when the tx completes at the end of
+  # the flow, as in line mode
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 6
+        firewall.hook: telnet:login:response_result
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 6
+        pcap_cnt: 140
+        firewall.hook: telnet:login:response_result
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 7
+        firewall.hook: telnet:login:response_complete
+  # to_server: a phase that spans several segments is evaluated on each
+  # of them and again on the one that closes it, so request_login alerts
+  # twice here where the line-mode capture has one login packet. The
+  # phases, their order and the outcome are the same either way.
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        firewall.hook: telnet:login:request_login
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        pcap_cnt: 28
+        firewall.hook: telnet:login:request_login
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        firewall.hook: telnet:login:request_password
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        pcap_cnt: 64
+        firewall.hook: telnet:login:request_password
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 3
+        pcap_cnt: 64
+        firewall.hook: telnet:login:request_complete
