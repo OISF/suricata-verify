@@ -1,0 +1,3 @@
+alert http any any -> any any (msg:"PE with a large e_lfanew"; flow:established,to_client; exec.windows; sid:1;)
+alert http any any -> any any (msg:"its header fields"; flow:established,to_client; exec.windows: arch x86; sid:2;)
+alert http any any -> any any (msg:"its import table"; flow:established,to_client; exec.windows: ws2_32.dll; sid:3;)
