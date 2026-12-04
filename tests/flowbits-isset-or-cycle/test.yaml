@@ -1,0 +1,19 @@
+requires:
+    min-version: 9
+
+pcap: false
+
+# With strict mode a reported cycle would fail the rule load.
+args:
+  - --engine-analysis
+  - --strict-rule-keywords=flowbits
+
+# isset,A|B needs only one of its flowbits, so the cycle through A does not
+# block sid:2 and every signature can match: nothing may be reported.
+checks:
+  - shell:
+      args: 'grep -c "will never match" suricata.log || true'
+      expect: 0
+  - shell:
+      args: 'grep -c "Error resolving flowbit dependencies" suricata.log || true'
+      expect: 0

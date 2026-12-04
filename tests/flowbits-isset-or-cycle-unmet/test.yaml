@@ -1,0 +1,24 @@
+requires:
+    min-version: 9
+
+pcap: false
+
+# With strict mode the cycle fails the rule load.
+args:
+  - --engine-analysis
+  - --strict-rule-keywords=flowbits
+
+exit-code: 1
+
+# B is never set, so isset,A|B can only be met through A, which needs sid:2
+# itself: sid:2 and sid:3 are reported as a cycle.
+checks:
+  - shell:
+      args: 'grep -cF "Error: flowbits_resolver: rule sid:2 will never match: unsatisfiable cyclic flowbit dependency" suricata.log || true'
+      expect: 1
+  - shell:
+      args: 'grep -cF "Error: flowbits_resolver: rule sid:3 will never match: unsatisfiable cyclic flowbit dependency" suricata.log || true'
+      expect: 1
+  - shell:
+      args: 'grep -c "Error: detect-flowbits: Error resolving flowbit dependencies" suricata.log || true'
+      expect: 1
