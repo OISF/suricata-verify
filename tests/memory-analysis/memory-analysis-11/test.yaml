@@ -1,0 +1,29 @@
+requires:
+  min-version: 9.0
+
+pcap: ../../http2-bugfixes/input.pcap
+
+args:
+  - --memory-limit=64gb
+  - --set app-layer.protocols.http.memcap=32mb
+  - --set app-layer.protocols.ftp.memcap=16mb
+  - --set resources.enabled=yes
+
+checks:
+- shell:
+    args: 'grep -c "before loading rules: memory limit of 64.00 GiB, expected to use" suricata.log | xargs'
+    expect: 1
+- shell:
+    args: 'grep -c "after thread setup: memory limit of 64.00 GiB, expected to use" suricata.log | xargs'
+    expect: 1
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.resources.memory.limit: 68719476736
+      stats.resources.memory.estimate.worst_case.__gt: 0
+      stats.resources.memory.memcaps.total.__gt: 0
+      stats.resources.memory.memcaps.in_use.__gt: 0
+      stats.resources.memory.rss.current.__gt: 0
+      stats.resources.memory.rss.peak.__gt: 0
+      not-has-key: stats.resources.memory.estimate.headroom

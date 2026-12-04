@@ -1,0 +1,43 @@
+requires:
+  min-version: 9.0
+  pcap: false
+
+args:
+  - --memory-analysis
+  - --set detect.thresholds.memcap=8mb
+  - --set app-layer.protocols.http.memcap=32mb
+  - --set app-layer.protocols.ftp.memcap=16mb
+
+checks:
+- filter:
+    filename: memory-analysis.json
+    count: 1
+    match:
+      limit: 0
+      fits: true
+      workers.__gt: 0
+      max_pending_packets.__gt: 0
+      packet_size.__gt: 0
+      estimate.__gt: 0
+      has-key: components.detection_engine
+      components.memcaps.__gt: 0
+      components.headroom: 0
+      memcaps[6].name: app-layer.protocols.http.memcap
+      memcaps[6].memcap: 33554432
+      memcaps[6].unlimited: false
+      memcaps[8].name: app-layer.protocols.ftp.memcap
+      memcaps[8].memcap: 16777216
+      memcaps[8].unlimited: false
+      memcaps[9].name: detect.thresholds.memcap
+      memcaps[9].memcap: 8388608
+      threads_measured: false
+      components.detection_engine_copies: 2
+- shell:
+    args: grep -c "memory analysis (worst case" suricata.log | xargs
+    expect: 1
+- shell:
+    args: grep -c "packet pools.*estimated" suricata.log | xargs
+    expect: 1
+- shell:
+    args: grep -c "no memory limit set, expected to use" suricata.log | xargs
+    expect: 1
