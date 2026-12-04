@@ -1,0 +1,10 @@
+# the login exchange phase walk: a phase is current from the byte that
+# ends the unit before it to the last byte of its own unit, and it is
+# evaluated on every packet that updates the tx while it is current
+accept:hook,alert telnet:login:request_login any any -> any any (sid:1;)
+accept:hook,alert telnet:login:request_password any any -> any any (sid:2;)
+accept:hook,alert telnet:login:request_complete any any -> any any (sid:3;)
+accept:hook,alert telnet:login:response_login_prompt any any <> any any (sid:4;)
+accept:hook,alert telnet:login:response_password_prompt any any <> any any (sid:5;)
+accept:hook,alert telnet:login:response_result any any <> any any (sid:6;)
+accept:hook,alert telnet:login:response_complete any any <> any any (sid:7;)
