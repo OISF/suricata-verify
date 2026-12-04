@@ -1,0 +1,102 @@
+requires:
+  min-version: 9
+
+skip:
+  - feature: FUZZ
+
+checks:
+  # All nine requests are logged and every object in them was decoded.
+  - filter:
+      count: 9
+      match:
+        event_type: dnp3
+        dnp3.type: request
+        dnp3.application.complete: true
+
+  # The g1v2 object that follows the packed object is decoded as such in
+  # all eight requests that carry one.
+  - filter:
+      count: 8
+      match:
+        event_type: dnp3
+        dnp3.application.objects[1].group: 1
+        dnp3.application.objects[1].variation: 2
+        dnp3.application.objects[1].count: 4
+        dnp3.application.objects[1].points[3].state: 1
+  - filter:
+      count: 8
+      match:
+        event_type: alert
+        alert.signature_id: 9364001
+
+  # Single-bit objects: g1v1 with 8, 16, 8 and 7 points, then g10v1,
+  # g12v3 and g80v1.
+  - filter:
+      count: 4
+      match:
+        event_type: alert
+        alert.signature_id: 9364002
+  - filter:
+      count: 1
+      match:
+        event_type: dnp3
+        dnp3.application.objects[0].group: 1
+        dnp3.application.objects[0].variation: 1
+        dnp3.application.objects[0].count: 16
+        dnp3.application.objects[0].points[8].state: 0
+        dnp3.application.objects[0].points[15].state: 0
+  - filter:
+      count: 1
+      match:
+        event_type: dnp3
+        dnp3.application.objects[0].group: 10
+        dnp3.application.objects[0].variation: 1
+        dnp3.application.objects[0].count: 8
+        dnp3.application.objects[0].points[7].state: 1
+  - filter:
+      count: 1
+      match:
+        event_type: dnp3
+        dnp3.application.objects[0].group: 12
+        dnp3.application.objects[0].variation: 3
+        dnp3.application.objects[0].count: 8
+        dnp3.application.objects[0].points[7].point: 1
+  - filter:
+      count: 1
+      match:
+        event_type: dnp3
+        dnp3.application.objects[0].group: 80
+        dnp3.application.objects[0].variation: 1
+        dnp3.application.objects[0].count: 16
+        dnp3.application.objects[0].points[15].state: 0
+
+  # Double-bit objects: all points are decoded, 4 to an octet.
+  - filter:
+      count: 1
+      match:
+        event_type: dnp3
+        dnp3.application.objects[0].group: 3
+        dnp3.application.objects[0].variation: 1
+        dnp3.application.objects[0].count: 5
+        dnp3.application.objects[0].points[3].state: 3
+        dnp3.application.objects[0].points[4].state: 2
+  - filter:
+      count: 1
+      match:
+        event_type: dnp3
+        dnp3.application.objects[0].group: 3
+        dnp3.application.objects[0].variation: 1
+        dnp3.application.objects[0].count: 16
+        dnp3.application.objects[0].points[12].state: 0
+        dnp3.application.objects[0].points[15].state: 3
+
+  # A packed object that ends the message does not raise an event.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 9364003
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly

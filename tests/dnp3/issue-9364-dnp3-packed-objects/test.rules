@@ -1,0 +1,6 @@
+alert dnp3 any any -> any any (msg:"DNP3 g1v2 after packed object"; \
+    dnp3_obj:1,2; sid:9364001; rev:1;)
+alert dnp3 any any -> any any (msg:"DNP3 packed g1v1"; \
+    dnp3_obj:1,1; sid:9364002; rev:1;)
+alert dnp3 any any -> any any (msg:"DNP3 unknown object"; \
+    app-layer-event:dnp3.unknown_object; sid:9364003; rev:1;)
