@@ -63,6 +63,9 @@ or more test directories below:
 | *(split headers)*   | `windows-pe-split-headers`      | Header fields cut across TCP segments |
 | *(second file)*     | `windows-pe-second-file`        | A PE that is the second file of an SMTP or HTTP transaction |
 | *(prefilter)*       | `windows-pe-prefilter`          | Which rules use the exec.windows prefilter |
+| *(prefilter)*       | `windows-pe-file-data-prefilter` | Prefilter rules that inspect file.data, start and end of the file |
+| *(prefilter)*       | `windows-pe-file-data-prefilter-inline` | The same with `http-body-inline: yes` |
+| *(bare keyword)*    | `windows-pe-large-pe-offset`    | A PE whose header starts past 64 KiB |
 
 The signing-certificate options are `signature` (presence flag),
 `cert_thumbprint`, `cert_serial`, `cert_subject`, and `cert_issuer`; the
