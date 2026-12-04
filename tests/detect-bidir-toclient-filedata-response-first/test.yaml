@@ -1,0 +1,31 @@
+requires:
+  min-version: 9
+
+args:
+  - --simulate-ips
+
+pcap: input.pcap
+
+checks:
+  # Control: the response body is a file and an ordinary toclient file.data
+  # rule sees it, so the zero below cannot pass vacuously.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 21
+        pcap_cnt: 5
+
+  # Known limitation, documented rather than fixed: a '=>' rule whose
+  # toclient half inspects file.data does not close in the response-first
+  # ordering. The toclient side completes and is inspected at pcap_cnt 5, so
+  # the response file is pruned before the toserver pass of pcap_cnt 6 runs
+  # the toclient half, which then finds no file at all. Making the pair close
+  # here changes when '=>' pairs may match, so it is left as a documented
+  # limitation: when it is fixed this check goes red on purpose and the
+  # README has to be updated with it.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 12
