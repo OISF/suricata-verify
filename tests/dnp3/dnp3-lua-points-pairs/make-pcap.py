@@ -40,7 +40,7 @@ def object_points(count):
     """A `count`-point group-1 variation-1 (binary) object: range
     qualifier 0, start 1, stop count, packed into ceil(count/8) data
     bytes."""
-    data_len = (count // 8) + 1
+    data_len = (count + 7) // 8
     return bytes([0x01, 0x01, 0x00, 0x01, count]) + bytes(data_len)
 
 
