@@ -1,0 +1,6 @@
+# sid:2 needs A or B. B is set by sid:1, which checks nothing, so sid:2 can
+# always match. A is set by sid:3, which needs C from sid:2, so A -> sid:2 ->
+# C -> sid:3 -> A is a cycle in the graph, but sid:2 never has to wait for A.
+alert udp any any -> any any (content:"A"; flowbits:set,B; sid:1; rev:1;)
+alert udp any any -> any any (content:"A"; flowbits:isset,A|B; flowbits:set,C; sid:2; rev:1;)
+alert udp any any -> any any (content:"A"; flowbits:isset,C; flowbits:set,A; sid:3; rev:1;)

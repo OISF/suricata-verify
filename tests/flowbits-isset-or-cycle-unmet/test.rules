@@ -1,0 +1,5 @@
+# Same as flowbits-isset-or-cycle without the rule setting B. sid:2 needs A or
+# B: B is never set and A is only set by sid:3, which needs C from sid:2. The
+# cycle A -> sid:2 -> C -> sid:3 -> A cannot be broken, so neither can match.
+alert udp any any -> any any (content:"A"; flowbits:isset,A|B; flowbits:set,C; sid:2; rev:1;)
+alert udp any any -> any any (content:"A"; flowbits:isset,C; flowbits:set,A; sid:3; rev:1;)
