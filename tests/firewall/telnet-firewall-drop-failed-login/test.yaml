@@ -1,0 +1,24 @@
+requires:
+  min-version: 9
+
+args:
+  - --simulate-ips
+  - -k none
+
+pcap: ../../telnet/telnet-03/telnet.pcap
+
+checks:
+  # the decision at the result phase drops the flow, with the alert
+  # attached to the drop record
+  - filter:
+      count: 1
+      match:
+        event_type: drop
+        drop.reason: firewall rules
+        alert.signature_id: 6
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
+        flow.action: drop
