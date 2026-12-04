@@ -1,0 +1,1 @@
+alert http any any -> any any (msg:"memory limit test"; http.method; content:"GET"; sid:1; rev:1;)

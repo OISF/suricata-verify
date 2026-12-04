@@ -1,0 +1,24 @@
+requires:
+  min-version: 9.0
+
+pcap: ../../http2-bugfixes/input.pcap
+
+args:
+  - --memory-limit=1kb
+  - --memory-report
+  - --set app-layer.protocols.http.memcap=32mb
+  - --set app-layer.protocols.ftp.memcap=16mb
+  - --set resources.enabled=yes
+
+checks:
+- shell:
+    args: 'grep -c "Warning.*before loading rules: memory limit of 1.00 KiB exceeded" suricata.log | xargs'
+    expect: 1
+- shell:
+    args: 'grep -c "Warning.*after thread setup: memory limit of 1.00 KiB exceeded" suricata.log | xargs'
+    expect: 1
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.resources.memory.limit: 1024

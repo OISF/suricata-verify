@@ -1,0 +1,14 @@
+requires:
+  min-version: 9.0
+  pcap: false
+
+exit-code: 1
+
+args:
+  - --memory-analysis
+  - --engine-analysis
+
+checks:
+- shell:
+    args: cat stdout stderr | grep -c "memory-analysis can't be used with --engine-analysis" | xargs
+    expect: 1

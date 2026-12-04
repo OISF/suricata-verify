@@ -1,0 +1,18 @@
+requires:
+  min-version: 9.0
+
+pcap: ../../http2-bugfixes/input.pcap
+
+args:
+  - --memory-limit=64gb
+  - --set resources.memory.headroom=10%
+  - --set app-layer.protocols.http.memcap=32mb
+  - --set app-layer.protocols.ftp.memcap=16mb
+  - --set resources.enabled=yes
+
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.resources.memory.estimate.headroom.__gt: 0

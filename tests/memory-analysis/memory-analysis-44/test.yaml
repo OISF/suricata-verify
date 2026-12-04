@@ -1,0 +1,18 @@
+requires:
+  min-version: 9.0
+  pcap: false
+
+# the http memcap is left unset, so it has no limit
+args:
+  - -T
+  - --memory-limit=64gb
+  - --set app-layer.protocols.http.enabled=no
+  - --set app-layer.protocols.ftp.memcap=16mb
+
+checks:
+- shell:
+    args: cat stdout stderr suricata.log | grep -c "is unlimited" | xargs
+    expect: 0
+- shell:
+    args: grep -c "memory limit of 64.00 GiB, expected to use" suricata.log | xargs
+    expect: 1

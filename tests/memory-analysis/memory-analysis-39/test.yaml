@@ -1,0 +1,15 @@
+requires:
+  min-version: 9.0
+
+pcap: ../../http2-bugfixes/input.pcap
+
+args:
+  - --memory-analysis
+  - --runmode=autofp
+  - --set app-layer.protocols.http.memcap=32mb
+  - --set app-layer.protocols.ftp.memcap=16mb
+
+checks:
+- shell:
+    args: python3 "$TEST_DIR/check.py"
+    expect: ok
