@@ -1,0 +1,21 @@
+# IDS on net_tap, which needs as many TX queues as RX queues:
+# Suricata must start with "tx-descriptors: auto".
+environment: tap
+requires:
+  min-version: 9
+  features:
+    - DPDK
+  files:
+    - /dev/net/tun
+  command:
+    - python3
+  script:
+    - python3 -c 'import os; assert len(os.sched_getaffinity(0)) >= 2'
+args:
+  - --dpdk
+  - --runmode workers
+  - --include "${OUTDIR}/dpdk.yaml"
+  - -S "${TESTDIR}/../dpdk-config/icmp.rules"
+  - --set dpdk.interfaces.0.tx-descriptors=auto
+before: python3 "${TESTDIR}/../dpdk-config/prepare.py" net-tap 1
+client: "true"
