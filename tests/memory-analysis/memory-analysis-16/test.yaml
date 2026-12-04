@@ -1,0 +1,16 @@
+requires:
+  min-version: 9.0
+  pcap: false
+
+exit-code: 1
+
+args:
+  - -T
+  - --memory-limit=lots
+  - --set app-layer.protocols.http.memcap=32mb
+  - --set app-layer.protocols.ftp.memcap=16mb
+
+checks:
+- shell:
+    args: 'grep -c "invalid value for resources.memory.limit: lots" suricata.log | xargs'
+    expect: 1

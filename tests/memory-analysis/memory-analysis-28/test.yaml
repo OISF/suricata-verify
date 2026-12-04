@@ -1,0 +1,20 @@
+requires:
+  min-version: 9.0
+
+pcap: ../../http2-bugfixes/input.pcap
+
+# no rules file, so the runner passes --disable-detection
+args:
+  - --memory-analysis
+  - --runmode=single
+  - --set app-layer.protocols.http.memcap=32mb
+  - --set app-layer.protocols.ftp.memcap=16mb
+
+checks:
+- filter:
+    filename: memory-analysis.json
+    count: 1
+    match:
+      threads_measured: true
+      components.detection_engine_copies: 1
+      components.detection_thread_context_count: 0

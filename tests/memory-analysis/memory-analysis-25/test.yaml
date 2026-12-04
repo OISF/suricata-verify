@@ -1,0 +1,37 @@
+requires:
+  min-version: 9.0
+
+pcap: ../../http2-bugfixes/input.pcap
+
+args:
+  - --memory-analysis
+  - --runmode=single
+  - --set app-layer.protocols.http.memcap=32mb
+  - --set app-layer.protocols.ftp.memcap=16mb
+
+checks:
+- filter:
+    filename: memory-analysis.json
+    count: 1
+    match:
+      threads_measured: true
+      threads.packet: 1
+      threads.packet_by_name.W: 1
+      threads.management.__gt: 0
+      workers: 1
+      per_packet_thread.__gt: 0
+      components.threads.__gt: 0
+      components.detection_engine_copies: 2
+- shell:
+    args: grep -c "memory analysis (worst case" suricata.log | xargs
+    expect: 1
+- shell:
+    args: 'grep -c "  threads .*1 packet thread: W 1" suricata.log | xargs'
+    expect: 1
+# the analysis exits before any packet is processed
+- shell:
+    args: cat fast.log | wc -l | xargs
+    expect: 0
+- shell:
+    args: grep -c '"event_type"' eve.json | xargs
+    expect: 0
