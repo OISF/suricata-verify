@@ -1,0 +1,20 @@
+requires:
+  min-version: 9.0
+  pcap: false
+
+args:
+  - -T
+  - --memory-limit=64gb
+  - --set app-layer.protocols.http.memcap=32mb
+  - --set app-layer.protocols.ftp.memcap=16mb
+
+checks:
+- shell:
+    args: grep -c "memory limit of 64.00 GiB, expected to use" suricata.log | xargs
+    expect: 1
+- shell:
+    args: grep -c "memory analysis (worst case" suricata.log | xargs
+    expect: 0
+- shell:
+    args: test -e memory-analysis.json; echo $?
+    expect: 1

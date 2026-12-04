@@ -1,0 +1,22 @@
+requires:
+  min-version: 9.0
+
+pcap: ../../http2-bugfixes/input.pcap
+
+args:
+  - --memory-analysis
+  - --runmode=autofp
+  - --include ${TEST_DIR}/affinity.yaml
+  - --set app-layer.protocols.http.memcap=32mb
+  - --set app-layer.protocols.ftp.memcap=16mb
+
+checks:
+- filter:
+    filename: memory-analysis.json
+    count: 1
+    match:
+      threads_measured: true
+      threads.packet: 4
+      threads.packet_by_name.RX: 1
+      threads.packet_by_name.W: 3
+      workers: 4

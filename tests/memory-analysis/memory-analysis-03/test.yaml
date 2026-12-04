@@ -1,0 +1,23 @@
+requires:
+  min-version: 9.0
+  pcap: false
+
+args:
+  - --memory-analysis
+  - --memory-limit=64gb
+  - --set app-layer.protocols.ftp.memcap=16mb
+
+checks:
+- filter:
+    filename: memory-analysis.json
+    count: 1
+    match:
+      fits: true
+      memcaps[6].name: app-layer.protocols.http.memcap
+      memcaps[6].unlimited: true
+- shell:
+    args: grep -c "app-layer.protocols.http.memcap is unlimited and is not counted" suricata.log | xargs
+    expect: 1
+- shell:
+    args: grep -c "memory limit of 64.00 GiB, expected to use" suricata.log | xargs
+    expect: 1

@@ -1,0 +1,11 @@
+requires:
+  min-version: 9.0
+  features:
+    - UNIX_SOCKET
+
+command: sh ${TEST_DIR}/run.sh
+
+checks:
+- shell:
+    args: python3 "$TEST_DIR/check.py"
+    expect: ok
