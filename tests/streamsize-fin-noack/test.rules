@@ -1,0 +1,2 @@
+alert tcp any any -> any any (msg:"stream_size larger than 1GB"; flow:established; stream_size:either,>,1073741824; sid:1;)
+alert tcp any any -> any any (msg:"FIN on small stream"; flags:F+; stream_size:client,<,1000; stream_size:server,<,1000; sid:2;)
