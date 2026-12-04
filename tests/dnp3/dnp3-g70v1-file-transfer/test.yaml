@@ -1,0 +1,101 @@
+requires:
+  min-version: 9.0.0
+
+pcap: input.pcap
+
+args:
+  - -k none
+
+checks:
+  # The file is written in three WRITE fragments. Each carries one 70:1
+  # object with one length prefixed data block of 1800, 1800 and 627 bytes.
+  - filter:
+      count: 1
+      match:
+        event_type: dnp3
+        dnp3.type: request
+        dnp3.application.complete: true
+        dnp3.application.control.sequence: 2
+        dnp3.application.function_code: 2
+        dnp3.application.objects[0].group: 70
+        dnp3.application.objects[0].variation: 1
+        dnp3.application.objects[0].count: 1
+        dnp3.application.objects[0].points[0].filename: elegy.txt
+        dnp3.application.objects[0].points[0].file_size: 4227
+        dnp3.application.objects[0].points[0].file_function_code: 3
+        dnp3.application.objects[0].points[0].status_code: 0
+        dnp3.application.objects[0].points[0].data_size: 1800
+  - filter:
+      count: 1
+      match:
+        event_type: dnp3
+        dnp3.type: request
+        dnp3.application.complete: true
+        dnp3.application.control.sequence: 3
+        dnp3.application.function_code: 2
+        dnp3.application.objects[0].group: 70
+        dnp3.application.objects[0].variation: 1
+        dnp3.application.objects[0].points[0].filename: elegy.txt
+        dnp3.application.objects[0].points[0].data_size: 1800
+  - filter:
+      count: 1
+      match:
+        event_type: dnp3
+        dnp3.type: request
+        dnp3.application.complete: true
+        dnp3.application.control.sequence: 4
+        dnp3.application.function_code: 2
+        dnp3.application.objects[0].group: 70
+        dnp3.application.objects[0].variation: 1
+        dnp3.application.objects[0].points[0].filename: elegy.txt
+        dnp3.application.objects[0].points[0].data_size: 627
+  # The outstation acks each fragment with a 70:1 object that has no file
+  # data at all, only the cumulative number of bytes written.
+  - filter:
+      count: 1
+      match:
+        event_type: dnp3
+        dnp3.type: response
+        dnp3.application.complete: true
+        dnp3.application.function_code: 129
+        dnp3.application.objects[0].group: 70
+        dnp3.application.objects[0].variation: 1
+        dnp3.application.objects[0].points[0].filename: elegy.txt
+        dnp3.application.objects[0].points[0].file_size: 1800
+        dnp3.application.objects[0].points[0].data_size: 0
+  - filter:
+      count: 1
+      match:
+        event_type: dnp3
+        dnp3.type: response
+        dnp3.application.objects[0].points[0].file_size: 3600
+        dnp3.application.objects[0].points[0].data_size: 0
+  - filter:
+      count: 1
+      match:
+        event_type: dnp3
+        dnp3.type: response
+        dnp3.application.objects[0].points[0].file_size: 4227
+        dnp3.application.objects[0].points[0].data_size: 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: UNKNOWN_OBJECT
+  # The reassembled dnp3_data buffers hold the full 1852 byte fragments...
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  # ...including their last file data byte.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 3
