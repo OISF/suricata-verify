@@ -1,0 +1,26 @@
+requires:
+  min-version: 9.0
+  os: linux
+
+tcpreplay_args:
+  - --pps=100
+
+timeout: 3
+
+pcap: ../../tests/http2-bugfixes/input.pcap
+
+args:
+  - --memory-limit=64gb
+  - --set detect.delayed-detect=yes
+  # live capture turns on the unix socket, which this test doesn't need
+  - --set unix-command.enabled=no
+  - --set app-layer.protocols.http.memcap=32mb
+  - --set app-layer.protocols.ftp.memcap=16mb
+
+checks:
+  - shell:
+      args: grep -c "detect.delayed-detect loads the rules after the memory limit check" suricata.log | xargs
+      expect: 1
+  - shell:
+      args: grep -c "after loading rules. memory limit of 64.00 GiB" suricata.log | xargs
+      expect: 1
