@@ -1,0 +1,53 @@
+requires:
+  min-version: 9.0
+
+args:
+- -k none --runmode=single
+
+checks:
+# sid 7 needs the import table, past the first chunk the file.data fast
+# pattern sees, so it must be inspected again after the pattern has fired.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 3
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 5
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      app_proto: http2
+      fileinfo.size: 66560
+      executable.type: windows_pe
+      executable.arch_name: x86
+      executable.num_imports: 2

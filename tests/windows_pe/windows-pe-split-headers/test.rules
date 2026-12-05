@@ -1,0 +1,3 @@
+alert http any any -> any any (msg:"subsystem 3"; flow:established,to_server; exec.windows: subsystem 3; sid:1;)
+alert http any any -> any any (msg:"arch x86"; flow:established,to_server; exec.windows: arch x86; sid:2;)
+alert http any any -> any any (msg:"subsystem 2"; flow:established,to_server; exec.windows: subsystem 2; sid:3;)

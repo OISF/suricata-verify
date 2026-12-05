@@ -1,0 +1,43 @@
+requires:
+  min-version: 9.0
+
+pcap: ../file-rules-second-file/input.pcap
+
+args:
+- -k none --runmode=single
+
+# A rule that needs filesize matches only the file whose size fits, and
+# a rule no file fits stays quiet once both files are closed.
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 1
+      files[0].filename: a.bin
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 1
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 3
+      files[0].filename: a.bin
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 3
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 4

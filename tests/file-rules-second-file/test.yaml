@@ -1,0 +1,46 @@
+requires:
+  min-version: 9.0
+
+args:
+- -k none --runmode=single
+
+# Each rule needs filesize:>1000, so only the second file, b.bin, can match.
+# sids 1 and 4 have their fast pattern outside the files and must be kept
+# for the second file; sids 2, 3, 5 and 6 have it on a file buffer.
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 1
+      files[0].filename: b.bin
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 2
+      files[0].filename: b.bin
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 3
+      files[0].filename: b.bin
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 4
+      files[0].filename: b.bin
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 5
+      files[0].filename: b.bin
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 6
+      files[0].filename: b.bin

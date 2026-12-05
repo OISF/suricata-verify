@@ -1,0 +1,3 @@
+# None of the files arrives whole; see gen_pcap.py.
+alert http any any -> any any (msg:"filesize over 1000"; flow:established,to_client; file.data; content:"MZ"; startswith; filesize:>1000; sid:1;)
+alert http any any -> any any (msg:"filesize under 1000"; flow:established,to_client; file.data; content:"MZ"; startswith; filesize:<1000; sid:2;)
