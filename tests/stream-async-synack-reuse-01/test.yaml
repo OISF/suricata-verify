@@ -1,0 +1,27 @@
+requires:
+  min-version: 9
+
+args:
+- --simulate-ips
+- -k none
+- --set stream.async-oneside=true
+# pick up the sessions starting with a SYN/ACK in IPS mode
+- --set stream.midstream-policy=ignore
+
+checks:
+  # The second connection's SYN/ACK is not dropped
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.ips.blocked: 0
+        stats.ips.drop_reason.stream_error: 0
+  # It replaced the session seeing the server's side of the first, left in
+  # FIN_WAIT1
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        src_ip: 172.16.92.1
+        flow.reason: tcp_reuse
+        tcp.state: fin_wait1
