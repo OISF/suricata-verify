@@ -1,0 +1,6 @@
+alert udp any any -> any any (msg:"absolute content offset variable overflow"; \
+    byte_extract:10,0,offset,string,dec; content:"2"; offset:offset; sid:1; rev:1;)
+alert udp any any -> any any (msg:"absolute content offset variable overflow control"; \
+    content:"2"; sid:2; rev:1;)
+alert udp any any -> any any (msg:"absolute content offset variable overflow"; \
+    byte_extract:10,0,offset,string,dec; content:!"2"; offset:offset; sid:3; rev:1;)
