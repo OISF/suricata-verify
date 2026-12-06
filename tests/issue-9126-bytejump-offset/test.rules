@@ -1,0 +1,5 @@
+alert udp any any -> any any (msg:"byte_jump offset variable overflow"; \
+    byte_extract:10,0,offset,string,dec; \
+    byte_jump:0,offset,relative; content:"|00|"; distance:0; sid:1; rev:1;)
+alert udp any any -> any any (msg:"byte_jump offset variable overflow control"; \
+    content:"A"; sid:2; rev:1;)
