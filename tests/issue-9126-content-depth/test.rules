@@ -1,0 +1,4 @@
+alert udp any any -> any any (msg:"absolute content depth variable overflow"; \
+    byte_extract:10,0,depth,string,dec; content:"B"; depth:depth; sid:1; rev:1;)
+alert udp any any -> any any (msg:"absolute content depth variable overflow control"; \
+    content:"B"; sid:2; rev:1;)
