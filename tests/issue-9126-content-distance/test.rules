@@ -1,0 +1,8 @@
+alert udp any any -> any any (msg:"content distance variable overflow"; \
+    byte_extract:10,0,distance,string,dec; content:"A"; \
+    content:"B"; distance:distance; sid:1; rev:1;)
+alert udp any any -> any any (msg:"content distance variable overflow control"; \
+    content:"A"; sid:2; rev:1;)
+alert udp any any -> any any (msg:"content distance variable overflow"; \
+    byte_extract:10,0,distance,string,dec; content:"A"; \
+    content:!"B"; distance:distance; sid:3; rev:1;)
