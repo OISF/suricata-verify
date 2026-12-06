@@ -1,0 +1,6 @@
+alert udp any any -> any any (msg:"content depth offset addition overflow"; \
+    byte_extract:10,0,depth,string,dec; \
+    byte_extract:1,11,offset,string,dec; \
+    content:"X"; offset:offset; depth:depth; sid:1; rev:1;)
+alert udp any any -> any any (msg:"content depth offset addition overflow control"; \
+    content:"X"; sid:2; rev:1;)
