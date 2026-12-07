@@ -1,0 +1,43 @@
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - -k none
+
+# Redmine #5492. Windows/Synology Kerberos clients send the 4-byte KRB5
+# record header as its own TCP segment, then the message body. The old
+# probing parser returned FAILED on the short buffer, which masked the
+# KRB5 probing parser for the toserver direction, so only the response
+# direction was detected and the one-direction app-layer event fired.
+checks:
+  # the flow's alproto is kerberos on both flows; pre-fix the toserver
+  # side ended failed, which the flow event would report as a diverging
+  # app_proto_ts
+  - filter:
+      count: 2
+      match:
+        event_type: flow
+        app_proto: krb5
+        not-has-key:
+          - app_proto_ts
+          - app_proto_tc
+  # the false positive: no one-direction event
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1000001
+  # both requests parsed despite the fragmented first segment
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 1000002
+  # both responses parsed
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 1000003
