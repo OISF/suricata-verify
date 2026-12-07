@@ -1,0 +1,20 @@
+%YAML 1.1
+---
+# Redmine #3040: header plus a partial first record. Nothing can be read, so
+# init fails and the run must not report success.
+
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+exit-code: 1
+
+checks:
+  - shell:
+      args: grep "failed to get first packet timestamp" suricata.log | wc -l | xargs
+      expect: 1
+
+  - shell:
+      args: grep "Failed to init pcap file" suricata.log | wc -l | xargs
+      expect: 1

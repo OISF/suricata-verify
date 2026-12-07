@@ -1,0 +1,23 @@
+%YAML 1.1
+---
+# Redmine #3040 scope check: -r <dir> must keep skipping what it cannot read.
+# Two of the three files are unreadable, the third is fine.
+
+requires:
+  min-version: 9
+
+command: |
+  ${SRCDIR}/src/suricata --set classification-file="${SRCDIR}/etc/classification.config" --set reference-config-file="${SRCDIR}/etc/reference.config" --init-errors-fatal --disable-detection -l ${OUTPUT_DIR} -c ${SRCDIR}/suricata.yaml -r ${TEST_DIR}/input/
+
+exit-code: 0
+
+checks:
+  # exactly the good file was read
+  - shell:
+      args: grep -c "read 1 file, 1 packets" suricata.log | xargs
+      expect: 1
+
+  # the two bad ones are reported per file and skipped, not fatal
+  - shell:
+      args: grep "Failed to init pcap file" suricata.log | grep -c skipping | xargs
+      expect: 2
