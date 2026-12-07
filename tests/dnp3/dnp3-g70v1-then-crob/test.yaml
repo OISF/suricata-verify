@@ -1,0 +1,49 @@
+requires:
+  min-version: 9.0.0
+
+pcap: input.pcap
+
+args:
+  - -k none
+
+checks:
+  # Both objects of the DIRECT_OPERATE fragment are decoded.
+  - filter:
+      count: 1
+      match:
+        event_type: dnp3
+        dnp3.type: request
+        dnp3.application.complete: true
+        dnp3.application.function_code: 5
+        dnp3.application.objects[0].group: 70
+        dnp3.application.objects[0].variation: 1
+        dnp3.application.objects[0].points[0].filename: x.txt
+        dnp3.application.objects[0].points[0].data_size: 4
+        dnp3.application.objects[0].points[0].data: ABCD
+        dnp3.application.objects[1].group: 12
+        dnp3.application.objects[1].variation: 1
+        dnp3.application.objects[1].points[0].op_type: 1
+        dnp3.application.objects[1].points[0].count: 1
+        dnp3.application.objects[1].points[0].ontime: 100
+        dnp3.application.objects[1].points[0].offtime: 100
+        dnp3.application.objects[1].points[0].status_code: 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: UNKNOWN_OBJECT
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 3

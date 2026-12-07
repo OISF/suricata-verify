@@ -1,0 +1,3 @@
+alert dnp3 any any -> any any (msg:"dnp3_data fully reassembled"; flow:established,to_server; dnp3_data; isdataat:1851,relative; sid:1; rev:1;)
+alert dnp3 any any -> any any (msg:"dnp3_data first block tail"; flow:established,to_server; dnp3_data; content:"Awaits alike th|27| inevitable hour."; sid:2; rev:1;)
+alert dnp3 any any -> any any (msg:"dnp3_data last block tail"; flow:established,to_server; dnp3_data; content:"That teach the rustic moralist to die."; sid:3; rev:1;)
