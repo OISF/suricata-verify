@@ -1,0 +1,20 @@
+requires:
+  min-version: 9
+
+pcap: ../test.pcap
+
+args:
+- --runmode single
+- --no-random
+- --set flow.prealloc=0
+- --set flow.memcap=4kb
+- --set flow.hash-size=32
+- --set flow.force-reuse=true
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.flow.get_used.__gt: 0
+        stats.flow.memcap.__gt: 0
