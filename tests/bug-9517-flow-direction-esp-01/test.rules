@@ -1,0 +1,2 @@
+alert ip 190.0.0.1 any -> 190.0.0.2 any (msg:"ESP fwd ip-only"; sid:1;)
+alert ip 190.0.0.2 any -> 190.0.0.1 any (msg:"ESP rev ip-only"; sid:2;)

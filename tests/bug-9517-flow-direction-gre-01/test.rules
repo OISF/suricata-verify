@@ -1,0 +1,3 @@
+alert ip 10.170.28.200 any -> 10.170.17.157 any (msg:"GRE fwd ip-only"; sid:1;)
+alert ip 10.170.17.157 any -> 10.170.28.200 any (msg:"GRE rev ip-only"; sid:2;)
+alert ip 10.170.17.157 any -> 10.170.28.200 any (msg:"GRE rev packet"; ttl:23; sid:3;)
