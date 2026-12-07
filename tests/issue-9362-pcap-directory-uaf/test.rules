@@ -1,0 +1,2 @@
+alert ip any any -> any any (msg:"issue 9362 marker"; content:"SVTESTMARKER9362"; sid:9100001; rev:1;)
+alert tcp any any -> any any (msg:"issue 9362 tcp GET"; content:"GET"; sid:9100004; rev:1;)
