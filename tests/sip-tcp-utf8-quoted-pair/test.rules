@@ -1,0 +1,3 @@
+alert sip any any -> any any (flow:to_server; sip.from; content:"|22|J|c3 a9|r|c3 b4|me|5c 00 5c 01 5c 7f 22|"; sid:1;)
+alert sip any any -> any any (flow:to_server; sip.user_agent; content:"(note |5c 00 20 5c 1f|)"; sid:2;)
+alert sip any any -> any any (flow:to_client; sip.to; content:"|22|B|c3 b6|b|5c 07 22|"; sid:3;)
