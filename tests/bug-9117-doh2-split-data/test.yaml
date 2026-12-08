@@ -34,10 +34,7 @@ checks:
       match:
         event_type: flow
         app_proto: doh2
-  # On 8.0.x, to-client HTTP/2 header keywords do not match on this traffic.
   - filter:
-      requires:
-        min-version: 9
       count: 1
       match:
         event_type: alert
