@@ -1,0 +1,5 @@
+alert sip any any -> any any (app-layer-event:sip.invalid_header_value; sid:1; rev:1;)
+alert sip any any -> any any (sip.from; content:"<sip:alice@example.com>|00|"; startswith; sid:2; rev:1;)
+alert sip any any -> any any (sip.user_agent; content:"|ff fe|agent"; startswith; endswith; sid:3; rev:1;)
+alert sip any any -> any any (sip.from; content:"M|c3 bc|ller"; sid:4; rev:1;)
+alert sip any any -> any any (app-layer-event:sip.invalid_data; sid:5; rev:1;)
