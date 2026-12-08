@@ -1,0 +1,35 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 8.0.8
+  lt-version: 9
+
+pcap: ../../dns-over-http2/dns_over_https.pcap
+
+args:
+  # the capture is a live one; without -k none the checksum check drops
+  # packets (same as tests/http2-doh2-tx-log)
+  - -k none
+
+checks:
+  # the doh2 capture: `file.data; absent;` fires per direction
+  # (13 request, 9 response) and the control rule sees the request
+  # headers (4)
+  - filter:
+      count: 13
+      match:
+        event_type: alert
+        alert.signature_id: 1
+
+  - filter:
+      count: 9
+      match:
+        event_type: alert
+        alert.signature_id: 2
+
+  - filter:
+      count: 4
+      match:
+        event_type: alert
+        alert.signature_id: 3
