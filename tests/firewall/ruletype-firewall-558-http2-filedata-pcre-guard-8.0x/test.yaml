@@ -1,0 +1,23 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 8.0.8
+  lt-version: 9
+
+pcap: ../../http2-errorcode/input.pcap
+
+args:
+  # the capture carries invalid checksums (same as tests/http2-errorcode)
+  - -k none
+
+checks:
+  # two gRPC POST flows: the rule fires once per flow with the
+  # http2/doh2 guard in place, and only the first flow alerts when the
+  # guard is removed (the second flow's tx state has moved past the
+  # request data state by evaluation time)
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 1

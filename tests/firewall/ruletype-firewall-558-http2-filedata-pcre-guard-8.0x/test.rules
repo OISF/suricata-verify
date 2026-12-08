@@ -1,0 +1,6 @@
+# the discriminating rule for the no-match-at-eof guard: a
+# non-fast-pattern file.data content rule sharing a buffer set with a
+# header rule - unlike file.data; absent; this rule's result depends on
+# the definitive flag, so it fails when the http2/doh2 exclusion is
+# removed (the second flow's alert is lost)
+alert http2 any any -> any any (msg:"h2 request body pcre"; flow:to_server; http2.header_name; content:":method"; file.data; pcre:"/./s"; sid:1;)
