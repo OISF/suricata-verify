@@ -2,7 +2,7 @@
 ---
 
 requires:
-  min-version: 9
+  min-version: 8.0.9
 
 pcap: stream-tcp-straddle-ips.pcap
 
