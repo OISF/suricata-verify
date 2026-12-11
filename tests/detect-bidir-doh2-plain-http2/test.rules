@@ -1,0 +1,1 @@
+alert doh2 any any => any any (msg:"doh2 pair on plain http2 must not alert"; http.stat_code; content:"200"; fast_pattern; dns.query; content:"example"; sid:1; rev:1;)
