@@ -1,0 +1,48 @@
+requires:
+  min-version: 9
+
+args:
+  - --simulate-ips
+
+pcap: input.pcap
+
+checks:
+  # The pair's toserver half asks for RESPBODY, which is only in the response.
+  # Its toclient half matches the response in the same pass, and the toserver
+  # half must still inspect the request, not the response.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 50
+
+  # Control: the response body is a file and an ordinary toclient rule sees it.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 52
+        pcap_cnt: 5
+
+  # Control: the request does not contain RESPBODY.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 53
+
+  # Pin the exchange so the checks above cannot pass vacuously.
+  - filter:
+      count: 1
+      match:
+        event_type: http
+        http.hostname: example.com
+        http.url: /upload
+        http.http_method: PUT
+        http.status: 200
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        fileinfo.filename: /upload
+        fileinfo.size: 4000

@@ -1,0 +1,3 @@
+alert http any any => any any (msg:"pair: toserver file.data looks for response content"; http.content_len: to_client; content:"8"; fast_pattern; file.data: to_client; content:"RESPBODY"; file.data: to_server; content:"RESPBODY"; priority:1; sid:50; rev:1;)
+alert http any any -> any any (msg:"control: ordinary toclient file.data"; flow:established,to_client; file.data: to_client; content:"RESPBODY"; sid:52; rev:1;)
+alert http any any -> any any (msg:"control: ordinary toserver file.data"; flow:established,to_server; file.data: to_server; content:"RESPBODY"; sid:53; rev:1;)
