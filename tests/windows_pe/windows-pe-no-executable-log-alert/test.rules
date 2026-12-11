@@ -1,0 +1,2 @@
+# The rule still matches; only alert logging of the executable object is off.
+alert http any any -> any any (msg:"TEST exec.windows with alert executable logging off"; flow:established,to_client; file.data; content:"MZ"; startswith; exec.windows: arch x86; sid:1; rev:1;)

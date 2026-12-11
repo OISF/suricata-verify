@@ -1,0 +1,27 @@
+requires:
+  min-version: 9.0
+
+pcap: ../windows-pe-tables-past-data/input.pcap
+
+args:
+- -k none
+- --set app-layer.protocols.http.libhtp.default-config.response-body-limit=0
+
+# Logging alone does not keep the start of a file: the import table and
+# export directory at offset 150000 are gone when the PE is parsed, so their
+# counts are left out. The header fields and the other count (0) are logged.
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      fileinfo.filename: imports.exe
+      executable.num_exports: 0
+      not-has-key: executable.num_imports
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      fileinfo.filename: exports.dll
+      executable.num_imports: 0
+      not-has-key: executable.num_exports

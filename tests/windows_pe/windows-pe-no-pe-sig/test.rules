@@ -1,0 +1,1 @@
+alert http any any -> any any (msg:"TEST exec.windows on file without PE signature (should not match)"; flow:established,to_client; exec.windows; sid:1; rev:1;)

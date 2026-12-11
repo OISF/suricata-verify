@@ -1,0 +1,97 @@
+requires:
+  min-version: 9.0
+  pcap: false
+
+args:
+- --engine-analysis
+- --set
+- engine-analysis.rules=yes
+
+# An exec.windows rule without a content match of its own uses the keyword's
+# prefilter, also with the default detect.prefilter.default: mpm. A content
+# match is the fast pattern instead, unless prefilter; follows exec.windows.
+checks:
+- filter:
+    filename: rules.json
+    count: 1
+    match:
+      id: 1
+      prefilter.name: exec.windows
+- filter:
+    filename: rules.json
+    count: 1
+    match:
+      id: 1
+      prefilter.buffer: files
+- filter:
+    filename: rules.json
+    count: 1
+    match:
+      id: 2
+      prefilter.name: exec.windows
+- filter:
+    filename: rules.json
+    count: 1
+    match:
+      id: 2
+      prefilter.buffer: files
+- filter:
+    filename: rules.json
+    count: 1
+    match:
+      id: 3
+      prefilter.name: exec.windows
+- filter:
+    filename: rules.json
+    count: 1
+    match:
+      id: 3
+      prefilter.buffer: files
+- filter:
+    filename: rules.json
+    count: 1
+    match:
+      id: 5
+      prefilter.name: exec.windows
+- filter:
+    filename: rules.json
+    count: 1
+    match:
+      id: 5
+      prefilter.buffer: files
+- filter:
+    filename: rules.json
+    count: 1
+    match:
+      id: 7
+      prefilter.name: exec.windows
+- filter:
+    filename: rules.json
+    count: 1
+    match:
+      id: 7
+      prefilter.buffer: files
+- filter:
+    filename: rules.json
+    count: 1
+    match:
+      id: 4
+      mpm.pattern: MZ
+- filter:
+    filename: rules.json
+    count: 0
+    match:
+      id: 4
+      prefilter.name: exec.windows
+- filter:
+    filename: rules.json
+    count: 1
+    match:
+      id: 6
+      mpm.pattern: .exe
+- filter:
+    filename: rules.json
+    count: 0
+    match:
+      id: 6
+      prefilter.name: exec.windows

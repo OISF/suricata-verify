@@ -1,0 +1,33 @@
+requires:
+  min-version: 9.0
+
+args:
+- -k none
+
+checks:
+# small.exe: buffer still at offset 0 when logged
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      fileinfo.filename: small.exe
+      executable.num_imports: 2
+      executable.imports[1]: user32.dll
+
+# big.exe: buffer no longer at offset 0 when the fileinfo event is logged
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      fileinfo.filename: big.exe
+      fileinfo.size: 50000
+      executable.num_imports: 4
+      executable.imports[3]: advapi32.dll
+
+# exports.dll: export count from the export table
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      fileinfo.filename: exports.dll
+      executable.num_exports: 5

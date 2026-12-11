@@ -1,0 +1,19 @@
+requires:
+  min-version: 9.0
+
+# Test: Boundary case - a 1024-byte PE32
+# Validates detection of PE file at exact minimum size boundary
+
+
+checks:
+  # Verify that the boundary PE file alerts
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+
+  # Verify the alert is in fast.log
+  - shell:
+      args: cat fast.log | grep -c "Boundary Windows PE detected"
+      expect: 1

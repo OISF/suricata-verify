@@ -1,0 +1,14 @@
+# Rules on the exec.windows prefilter, added once per file, that also inspect
+# file.data: the first file.data inspection of the 66560-byte download is
+# deferred until enough of the file arrived.
+alert http any any -> any any (msg:"file.data content, keyword prefilter"; flow:established,to_client; file.data; content:"MZ"; startswith; exec.windows; prefilter; sid:1;)
+alert http any any -> any any (msg:"file.data pcre, keyword prefilter"; flow:established,to_client; file.data; pcre:"/^MZ/"; exec.windows; sid:2;)
+# A file.data fast pattern rule asks for the deferred data first in a packet.
+alert http any any -> any any (msg:"file.data fast pattern"; flow:established,to_client; file.data; content:"MZ"; startswith; exec.windows; sid:3;)
+alert http any any -> any any (msg:"absent content, keyword prefilter"; flow:established,to_client; file.data; content:"NOTTHERE"; exec.windows; prefilter; sid:4;)
+# file.data content near the end of the file, past the first inspection.
+alert http any any -> any any (msg:"late file.data content, keyword prefilter"; flow:established,to_client; file.data; content:"WS2_32"; exec.windows; prefilter; sid:5;)
+alert http any any -> any any (msg:"late file.data pcre, keyword prefilter"; flow:established,to_client; file.data; pcre:"/WS2_32/"; exec.windows; sid:6;)
+# The same with filestore, whose rules keep their tx state.
+alert http any any -> any any (msg:"file.data content, keyword prefilter, filestore"; flow:established,to_client; file.data; content:"MZ"; startswith; exec.windows; prefilter; filestore; sid:7;)
+alert http any any -> any any (msg:"late file.data content, keyword prefilter, filestore"; flow:established,to_client; file.data; content:"WS2_32"; exec.windows; prefilter; filestore; sid:8;)

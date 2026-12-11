@@ -1,0 +1,3 @@
+# No exec.windows rule: the executable object comes from the parse that runs
+# before the file buffer moves past offset 0.
+alert http any any -> any any (msg:"TEST MZ download"; flow:established,to_client; file.data; content:"MZ"; startswith; noalert; sid:1; rev:1;)

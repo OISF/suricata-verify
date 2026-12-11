@@ -1,0 +1,4 @@
+alert smtp any any -> any any (msg:"exec.windows bare"; exec.windows; sid:1;)
+alert smtp any any -> any any (msg:"exec.windows file.data"; file.data; content:"MZ"; startswith; exec.windows; sid:2;)
+alert smtp any any -> any any (msg:"exec.windows x86 gui"; exec.windows: arch x86, subsystem 2; sid:3;)
+alert smtp any any -> any any (msg:"exec.windows x86_64"; exec.windows: arch x86_64; sid:4;)

@@ -1,0 +1,8 @@
+# Rules without file.data gating. The files inspection engine first runs
+# them while the body is still arriving; options whose data has not been
+# seen yet are inspected again when more data arrives.
+alert http any any -> any any (msg:"TEST bare cert_thumbprint"; flow:established,to_client; exec.windows: cert_thumbprint 29D492AD11646EB10B9F0BC7CB816D4318C7F4D6; sid:1; rev:1;)
+alert http any any -> any any (msg:"TEST bare cert_subject"; flow:established,to_client; exec.windows: cert_subject "Acme Corp"; sid:2; rev:1;)
+alert http any any -> any any (msg:"TEST bare wrong thumbprint"; flow:established,to_client; exec.windows: cert_thumbprint DEADBEEFDEADBEEFDEADBEEFDEADBEEFDEADBEEF; sid:3; rev:1;)
+alert http any any -> any any (msg:"TEST bare header mismatch"; flow:established,to_client; exec.windows: arch x86_64, cert_thumbprint 29D492AD11646EB10B9F0BC7CB816D4318C7F4D6; sid:4; rev:1;)
+alert http any any -> any any (msg:"TEST bare signature"; flow:established,to_client; exec.windows: signature; sid:5; rev:1;)
