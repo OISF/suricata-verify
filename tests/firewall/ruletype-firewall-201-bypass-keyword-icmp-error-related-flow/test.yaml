@@ -17,7 +17,7 @@ checks:
       alert.signature_id: 1
 # Pins current behavior: the ICMP rule's accept:flow accepts the TCP flow, so
 # the firewall deny on /evil is skipped. Flip to 1 when the accept:flow on ICMP
-# errors is fixed (see ruletype-firewall-204-accept-flow-icmp-error-related-flow).
+# errors is fixed.
 - filter:
     count: 0
     match:

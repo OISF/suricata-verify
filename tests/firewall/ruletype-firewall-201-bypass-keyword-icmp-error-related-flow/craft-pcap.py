@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 # Generates the pcaps (and draft rules) for the fw bypass corner-case tests.
 # Run from the suricata-verify root; writes tests/firewall/zz-* scratch dirs:
-#   zz-a-icmp-err-* -> ruletype-firewall-201-bypass-keyword-icmp-error-related-flow, ruletype-firewall-204-accept-flow-icmp-error-related-flow
+#   zz-a-icmp-err-* -> ruletype-firewall-201-bypass-keyword-icmp-error-related-flow
 #   zz-b-*          -> ruletype-firewall-202-bypass-keyword-app-filter-pipelined-td-earlier-tx
 #   zz-c-gre-stats  -> ruletype-firewall-203-bypass-keyword-gre-stats
-#   zz-d-*          -> ruletype-firewall-205-gre-drop-stats (same pcap as zz-c-gre-stats)
 import os, sys
 from scapy.all import IP, TCP, ICMP, GRE, Ether, wrpcap, raw
 
