@@ -1,5 +1,5 @@
 requires:
-  min-version: 9
+  min-version: 8.0.9
 
 checks:
   # sid 1 uses the attacker-controlled byte_extract value in "within". Per the

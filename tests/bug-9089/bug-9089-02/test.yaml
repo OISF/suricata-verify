@@ -2,7 +2,7 @@
 # buffer. See README.md.
 
 requires:
-  min-version: 9
+  min-version: 8.0.9
 
 pcap: ../bug-9089-01/input.pcap
 
