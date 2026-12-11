@@ -1,5 +1,5 @@
 requires:
-  min-version: 9
+  min-version: 8.0.9
 
 pcap: ../../tls/tls-random/input.pcap
 
@@ -10,6 +10,14 @@ exit-code: 1
 
 checks:
   - shell:
+      requires:
+        lt-version: 9
+      args: grep "keyword 'replace' is not supported in threat detection rules with firewall mode" stderr | wc -l
+      expect: 1
+  # 9 only: main bans replace with a single firewall-mode flag
+  - shell:
+      requires:
+        min-version: 9
       args: grep "keyword 'replace' is not supported in firewall mode" stderr | wc -l
       expect: 1
 
