@@ -1,0 +1,5 @@
+# align can make the value wider than the bytes read, so a byte_extract with
+# align has no default key width and xor:var needs an explicit one. sid 2
+# gives the width and loads.
+alert http any any -> any any (msg:"XOR var align without width"; http.uri; byte_extract:1,1,xkey,align 4; http.request_body; xor:var xkey; content:"SECRET"; sid:1;)
+alert http any any -> any any (msg:"XOR var align with width"; http.uri; byte_extract:1,1,xkey,align 4; http.request_body; xor:var xkey 1; content:"SECRET"; sid:2;)

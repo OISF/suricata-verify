@@ -1,0 +1,5 @@
+# A byte_extract on the packet payload can't key xor:var: only variables set
+# on a sticky buffer are found, so sid 1 fails to load. sid 2 has the same
+# byte_extract without xor:var and loads.
+alert http any any -> any any (msg:"XOR var key from packet payload"; content:"POST"; byte_extract:1,1,k,relative; http.request_body; xor:var k; content:"SECRET"; sid:1;)
+alert http any any -> any any (msg:"payload byte_extract without xor"; content:"POST"; byte_extract:1,1,k,relative; sid:2;)
