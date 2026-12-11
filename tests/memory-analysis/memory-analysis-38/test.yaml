@@ -1,0 +1,21 @@
+requires:
+  min-version: 9.0
+  pcap: false
+
+# a dataset with 1000000 hash rows allocates about 61 MiB when the datasets
+# are set up, before the rules load
+args:
+  - --memory-analysis
+  - --set datasets.limits.single-hashsize=1000000
+  - --set datasets.limits.total-hashsizes=1000000
+  - --set datasets.big.type=string
+  - --set datasets.big.hashsize=1000000
+  - --set datasets.big.memcap=512mb
+
+checks:
+- filter:
+    filename: memory-analysis.json
+    count: 1
+    match:
+      components.setup_outside_memcaps.__gt: 50331648
+      components.detection_engine.__lt: 16777216

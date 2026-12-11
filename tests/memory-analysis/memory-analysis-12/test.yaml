@@ -1,0 +1,19 @@
+requires:
+  min-version: 9.0
+
+pcap: ../../http2-bugfixes/input.pcap
+
+args:
+  - --set resources.enabled=yes
+
+checks:
+- shell:
+    args: grep -c "memory limit of" suricata.log | xargs
+    expect: 0
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.resources.memory.estimate.worst_case.__gt: 0
+      stats.resources.memory.rss.current.__gt: 0
+      not-has-key: stats.resources.memory.limit

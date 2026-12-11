@@ -1,0 +1,27 @@
+requires:
+  min-version: 9.0
+  pcap: false
+
+# one CPU's packet pool (65534 packets) alone would put -T over the limit
+args:
+  - -T
+  - --memory-limit=250mb
+  - --set max-pending-packets=65534
+  - --set flow.memcap=16mb
+  - --set stream.memcap=16mb
+  - --set stream.reassembly.memcap=16mb
+  - --set app-layer.protocols.http.memcap=16mb
+  - --set app-layer.protocols.http.byterange.memcap=16mb
+  - --set app-layer.protocols.ftp.memcap=16mb
+  - --set defrag.memcap=16mb
+  - --set host.memcap=16mb
+  - --set ippair.memcap=16mb
+  - --set detect.thresholds.memcap=16mb
+
+checks:
+- shell:
+    args: cat stdout stderr suricata.log | grep -c "exceeded" | xargs
+    expect: 0
+- shell:
+    args: grep -c "memory limit of 250.00 MiB, expected to use" suricata.log | xargs
+    expect: 1
