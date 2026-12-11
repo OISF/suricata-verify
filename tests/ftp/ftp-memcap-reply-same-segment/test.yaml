@@ -1,0 +1,29 @@
+requires:
+  min-version: 9.0
+
+args:
+  - -k none
+  - --set app-layer.protocols.ftp.memcap=2048
+
+checks:
+  # The 150 reply to RETR is 3006 bytes, more than the whole memcap, so it
+  # is refused and counted as a memcap hit.
+  - stats:
+      ftp.memuse: 0
+      ftp.memcap: 1
+
+  # The 226 in the same segment fits and is stored, and is the only reply
+  # on the RETR transaction.
+  - filter:
+      count: 1
+      match:
+        event_type: ftp
+        ftp.command: RETR
+        ftp.completion_code: ["226"]
+
+  - filter:
+      count: 1
+      match:
+        event_type: ftp
+        ftp.command: QUIT
+        ftp.completion_code[0]: "221"

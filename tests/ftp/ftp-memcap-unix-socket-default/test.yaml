@@ -1,0 +1,18 @@
+requires:
+  min-version: 9.0
+pcap: false
+
+unix-commands:
+  - "memcap-show ftp"
+
+checks:
+  - filter:
+      filename: sc.json
+      count: 1
+      match:
+        return: OK
+
+  # With no ftp memcap configured, memcap-show reports the 64 MiB default.
+  - shell:
+      args: 'grep -c "value.:.64mb" sc.json | xargs'
+      expect: 1
