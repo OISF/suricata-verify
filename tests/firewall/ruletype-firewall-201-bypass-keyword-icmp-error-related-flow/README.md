@@ -7,8 +7,7 @@ the tuple of. The ICMP rule must not bypass that flow: TD sid:900 still alerts
 on the later `GET /evil`.
 
 The firewall deny sid:300 still doesn't fire, as the ICMP rule's `accept:flow`
-accepts the TCP flow (bug on main, see
-ruletype-firewall-204-accept-flow-icmp-error-related-flow). The test pins that.
+accepts the TCP flow (bug on main). The test pins that.
 
 Pcap
 ----
