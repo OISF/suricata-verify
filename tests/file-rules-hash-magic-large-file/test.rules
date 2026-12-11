@@ -1,0 +1,9 @@
+# Each rule's fast pattern matches only the first inspected part of the
+# 66560-byte PE. The hash keywords decide once the file is closed;
+# filemagic decides on the first data.
+alert http any any -> any any (msg:"filemd5 in list"; flow:established,to_client; file.data; content:"MZ"; startswith; filemd5:md5.list; sid:1;)
+alert http any any -> any any (msg:"filesha1 in list"; flow:established,to_client; file.data; content:"MZ"; startswith; filesha1:sha1.list; sid:2;)
+alert http any any -> any any (msg:"filemagic PE32"; flow:established,to_client; file.data; content:"MZ"; startswith; filemagic:"PE32"; sid:3;)
+alert http any any -> any any (msg:"filemd5 not in list"; flow:established,to_client; file.data; content:"MZ"; startswith; filemd5:md5-other.list; sid:4;)
+alert http any any -> any any (msg:"filesha1 not in list"; flow:established,to_client; file.data; content:"MZ"; startswith; filesha1:sha1-other.list; sid:5;)
+alert http any any -> any any (msg:"filemagic other type"; flow:established,to_client; file.data; content:"MZ"; startswith; filemagic:"ASCII text"; sid:6;)
