@@ -1,0 +1,4 @@
+alert http2 any any => any any (msg:"=> pair, toserver half refetched in the toclient pass"; http.content_type: to_server; content:"zzz-no-match"; http.content_type: to_client; content:"RESPCT"; fast_pattern; sid:1; rev:1;)
+alert http2 any any -> any any (msg:"response content-type carries the request-only REQCT"; flow:established,to_client; http.stat_code; content:"200"; fast_pattern; http.content_type; content:"REQCT"; sid:2; rev:1;)
+alert http2 any any -> any any (msg:"request content-type REQCT"; flow:established,to_server; http.content_type; content:"REQCT"; sid:3; rev:1;)
+alert http2 any any -> any any (msg:"response content-type RESPCT"; flow:established,to_client; http.stat_code; content:"200"; fast_pattern; http.content_type; content:"RESPCT"; sid:4; rev:1;)

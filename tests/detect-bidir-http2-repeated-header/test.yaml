@@ -1,0 +1,31 @@
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+checks:
+  # Rule 1's fast pattern is on its toclient half, so its toserver half is
+  # first inspected in the toclient pass. That refetch must not overwrite the
+  # response content-type value that rule 4 still inspects in the same pass.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        pcap_cnt: 9
+        alert.signature_id: 3
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        pcap_cnt: 10
+        alert.signature_id: 4
