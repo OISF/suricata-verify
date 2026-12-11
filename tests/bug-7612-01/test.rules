@@ -1,0 +1,1 @@
+alert modbus any any -> any any (msg:"Modbus FC06 Single Register Write"; modbus: function 6; sid:1; rev:1;)

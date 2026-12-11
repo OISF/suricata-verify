@@ -1,0 +1,19 @@
+requires:
+  min-version: 7.0.0
+
+args:
+  - -k none --set app-layer.protocols.modbus.enabled=yes
+
+checks:
+  # After fixing Redmine #7612, the valid pipelined FC 03 + FC 06 frames in
+  # segment 1 (following the sacrificial PID=0x0001 frame in segment 0) should
+  # be parsed as Modbus and trigger the app-layer FC 06 write alert.
+  - filter:
+      count: 2
+      match:
+        event_type: modbus
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
