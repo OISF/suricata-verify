@@ -1,0 +1,22 @@
+%YAML 1.1
+---
+
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - flow
+        - stats:
+            null-values: false
+
+flow-timeouts:
+  udp:
+    bypassed: 6
+    emergency-bypassed: 3
+
+af-packet:
+  - interface: default
+    xdp-mode: soft
+    bypass: yes
