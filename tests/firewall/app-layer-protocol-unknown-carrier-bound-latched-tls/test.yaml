@@ -1,0 +1,29 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.detect.engines[0].rules_loaded: 3
+        stats.detect.engines[0].rules_failed: 0
+
+  # detection latches here, so the flow leaves app-layer-protocol:unknown
+  # early and the app layer owns it from there
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: tls
+        flow.pkts_toserver: 83
+        flow.pkts_toclient: 82

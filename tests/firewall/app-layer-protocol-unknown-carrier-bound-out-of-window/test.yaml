@@ -1,0 +1,26 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+  # rejected out-of-window segments must not move the bound: the one accepted
+  # byte keeps the flow carried, so the carrier keeps accepting
+  - filter:
+      count: 0
+      match:
+        event_type: drop
+        drop.reason: "firewall default packet policy"
+
+  - filter:
+      count: 0
+      match:
+        event_type: flow
+        app_proto: failed

@@ -1,0 +1,30 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+checks:
+  # the request is identified by a probing parser: the reset must not make the
+  # flow look like it carried more undecided data than it did
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: http
+
+  - filter:
+      count: 1
+      match:
+        event_type: http
+        http.http_method: GET
+        http.url: /x2.txt
+
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.type: applayer
+        anomaly.event: APPLAYER_PROTO_DETECTION_SKIPPED
