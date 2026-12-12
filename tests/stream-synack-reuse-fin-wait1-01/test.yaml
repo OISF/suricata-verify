@@ -1,0 +1,29 @@
+args:
+- --simulate-ips
+- -k none
+- --set stream.async-oneside=true
+# pick up the sessions starting with a SYN/ACK in IPS mode
+- --set stream.midstream-policy=ignore
+
+checks:
+  # Only the injected SYN/ACK is dropped
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.ips.blocked: 1
+        stats.ips.drop_reason.stream_error: 1
+  # The session was not replaced: it has every packet of the connection,
+  # the injected SYN/ACK as well
+  - filter:
+      count: 0
+      match:
+        event_type: flow
+        flow.reason: tcp_reuse
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        src_ip: 192.168.92.1
+        flow.pkts_toserver: 23
+        flow.pkts_toclient: 24
