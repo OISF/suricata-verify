@@ -1,0 +1,42 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9
+
+pcap: ../issue-9285-01-allowlisted/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.detect.engines[0].rules_loaded: 3
+        stats.detect.engines[0].rules_failed: 0
+  # Same capture, but the policy allows a different SNI. The carrier still
+  # accepts the pre-detection tail; at the tls hook no rule matches, so the
+  # default app policy drops the flow from the hello-completing packet on.
+  - filter:
+      count: 1
+      match:
+        event_type: drop
+        pcap_cnt: 6
+        drop.reason: "firewall default app policy"
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: tls
+        flow.action: drop
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.firewall.accepted: 5
+        stats.firewall.blocked: 7
+        stats.firewall.drop_reason.default_app_policy: 1
+        stats.firewall.drop_reason.flow_drop: 6

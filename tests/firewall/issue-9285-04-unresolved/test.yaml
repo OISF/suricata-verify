@@ -1,0 +1,45 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.detect.engines[0].rules_loaded: 1
+        stats.detect.engines[0].rules_failed: 0
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: failed
+  # The carrier matches unknown|tls. It carries the handshake and the first
+  # data (pkt 4, pkt 5), then detection gives up on the flow: failed, the
+  # carrier stops matching and the default packet policy drops from pkt 6 on.
+  - filter:
+      count: 0
+      match:
+        event_type: drop
+        pcap_cnt: 4
+  - filter:
+      count: 1
+      match:
+        event_type: drop
+        pcap_cnt: 6
+        drop.reason: "firewall default packet policy"
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.firewall.accepted: 5
+        stats.firewall.blocked: 22
+        stats.firewall.drop_reason.default_packet_policy: 22

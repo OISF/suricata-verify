@@ -1,0 +1,40 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.detect.engines[0].rules_loaded: 3
+        stats.detect.engines[0].rules_failed: 0
+  - filter:
+      count: 0
+      match:
+        event_type: drop
+  - filter:
+      count: 1
+      match:
+        event_type: tls
+        tls.sni: cloudflare-ech.com
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: tls
+        flow.action: accept
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.firewall.accepted: 12
+        stats.firewall.blocked: 0

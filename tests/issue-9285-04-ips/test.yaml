@@ -1,0 +1,33 @@
+requires:
+  min-version: 8
+
+args:
+  - -k none
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: tls
+        tls.sni: cloudflare-ech.com
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: tls
+  # A pass rule on app-layer-protocol:unknown accepts the pre-detection
+  # segment; it is packet scoped, so later packets are still inspected.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+  - filter:
+      count: 0
+      match:
+        event_type: drop
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.ips.accepted: 12
+        stats.ips.blocked: 0
