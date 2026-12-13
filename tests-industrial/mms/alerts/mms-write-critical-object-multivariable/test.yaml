@@ -29,3 +29,21 @@ checks:
         iec61850_mms.write_items[1].variable.item: CSWI1$Oper
         iec61850_mms.write_items[1].data.type: boolean
         iec61850_mms.write_items[1].data.value: true
+
+  - filter:
+      count: 1
+      match:
+        event_type: iec61850_mms
+        iec61850_mms.pdu_type: initiate_response
+
+  - filter:
+      count: 1
+      match:
+        event_type: iec61850_mms
+        iec61850_mms.direction: response
+        iec61850_mms.pdu_type: confirmed_response
+        iec61850_mms.service: write
+        iec61850_mms.invoke_id: 7
+        iec61850_mms.write_results.__len: 2
+        iec61850_mms.write_results[0].success: true
+        iec61850_mms.write_results[1].success: true

@@ -6,13 +6,15 @@ CSWI 分闸正例：同流 `SBOw(false)` → `Oper(false)`。
 
 # PCAP
 
-由本仓库生成：
+原始样本生成命令
 
 ```bash
 python3 tools/mms_generate/generate_mms_cswi_trip_pcaps.py --case sbo-positive
 ```
 
-拷贝自 `pcap/generated_mms_cswi_trip/iec61850_mms_cswi_trip_sbo_positive.pcap`。
+原始样本路径为 `pcap/generated_mms_cswi_trip/iec61850_mms_cswi_trip_sbo_positive.pcap`。
+
+使用[协商补全脚本](../../../../util/complete_mms_control_pcaps.py)补齐第 8、10 帧的 MMS 协商明细，后续业务载荷保持不变。
 
 # Run
 

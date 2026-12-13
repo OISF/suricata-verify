@@ -27,3 +27,22 @@ checks:
         iec61850_mms.write_items[1].variable.item: GlobalWrite
         iec61850_mms.write_items[2].variable.scope: domain_specific
         iec61850_mms.write_items[2].variable.domain: LD_TEST
+
+  - filter:
+      count: 1
+      match:
+        event_type: iec61850_mms
+        iec61850_mms.pdu_type: initiate_response
+
+  - filter:
+      count: 1
+      match:
+        event_type: iec61850_mms
+        iec61850_mms.direction: response
+        iec61850_mms.pdu_type: confirmed_response
+        iec61850_mms.service: write
+        iec61850_mms.invoke_id: 9
+        iec61850_mms.write_results.__len: 3
+        iec61850_mms.write_results[0].success: true
+        iec61850_mms.write_results[1].success: true
+        iec61850_mms.write_results[2].success: true

@@ -11,3 +11,19 @@ checks:
       match:
         event_type: alert
         alert.signature_id: 9000022
+
+  - filter:
+      count: 1
+      match:
+        event_type: iec61850_mms
+        iec61850_mms.pdu_type: initiate_request
+        iec61850_mms.version_number: 1
+        has-key: iec61850_mms.supported_services
+
+  - filter:
+      count: 1
+      match:
+        event_type: iec61850_mms
+        iec61850_mms.pdu_type: initiate_response
+        iec61850_mms.version_number: 1
+        has-key: iec61850_mms.supported_services
