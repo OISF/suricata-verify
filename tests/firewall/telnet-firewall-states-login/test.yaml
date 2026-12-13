@@ -25,22 +25,35 @@ checks:
         telnet.auth_result: success
   # to_client: the login prompt completes on its last byte; the
   # password prompt stays the active phase until the result line
+  # a prompt without a line end is settled by the client's answer:
+  # to_client, the login prompt completes when "root" answers it
+  # (packet 6) and its phase is evaluated on the next server packet
+  # (8), where the password prompt phase is current for the same
+  # update as well
   - filter:
       count: 1
       match:
         event_type: alert
         alert.signature_id: 4
-        pcap_cnt: 4
+        pcap_cnt: 8
         firewall.hook: telnet:login:response_login_prompt
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 5
+        firewall.hook: telnet:login:response_password_prompt
   - filter:
       count: 1
       match:
         event_type: alert
         alert.signature_id: 5
-        pcap_cnt: 4
+        pcap_cnt: 8
         firewall.hook: telnet:login:response_password_prompt
   # the result phase does not exist before the result line: on the
-  # password prompt (packet 8) the active phase is still password_prompt
+  # password prompt (packet 8) the active phase is still password_prompt;
+  # it is current once more on 12, settled by the secret line and
+  # evaluated with the result line that ends it
   - filter:
       count: 0
       match:
