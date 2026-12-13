@@ -16,7 +16,7 @@ checks:
       count: 1
       match:
         event_type: alert
-        alert.signature_id: 2245000
+        alert.signature_id: 2246000
         tx_id: 0
   - filter:
       count: 1
