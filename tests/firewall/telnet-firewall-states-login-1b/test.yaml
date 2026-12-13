@@ -27,13 +27,16 @@ checks:
   # set (telnet-firewall-states-login) spread over more packets: a phase
   # opens on the byte that ends the unit before it, so a segment
   # boundary opens nothing and the result phase opens on the segment
-  # that ends the result line.
+  # that ends the result line. A prompt settles when the client answers
+  # it: the login prompt ends on the client's first byte (packet 18)
+  # and its phases are current on the next server packet, where the
+  # password prompt itself begins.
   - filter:
       count: 1
       match:
         event_type: alert
         alert.signature_id: 4
-        pcap_cnt: 16
+        pcap_cnt: 30
         firewall.hook: telnet:login:response_login_prompt
   - filter:
       count: 3
@@ -46,14 +49,14 @@ checks:
       match:
         event_type: alert
         alert.signature_id: 5
-        pcap_cnt: 16
+        pcap_cnt: 30
         firewall.hook: telnet:login:response_password_prompt
   - filter:
       count: 1
       match:
         event_type: alert
         alert.signature_id: 5
-        pcap_cnt: 48
+        pcap_cnt: 66
         firewall.hook: telnet:login:response_password_prompt
   # the result phase does not exist before the result line: on the
   # password prompt segment (packet 48) the active phase is still
