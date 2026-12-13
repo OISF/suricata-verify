@@ -1,1 +1,1 @@
-alert telnet any any -> any any (msg:"SURICATA Telnet too many transactions"; app-layer-event:telnet.too_many_transactions; classtype:protocol-command-decode; sid:2245000; rev:1;)
+alert telnet any any -> any any (msg:"SURICATA Telnet too many transactions"; app-layer-event:telnet.too_many_transactions; classtype:protocol-command-decode; sid:2246000; rev:1;)
