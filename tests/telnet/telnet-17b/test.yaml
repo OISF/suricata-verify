@@ -1,0 +1,42 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+pcap: telnet.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
+  - filter:
+      count: 0
+      match:
+        event_type: applayer
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.login: alice
+        telnet.auth_result: success
+        telnet.password_redacted: true
+        telnet.request[0]: "alice"
+        telnet.request[1]: "******"
+        telnet.response[0]: "login: "
+        telnet.response[1]: "Password: "
+        telnet.response[2]: "Last login: Fri Dec 11 09:00:00 on pts/0"
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "id"
+        telnet.response[0]: "uid=0(root)"
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: data
+        frame.payload: TG9naW46IGNvcnAgYWNjb3VudHMgb25seQ0K
