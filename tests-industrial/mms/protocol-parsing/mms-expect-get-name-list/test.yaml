@@ -7,32 +7,49 @@ args:
 
 checks:
   - filter:
-      count: 1
+      count: 0
       match:
         event_type: anomaly
         anomaly.event: malformed_data
   - filter:
-      count: 1
+      count: 6
       match:
         event_type: iec61850_mms
-        iec61850_mms.service: get_name_list
   - filter:
       count: 1
       match:
         event_type: iec61850_mms
-        iec61850_mms.object_class: named_variable
-  - filter:
-      count: 1
-      match:
-        event_type: iec61850_mms
+        iec61850_mms.direction: request
         iec61850_mms.pdu_type: initiate_request
-  - filter:
-      count: 0
-      match:
-        event_type: iec61850_mms
-        iec61850_mms.pdu_type: initiate_response
+        iec61850_mms.version_number: 1
   - filter:
       count: 1
       match:
         event_type: iec61850_mms
+        iec61850_mms.direction: response
+        iec61850_mms.pdu_type: initiate_response
+        has-key: iec61850_mms.version_number
+  - filter:
+      count: 1
+      match:
+        event_type: iec61850_mms
+        iec61850_mms.direction: request
+        iec61850_mms.pdu_type: confirmed_request
+        iec61850_mms.invoke_id: 0
+        iec61850_mms.service: get_name_list
+        iec61850_mms.object_class: named_variable
+        iec61850_mms.object_scope: vmd_specific
+  - filter:
+      count: 2
+      match:
+        event_type: iec61850_mms
+        iec61850_mms.direction: response
+        iec61850_mms.pdu_type: confirmed_response
+        iec61850_mms.invoke_id: 0
+        iec61850_mms.service: unknown
+  - filter:
+      count: 1
+      match:
+        event_type: iec61850_mms
+        iec61850_mms.direction: request
         iec61850_mms.pdu_type: conclude_request
