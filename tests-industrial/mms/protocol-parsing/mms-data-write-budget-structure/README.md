@@ -1,6 +1,8 @@
 # mms-data-write-budget-structure
 
-固定 MMS Data 节点预算端到端回归。完整 TCP、COTP、ACSE/MMS 协商，匹配请求和响应；双向应用数据最多 1024 字节分段。
+本用例验证 MMS Data 节点预算，包含完整的 TCP、COTP、ACSE/MMS 协商及配对的请求和响应。
+
+双向 TCP 段的载荷均不超过 1,024 字节，一个 TPKT 可以跨多个 TCP 段。COTP 连接请求和确认均省略 TPDU 大小参数，采用 [RFC 1006 第 6 节](https://www.rfc-editor.org/rfc/rfc1006.html#section-6) 规定的默认上限 65,531 字节。
 
 ## 固定验收
 
