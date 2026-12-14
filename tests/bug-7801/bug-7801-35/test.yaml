@@ -1,0 +1,28 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9.0
+
+pcap: ../bug-7801-09/input.pcap
+
+args:
+  - -k none
+  # the second connection only disturbs the first one's byte values when
+  # one thread inspects both
+  - --runmode=single
+
+checks:
+  # bug-7801-09's rule written with <>: connection 1's 200 response matches
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 80
+        dest_port: 40001
