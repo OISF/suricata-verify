@@ -9,12 +9,12 @@ rather than whatever another transaction left in `det_ctx->byte_values`.
 Every test except `bug-7801-07` fails on a build without the change, as a missed
 alert, as an alert on the transaction, connection or signature that should not
 match, or as a rule that loads when it should not. Most need the values kept on
-the transaction; 13 and 24 to 26 need what the change does to variable numbering,
-and 19 needs unset variables to read 0. `bug-7801-02` also needs the `isdataat`
-fix from Redmine #9086, tested in `tests/bug-9086`: per-signature numbering
-gives its `sum_val` the `local_id` 1 that fix is about. `bug-7801-07` replays
-the rule and pcap from Redmine #1412, which match either way, so that case stays
-covered. "Without" below means measured on such a build.
+the transaction; 13 and 24 to 26 need what the change does to variable
+numbering, and 19 needs unset variables to read 0. `bug-7801-02` also needs the
+`isdataat` fix from Redmine #9086, tested in `tests/bug-9086`: per-signature
+numbering gives its `sum_val` the `local_id` 1 that fix is about. `bug-7801-07`
+replays the rule and pcap from Redmine #1412, which match either way, so that
+case stays covered. "Without" below means measured on such a build.
 
 ## Bidirectional tests with a pipelined spoiler (`=>`)
 
@@ -180,10 +180,11 @@ tests pipeline two requests, and only the first transaction may alert.
 
 ## What these tests leave out
 
-On the packet path a consumer cannot be inspected before its producer: the
-parser requires the producer to come first in the rule, and the packet engines
-run in rule order. So no rule can show a packet-path variable being read before
-it was written, and no test here tries to.
+On the packet path, packet buffers are inspected in rule order except that the
+one holding the fast pattern goes first, so a rule that sets a variable in
+`ipv4.hdr` and reads it in `tcp.hdr` with the fast pattern on `tcp.hdr` reads it
+before it is set. `bug-8458-01` checks the load-time warning for that rule; no
+test here checks packet-path alerts.
 
 A `lua` script reading a byte variable is not covered either. `lua` does not
 bind to a sticky buffer, it runs with the packet matches before any app-layer

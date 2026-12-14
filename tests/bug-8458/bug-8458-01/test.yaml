@@ -1,0 +1,46 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9.0
+
+pcap: input.pcap
+
+args:
+  - -k none
+
+checks:
+  # rules 1, 5, 7, 10, 11 and 12 read a byte variable in a buffer inspected
+  # before the one that sets it, and get one warning each; 6, 8, 9 and 13
+  # get none
+  - shell:
+      args: grep -E 'rule (1|5|7|10|11). .* reads byte variable "val"' suricata.log | wc -l | xargs
+      expect: 5
+  - shell:
+      args: grep 'reads byte variable' suricata.log | wc -l | xargs
+      expect: 6
+  # a packet rule's warning names no protocol
+  - shell:
+      args: grep -c 'rule 12. byte_test in tcp.hdr reads byte variable "ttl" before byte_extract sets it in ipv4.hdr, which is inspected later; the rule may not match' suricata.log
+      expect: 1
+  # rule 11 reads val twice: each protocol is named once
+  - shell:
+      args: grep -c 'rule 11. .*inspected later for http2, http;' suricata.log
+      expect: 1
+  # for file.data and file.name the order depends on the protocol
+  - shell:
+      args: grep -c 'rule 10. .*inspected later for nfs, smb, ftp, ftp-data;' suricata.log
+      expect: 1
+  # the stat_msg engine holds rule 5's fast pattern and runs before the
+  # stat_code one, so val is 0 and isdataat:!0 fails
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 5
+  # rule 6 is rule 5 with the fast pattern on the setting buffer: val is 2
+  - filter:
+      count: 4
+      match:
+        event_type: alert
+        alert.signature_id: 6
