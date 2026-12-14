@@ -31,6 +31,7 @@ checks:
         iec61850_mms.direction: response
         iec61850_mms.invoke_id: 1503081
         iec61850_mms.mms_deletable: false
+        iec61850_mms.variable_list_present: true
         iec61850_mms.variable_count: 20
         iec61850_mms.variable_list_truncated: false
   - filter:

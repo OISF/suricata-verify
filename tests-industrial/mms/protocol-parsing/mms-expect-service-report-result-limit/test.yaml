@@ -1,0 +1,32 @@
+requires:
+  min-version: 8
+
+args:
+  - -k none
+  - --set outputs.1.eve-log.filename=eve.json
+  - --set app-layer.protocols.iec61850-mms.log-information-report=yes
+  - --set app-layer.protocols.iec61850-mms.log-information-report-values=yes
+
+checks:
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: malformed_data
+  - filter:
+      count: 1
+      match:
+        event_type: iec61850_mms
+        src_port: 102
+        dest_port: 41000
+        iec61850_mms.service: information_report
+        iec61850_mms.pdu_type: unconfirmed
+        iec61850_mms.direction: response
+        not-has-key: iec61850_mms.invoke_id
+        iec61850_mms.variable_list_name.item: RPT
+        iec61850_mms.result_count: 1024
+        iec61850_mms.results.__len: 1024
+        iec61850_mms.results[1023].data.value: true
+        iec61850_mms.truncated: true
+        iec61850_mms.original_count: 2048
+        iec61850_mms.truncation_reason: access_result_limit

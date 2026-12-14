@@ -35,3 +35,177 @@ checks:
         iec61850_mms.results[1].data.type: boolean
         iec61850_mms.results[1].data.value: true
         iec61850_mms.truncated: false
+
+  # ReadJournal invoke 85 time-range query
+  - filter:
+      count: 1
+      match:
+        event_type: iec61850_mms
+        src_port: 60710
+        dest_port: 1102
+        iec61850_mms.service: read_journal
+        iec61850_mms.pdu_type: confirmed_request
+        iec61850_mms.direction: request
+        iec61850_mms.invoke_id: 85
+        iec61850_mms.read_journal_request:
+          journal_name: &log1 {scope: domain_specific, domain: interop, item: log1}
+          range_start:
+            starting_time: &time1
+              type: binary-time
+              value_hex: "000003e83912"
+              milliseconds: 1000
+              time: "00:00:01.000"
+              days_since_epoch: 14610
+              date: "2024-01-01"
+              timestamp: "2024-01-01T00:00:01.000"
+          range_stop:
+            ending_time: &time4
+              type: binary-time
+              value_hex: "00000fa03912"
+              milliseconds: 4000
+              time: "00:00:04.000"
+              days_since_epoch: 14610
+              date: "2024-01-01"
+              timestamp: "2024-01-01T00:00:04.000"
+
+  # ReadJournal invoke 86 resume position
+  - filter:
+      count: 1
+      match:
+        event_type: iec61850_mms
+        src_port: 60710
+        dest_port: 1102
+        iec61850_mms.service: read_journal
+        iec61850_mms.pdu_type: confirmed_request
+        iec61850_mms.direction: request
+        iec61850_mms.invoke_id: 86
+        iec61850_mms.read_journal_request:
+          journal_name: *log1
+          entry_to_start_after:
+            time: &time2
+              type: binary-time
+              value_hex: "000007d03912"
+              milliseconds: 2000
+              time: "00:00:02.000"
+              days_since_epoch: 14610
+              date: "2024-01-01"
+              timestamp: "2024-01-01T00:00:02.000"
+            entry_identifier_hex: "0200000000000000"
+
+  # ReadJournal invoke 87 queries a nonexistent journal
+  - filter:
+      count: 1
+      match:
+        event_type: iec61850_mms
+        src_port: 60710
+        dest_port: 1102
+        iec61850_mms.service: read_journal
+        iec61850_mms.pdu_type: confirmed_request
+        iec61850_mms.direction: request
+        iec61850_mms.invoke_id: 87
+        iec61850_mms.read_journal_request:
+          journal_name: {scope: domain_specific, domain: interop, item: nolog}
+          range_start:
+            starting_time: *time1
+          range_stop:
+            ending_time: *time4
+
+  # ReadJournal invoke 85 returns four ordered entries
+  - filter:
+      count: 1
+      match:
+        event_type: iec61850_mms
+        src_port: 1102
+        dest_port: 60710
+        iec61850_mms.service: read_journal
+        iec61850_mms.pdu_type: confirmed_response
+        iec61850_mms.direction: response
+        iec61850_mms.invoke_id: 85
+        iec61850_mms.read_journal_response:
+          entry_count: 4
+          more_follows: false
+          truncated: false
+          entries:
+            - entry_identifier_hex: "0100000000000000"
+              originating_application_hex: "3000"
+              occurrence_time: *time1
+              form: data
+              variables:
+                - tag: interop/integer
+                  data: {type: integer, value: 1}
+                - &reason_40
+                  tag: ReasonCode
+                  data:
+                    type: bit-string
+                    unused_bits: 1
+                    value_hex: "40"
+                    bits: [false, true, false, false, false, false, false]
+            - entry_identifier_hex: "0200000000000000"
+              originating_application_hex: "3000"
+              occurrence_time: *time2
+              form: data
+              variables:
+                - tag: interop/integer
+                  data: {type: integer, value: 2}
+                - *reason_40
+            - &entry3
+              entry_identifier_hex: "0300000000000000"
+              originating_application_hex: "3000"
+              occurrence_time:
+                type: binary-time
+                value_hex: "00000bb83912"
+                milliseconds: 3000
+                time: "00:00:03.000"
+                days_since_epoch: 14610
+                date: "2024-01-01"
+                timestamp: "2024-01-01T00:00:03.000"
+              form: data
+              variables:
+                - tag: interop/boolean
+                  data: {type: boolean, value: false}
+                - tag: ReasonCode
+                  data:
+                    type: bit-string
+                    unused_bits: 1
+                    value_hex: "20"
+                    bits: [false, false, true, false, false, false, false]
+            - &entry4
+              entry_identifier_hex: "0400000000000000"
+              originating_application_hex: "3000"
+              occurrence_time: *time4
+              form: data
+              variables:
+                - tag: interop/integer
+                  data: {type: integer, value: 4}
+                - *reason_40
+
+  # ReadJournal invoke 86 returns the remaining entries
+  - filter:
+      count: 1
+      match:
+        event_type: iec61850_mms
+        src_port: 1102
+        dest_port: 60710
+        iec61850_mms.service: read_journal
+        iec61850_mms.pdu_type: confirmed_response
+        iec61850_mms.direction: response
+        iec61850_mms.invoke_id: 86
+        iec61850_mms.read_journal_response:
+          entry_count: 2
+          more_follows: false
+          truncated: false
+          entries: [*entry3, *entry4]
+
+  # ReadJournal invoke 87 reports the access error
+  - filter:
+      count: 1
+      match:
+        event_type: iec61850_mms
+        src_port: 1102
+        dest_port: 60710
+        iec61850_mms.pdu_type: confirmed_error
+        iec61850_mms.direction: response
+        iec61850_mms.invoke_id: 87
+        not-has-key: iec61850_mms.service
+        iec61850_mms.error_class: access
+        iec61850_mms.error_code: object-non-existent

@@ -1,0 +1,61 @@
+requires:
+  min-version: 8
+
+args:
+  - -k none
+  - --set outputs.1.eve-log.filename=eve.json
+
+checks:
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: malformed_data
+  - filter:
+      count: 1
+      match:
+        event_type: iec61850_mms
+        src_port: 41000
+        dest_port: 102
+        iec61850_mms.service: get_variable_access_attributes
+        iec61850_mms.pdu_type: confirmed_request
+        iec61850_mms.direction: request
+        iec61850_mms.invoke_id: 7
+        iec61850_mms.variable.item: FixtureArray16
+  - filter:
+      count: 1
+      match:
+        event_type: iec61850_mms
+        src_port: 102
+        dest_port: 41000
+        iec61850_mms.service: get_variable_access_attributes
+        iec61850_mms.pdu_type: confirmed_response
+        iec61850_mms.direction: response
+        iec61850_mms.invoke_id: 7
+        iec61850_mms.type_description: array
+        iec61850_mms.type_description_tree.kind: array
+        not-has-key: iec61850_mms.type_parse_error
+  - filter:
+      count: 1
+      match:
+        event_type: iec61850_mms
+        src_port: 41000
+        dest_port: 102
+        iec61850_mms.service: get_variable_access_attributes
+        iec61850_mms.pdu_type: confirmed_request
+        iec61850_mms.direction: request
+        iec61850_mms.invoke_id: 7
+        iec61850_mms.variable.item: FixtureArray17
+  - filter:
+      count: 1
+      match:
+        event_type: iec61850_mms
+        src_port: 102
+        dest_port: 41000
+        iec61850_mms.service: get_variable_access_attributes
+        iec61850_mms.pdu_type: confirmed_response
+        iec61850_mms.direction: response
+        iec61850_mms.invoke_id: 7
+        iec61850_mms.mms_deletable: false
+        iec61850_mms.type_parse_error: type_description depth exceeded
+        not-has-key: [iec61850_mms.type_description, iec61850_mms.type_description_tree]

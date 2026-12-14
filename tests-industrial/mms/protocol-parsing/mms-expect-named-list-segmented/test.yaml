@@ -21,6 +21,7 @@ checks:
         iec61850_mms.pdu_type: confirmed_response
         iec61850_mms.direction: response
         iec61850_mms.invoke_id: 3
+        iec61850_mms.variable_list_present: true
         iec61850_mms.variable_count: 36
         iec61850_mms.variables.__len: 36
         iec61850_mms.variables[0].item: "GGIO20$MX$AnIn1"
@@ -33,6 +34,7 @@ checks:
         iec61850_mms.pdu_type: confirmed_response
         iec61850_mms.direction: response
         iec61850_mms.invoke_id: 4
+        iec61850_mms.variable_list_present: true
         iec61850_mms.variable_count: 11
         iec61850_mms.variables.__len: 11
         iec61850_mms.variables[0].item: "GGIO19$ST$SPCSO1"
@@ -45,6 +47,7 @@ checks:
         iec61850_mms.pdu_type: confirmed_response
         iec61850_mms.direction: response
         iec61850_mms.invoke_id: 5
+        iec61850_mms.variable_list_present: true
         iec61850_mms.variable_count: 9
         iec61850_mms.variables.__len: 9
         iec61850_mms.variables[0].item: "GGIO17$CO$SPCSO2"

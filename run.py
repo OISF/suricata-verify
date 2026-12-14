@@ -76,6 +76,23 @@ executor_instance = None
 
 class SelfTest(unittest.TestCase):
 
+    def test_json_filter_types(self):
+        from types import SimpleNamespace
+
+        def matches(actual, expected, field="value"):
+            check = FilterCheck({"match": {field: expected}}, None,
+                                SimpleNamespace(version=None), None)
+            return check.match({"value": actual})
+
+        self.assertTrue(matches(True, True))
+        self.assertTrue(matches(1, 1.0))
+        self.assertTrue(matches([True], True, "value.__contains"))
+        for flag, number in ((False, 0), (True, 1)):
+            self.assertFalse(matches(number, flag))
+            self.assertFalse(matches(flag, number))
+            self.assertFalse(matches([number], flag, "value.__contains"))
+            self.assertFalse(matches({"flags": [flag]}, {"flags": [number]}))
+
     def test_parse_suricata_version(self):
         version = parse_suricata_version("4.0.0")
         self.assertEqual(
@@ -605,6 +622,20 @@ class StatsCheck:
                     key, str(self.config[key]), str(val)))
         return True
 
+
+def json_equal(actual, expected):
+    """Compare JSON values without treating booleans as the numbers 0 and 1."""
+    if isinstance(expected, bool) or isinstance(actual, bool):
+        return actual is expected
+    if isinstance(expected, list):
+        return (isinstance(actual, list) and len(actual) == len(expected)
+                and all(json_equal(a, b) for a, b in zip(actual, expected)))
+    if isinstance(expected, dict):
+        return (isinstance(actual, dict) and actual.keys() == expected.keys()
+                and all(json_equal(actual[k], v) for k, v in expected.items()))
+    return actual == expected
+
+
 class FilterCheck:
 
     def __init__(self, config, outdir, suricata_config, test_version, script_cwd=None):
@@ -676,7 +707,10 @@ class FilterCheck:
                     if not isinstance(val, str) or val.find(expected) < 0:
                         return False
                 elif key.endswith("__contains"):
-                    if not isinstance(val, (str, list, tuple, dict)) or expected not in val:
+                    if isinstance(val, (list, tuple)):
+                        if not any(json_equal(item, expected) for item in val):
+                            return False
+                    elif not isinstance(val, (str, dict)) or expected not in val:
                         return False
                 elif key.endswith("__startswith"):
                     if not isinstance(val, str) or not val.startswith(expected):
@@ -684,7 +718,7 @@ class FilterCheck:
                 elif key.endswith("__endswith"):
                     if not isinstance(val, str) or not val.endswith(expected):
                         return False
-                elif val != expected:
+                elif not json_equal(val, expected):
                     if str(val) == str(expected):
                         print("Different types but same string", type(val), val, type(expected), expected)
                     return False

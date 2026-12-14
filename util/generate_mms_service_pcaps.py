@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate the 18 synthetic MMS service PCAPs offline (requires Scapy)."""
+"""Regenerate the synthetic MMS service PCAPs offline (requires Scapy)."""
 
 import argparse
 from decimal import Decimal
@@ -232,6 +232,47 @@ def write_capture(output_dir, name, packets):
     wrpcap(str(output / "input.pcap"), packets)
 
 
+def field_coverage():
+    """Yield the boundary fixtures shared with the Zeek MMS JSON replay tests."""
+    value = context(3, b"\xff")
+    results = context(1, value * 257, constructed=True)
+    read = confirmed_pdu(True, context(4, results, constructed=True))
+    yield "read_result_limit", 4, [(1, read)]
+
+    member = ber(0x30, context(0, context(0, b"member"), constructed=True))
+    members = context(1, member * 257, constructed=True)
+    body = context(0, b"\xff") + members
+    attributes = confirmed_pdu(True, context(12, body, constructed=True))
+    yield "named_list_member_limit", 12, [(1, attributes)]
+
+    # Reuse the invoke ID only after each completed exchange.
+    exchanges = []
+    for depth in (16, 17):
+        name = context(0, f"FixtureArray{depth}".encode("ascii"))
+        request = confirmed_pdu(False, context(6, context(0, name, constructed=True), constructed=True))
+        element = context(3)
+        for _ in range(depth):
+            spec = context(1, b"\x01") + context(2, element, constructed=True)
+            element = context(1, spec, constructed=True)
+        body = context(0, b"\x00") + context(2, element, constructed=True)
+        exchanges.extend([(0, request), (1, confirmed_pdu(True, context(6, body, constructed=True)))])
+    yield "gva_type_depth_limit", 6, exchanges
+
+    server = context(0, context(0, ber(0x06, b"\x28\xca\x22\x02\x01"), constructed=True), constructed=True)
+    source = context(1, ber(0x19, b"source.bin"), constructed=True)
+    destination = context(2, ber(0x19, b"destination.bin"), constructed=True)
+    obtain = confirmed_pdu(False, context(46, server + source + destination, constructed=True))
+    yield "obtain_source_server", 46, [(0, obtain), (1, confirmed_pdu(True, context(46)))]
+
+    for name, access, count in (
+        ("report_result_limit", context(1, context(0, b"RPT"), constructed=True), 2050),
+        ("report_unsupported_vas", context(2), 1),
+    ):
+        body = access + context(0, value * count, constructed=True)
+        report = context(3, context(0, body, constructed=True), constructed=True)
+        yield name, 79, [(1, report)]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -240,6 +281,8 @@ def main():
     )
     output_dir = parser.parse_args().output_dir
     template = negotiation_template()
+    for name, bit, pdus in field_coverage():
+        write_capture(output_dir, name, capture(template, bit, pdus))
     for name, service in confirmed_services().items():
         tag, request_body, response_body, request_constructed, response_constructed = service
         request = context(tag, request_body, constructed=request_constructed)
