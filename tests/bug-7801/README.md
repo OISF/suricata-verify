@@ -161,6 +161,46 @@ both orders. With the change A alerts once and B never.
   the same `local_id` from `b.bin`. Without the value: rule 2 compares 42 with
   45, no alert. With it: 1.
 
+## `=>` rules whose toserver buffer has the higher progress
+
+Until Redmine #9087 was fixed such a rule alerted on its toserver half
+alone, without inspecting the toclient buffer that reads the value. Both
+tests pipeline two requests, and only the first transaction may alert.
+
+- `bug-7801-33`: `http.request_body` -> `http.stat_code` via `byte_test`.
+  TX1 carries `size=07` (48 > 7), TX2 `size=99`.
+- `bug-7801-34`: `http.host` -> `http.stat_msg` via negated `isdataat`.
+  TX1's host carries 08, TX2's 01.
+
+## `<>` rules
+
+- `bug-7801-35`: `bug-7801-09`'s rule written with `<>` and without the
+  `flow` direction, on the same pcap. Connection 1's 200 response alerts
+  once.
+
+## Rules without a flow direction
+
+- `bug-7801-36`: A `->` rule without a `flow` direction is inspected on the
+  request and on the response, and each takes its own `v` from `http.header` and
+  checks its own `file.data`. Four connections get their response headers before
+  the request body is sent; the request headers carry 42, the response headers
+  17. Connection 1's request body is 42 and connection 3's response body is 17,
+  so both must alert. Connection 2's request body is 17 and connection 4's
+  response body is 42, the other direction's value, so neither may. Rule 2 is
+  the same rule limited to the request. Without: both rules miss connection 1
+  and alert on connection 2. With: rule 1 alerts on 1 and 3, rule 2 on 1.
+
+## `=>` rules when the response finishes first
+
+- `bug-7801-37`: `http.uri` sets `v`, `http.stat_code` reads it, and the rule
+  also needs `http.request_body`. The server sends its whole response before the
+  client sends the request body, so the rule can only finish on the request side.
+  Two pairs of interleaved connections carry 300 and 100, in both orders, and
+  `200 < v` holds for 300 only; an unset variable reads 0 and can't match. Runs
+  with `--runmode=single`. Without: both connections of a pair read the second
+  one's value, so the first pair misses and the second pair alerts twice. With:
+  one alert per pair, on the connection carrying 300.
+
 ## What these tests leave out
 
 On the packet path a consumer cannot be inspected before its producer: the
@@ -178,21 +218,18 @@ matches on its first pass, has none: once a rule has fully matched every
 consumer has run, and a new file only reopens the file engine, which reads no
 byte variable.
 
-A ruleset reload in the middle of a transaction, multi-tenant setups and `<>`
-rules are not covered; the first two cannot be driven from a pcap.
-
-Two further cases moved to `tests/bug-9087`, on the `9087/1` branch. They use a
-`=>` rule whose toserver buffer has a higher progress value than its toclient
-one, and such a rule alerts on its toserver half alone: the toclient consumer is
-never inspected and the kept value never read. That is Redmine #9087, a
-match-accounting defect in `DetectRunTxInspectRule()`, not a byte value defect,
-and the tests land with its fix.
+A ruleset reload in the middle of a transaction cannot be driven from a
+pcap. The unit test `DeStateByteVarsTest04` covers it: a reload drops
+the kept values along with the rest of the transaction's detect state,
+so the rule is inspected from the start again. Multi-tenant setups are
+not covered; the kept values are stored with the transaction's other
+detect state and keyed the same way, by signature id and direction.
 
 ## Structure
 
-Each directory holds `test.rules` and a `test.yaml` spec, and most an `input.pcap`.
-Tests 14 to 17 and 22 to 25 have no pcap of their own and name another test's in
-`test.yaml`. Every other test except `bug-7801-07`, which reuses the pcap
-attached to Redmine #1412, also ships the `gen_pcap.py` that produced its pcap, so the packet
-contents can be read and regenerated. This file is the only description of the
-individual tests.
+Each directory holds `test.rules` and a `test.yaml` spec, and most an
+`input.pcap`. Tests 14 to 17, 22 to 25 and 35 have no pcap of their own and name
+another test's in `test.yaml`. Every other test except `bug-7801-07`, which
+reuses the pcap attached to Redmine #1412, also ships the `gen_pcap.py` that
+produced its pcap, so the packet contents can be read and regenerated. This file
+is the only description of the individual tests.
