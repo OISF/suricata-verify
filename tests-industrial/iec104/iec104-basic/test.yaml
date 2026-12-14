@@ -2,7 +2,7 @@ requires:
   min-version: 8
 
 args:
-  - -k none
+  - -k all
   - --set outputs.1.eve-log.filename=eve.json
 
 checks:
@@ -34,3 +34,16 @@ checks:
       match:
         event_type: iec104
         iec104.frame_type: "U"
+
+  - filter:
+      count: 5
+      match:
+        event_type: iec104
+        iec104.frame_type: "S"
+        iec104.apci.recv_seq: 0
+
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.app_proto: iec104
