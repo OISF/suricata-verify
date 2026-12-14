@@ -1,0 +1,36 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9.0
+
+pcap: input.pcap
+
+args:
+  - -k none
+  # the connections only disturb each other's byte values when one thread
+  # inspects both
+  - --runmode=single
+
+checks:
+  # the two connections carrying 300, one first and one second in its pair
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        flow.src_port: 40001
+        direction: to_server
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        flow.src_port: 40004
+        direction: to_server
+  # and not the two carrying 100
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 1

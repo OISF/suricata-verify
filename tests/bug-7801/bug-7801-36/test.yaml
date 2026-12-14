@@ -1,0 +1,48 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9.0
+
+pcap: input.pcap
+
+args:
+  - -k none
+
+checks:
+  # connection 1: the request body equals the value from the request headers.
+  # The response headers, inspected in between, must not replace it.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        flow.src_port: 40001
+        direction: to_server
+  # connection 3: the response body equals the value from the response headers
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        flow.src_port: 40003
+        direction: to_client
+  # connections 2 and 4: each body equals the other direction's value only, so
+  # rule 1 alerts on nothing else
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  # rule 2 is rule 1 limited to the request
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        flow.src_port: 40001
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
