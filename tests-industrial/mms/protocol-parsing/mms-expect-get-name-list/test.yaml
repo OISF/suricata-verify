@@ -28,7 +28,7 @@ checks:
         event_type: iec61850_mms
         iec61850_mms.direction: response
         iec61850_mms.pdu_type: initiate_response
-        has-key: iec61850_mms.version_number
+        iec61850_mms.version_number: 1
   - filter:
       count: 1
       match:
