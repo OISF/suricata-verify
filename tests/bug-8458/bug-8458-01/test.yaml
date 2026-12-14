@@ -1,0 +1,71 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9.0
+
+pcap: input.pcap
+
+args:
+  - -k none
+  - --set default-rule-path=${TEST_DIR}
+  - --set security.lua.allow-rules=true
+
+checks:
+  # rules 1, 5, 7, 10, 11, 12, 14, 15 and 16 read a byte variable in a
+  # buffer inspected before the one that sets it, and get one warning each;
+  # 6, 8, 9, 13 and 17 get none
+  - shell:
+      args: grep -E 'rule (1|5|7|10|11|14|15|16). .* reads byte variable "val"' suricata.log | wc -l | xargs
+      expect: 8
+  - shell:
+      args: grep 'reads byte variable' suricata.log | wc -l | xargs
+      expect: 9
+  # the payload and the packet matches, where lua runs, have no buffer name
+  - shell:
+      args: grep -c 'rule 14. byte_test in payload reads byte variable "val" before byte_extract sets it in file_data' suricata.log
+      expect: 1
+  - shell:
+      args: grep -c 'rule 15. lua in packet reads byte variable "val" before byte_extract sets it in file_data' suricata.log
+      expect: 1
+  # a packet rule's warning names no protocol
+  - shell:
+      args: grep -c 'rule 12. byte_test in tcp.hdr reads byte variable "ttl" before byte_extract sets it in ipv4.hdr, which is inspected later; the rule may not match' suricata.log
+      expect: 1
+  # rule 11 reads val twice: each protocol is named once
+  - shell:
+      args: grep -c 'rule 11. .*inspected later for http2, http;' suricata.log
+      expect: 1
+  # for file.data and file.name the order depends on the protocol
+  - shell:
+      args: grep -c 'rule 10. .*inspected later for nfs, smb, ftp, ftp-data;' suricata.log
+      expect: 1
+  # the stat_msg engine holds rule 5's fast pattern and runs before the
+  # stat_code one, so val is 0 and isdataat:!0 fails
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 5
+  # rule 6 is rule 5 with the fast pattern on the setting buffer: val is 2
+  - filter:
+      count: 4
+      match:
+        event_type: alert
+        alert.signature_id: 6
+  # rule 16's fast pattern is on the toclient buffer that reads val, so the
+  # toclient pass inspects that buffer first and reads 0: 2 < 0 fails. With
+  # the value from the first request's URI, 5, it would alert once.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 16
+  # rule 17 sets val, 2, in the toclient buffer holding its fast pattern
+  # before the toserver buffer reads it, so it alerts on all four
+  # transactions
+  - filter:
+      count: 4
+      match:
+        event_type: alert
+        alert.signature_id: 17
