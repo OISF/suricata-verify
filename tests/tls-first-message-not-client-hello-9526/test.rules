@@ -1,0 +1,2 @@
+alert tls any any -> any any (msg:"first client message is not a ClientHello"; flow:to_server; app-layer-event:tls.first_message_not_client_hello; sid:1; rev:1;)
+alert tls any any -> any any (msg:"ClientHello parsed"; flow:to_server; ssl_state:client_hello; sid:2; rev:1;)
