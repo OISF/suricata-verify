@@ -1,0 +1,18 @@
+requires:
+  min-version: 9
+  features:
+    - HAVE_JA4
+
+# the ClientHello after the StartTLS response reaches the TLS parser
+pcap: ../ldap-starttls/input.pcap
+
+args:
+  - -k none --set app-layer.protocols.tls.ja4-fingerprints=yes
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: tls
+        tls.from_proto: ldap
+        tls.ja4: t12i240200_e34a427d6317_e0d811e466d9
