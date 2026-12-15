@@ -1,0 +1,37 @@
+%YAML 1.1
+---
+# The Content-Type, Content-Transfer-Encoding and Content-Disposition
+# values are processed up to 64 KiB, then stored cut at
+# header-value-depth. This Content-Type folds boundary= in at about 60 KiB:
+# the body still splits and the attachment opens. The stored value is cut,
+# raising MIME_LONG_HEADER_VALUE, but nothing the decoder reads was lost,
+# so MIME_TRUNCATED_HEADER_VALUE is not raised.
+# input.pcap is written by make-pcap.py.
+
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - -k none
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        fileinfo.filename: evil.exe
+        fileinfo.size: 962
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.app_proto: smtp
+        anomaly.event: MIME_LONG_HEADER_VALUE
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.app_proto: smtp
+        anomaly.event: MIME_TRUNCATED_HEADER_VALUE

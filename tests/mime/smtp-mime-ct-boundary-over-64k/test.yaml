@@ -1,0 +1,34 @@
+%YAML 1.1
+---
+# The Content-Type, Content-Transfer-Encoding and Content-Disposition
+# values are processed up to 64 KiB. This Content-Type folds boundary= in
+# at about 70 KiB, past that cut, so the boundary is not seen and the body
+# is not split: MIME_TRUNCATED_HEADER_VALUE is raised, once, to say a
+# value the decoder reads was cut.
+# input.pcap is written by make-pcap.py.
+
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - -k none
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.app_proto: smtp
+        anomaly.event: MIME_TRUNCATED_HEADER_VALUE
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.app_proto: smtp
+        anomaly.event: MIME_LONG_HEADER_VALUE
+  - filter:
+      count: 0
+      match:
+        event_type: fileinfo
