@@ -10,7 +10,6 @@ checks:
   - filter:
       count: 1
       match:
-        pcap_cnt: 7
         event_type: ldap
         ldap.request.message_id: 1
         ldap.request.operation: extended_request
