@@ -1202,13 +1202,16 @@ def main():
         if not args.patterns:
             tests.append(dirpath)
         else:
+            # Add each test only once, even if several patterns match
             for pattern in args.patterns:
                 if args.exact:
                     if pattern == parent or pattern == basename:
                         tests.append(dirpath)
+                        break
                 # also check the parent dir of the test for pattern
                 elif parent.find(pattern) > -1:
                     tests.append(dirpath)
+                    break
 
     # Sort alphabetically.
     tests.sort()
