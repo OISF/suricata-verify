@@ -10,12 +10,10 @@ policy and rules. A minimal `-T` run with a firewall `suricata.yaml` and
 `--firewall-rules-exclusive firewall.rules` dumps the table for every
 protocol, not only the ones with rules, so this test needs no pcap.
 
-Each `shell` check loads `output/firewall.json` and compares the sorted state
-keys of one protocol against the hard-coded expected list. A state rename,
-addition or removal changes the list and fails the matching check with the
-expected/actual diff. The lists were derived empirically from the current
-binary; when the state machines change, update the corresponding list here
-deliberately rather than deleting the check.
+Each filter checks one protocol in `output/firewall.json`. The `has-key`
+list requires every expected state, and `__len` rules out extra states.
+When a state machine changes, update the corresponding list and count
+in `test.yaml` to reflect the expected states.
 
 Covered protocols: `http` (the http1 parser), `tls`, `http2` (stream and
 global scopes), `doh2` (stream and global scopes), `ssh`, `smtp`, `dns`,
