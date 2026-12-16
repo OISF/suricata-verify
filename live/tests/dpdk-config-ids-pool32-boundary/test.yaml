@@ -1,6 +1,7 @@
 # Port of qa/live/dpdk/dpdk-testsuite.sh: IDS: static mempool=32, power-of-two boundary (fail)
 environment: tap
 requires:
+  min-version: 9
   features:
     - DPDK
   command:

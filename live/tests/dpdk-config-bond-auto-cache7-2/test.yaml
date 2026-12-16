@@ -1,6 +1,7 @@
 # Port of qa/live/dpdk/dpdk-testsuite.sh: Bond: auto mempool, static cache=7 (2 threads)
 environment: tap
 requires:
+  min-version: 9
   features:
     - DPDK
   command:
