@@ -1,5 +1,7 @@
 requires:
   min-version: 9
+  script:
+    - command -v jq >/dev/null
 args:
   - -k none
   - --set app-layer.protocols.imap.enabled=yes
