@@ -8,10 +8,14 @@ args:
 checks:
   # Only the pressure transaction (HTTP/2 stream 33) has an anomaly.
   - filter:
+      requires:
+        lt-version: 8.0.9
       count: 1
       match:
         event_type: anomaly
   - filter:
+      requires:
+        lt-version: 8.0.9
       count: 1
       match:
         event_type: anomaly
@@ -20,6 +24,8 @@ checks:
         anomaly.event: failed_decompression
   # The shipped bidirectional event rule alerts once in each direction.
   - filter:
+      requires:
+        lt-version: 8.0.9
       count: 1
       match:
         event_type: alert
@@ -29,6 +35,8 @@ checks:
         http.http2.stream_id: 33
         direction: to_client
   - filter:
+      requires:
+        lt-version: 8.0.9
       count: 1
       match:
         event_type: alert
@@ -37,6 +45,19 @@ checks:
         http.url: /pressure
         http.http2.stream_id: 33
         direction: to_server
+  - filter:
+      requires:
+        min-version: 9
+      count: 0
+      match:
+        event_type: anomaly
+  - filter:
+      requires:
+        min-version: 9
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 2290009
   # Body inspection works before pressure and after the held bodies finish.
   - filter:
       count: 1
