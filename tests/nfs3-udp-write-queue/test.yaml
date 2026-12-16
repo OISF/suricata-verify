@@ -16,8 +16,11 @@ checks:
   # later datagram is refused with write_queue_size_exceeded.
   - shell:
       args: test "$(grep -Ec 'write_queue_size_exceeded' eve.json)" -ge 1
-  - shell:
-      args: test "$(grep -Ec 'malformed_data' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: malformed_data
   - filter:
       count: 1
       match:

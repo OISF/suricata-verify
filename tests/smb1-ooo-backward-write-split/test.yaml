@@ -12,8 +12,11 @@ checks:
   # a SPLIT backward WRITE_ANDX (offset below the tracked region) must be
   # discarded AND its continuation consumed, so the following command
   # parses: no desync
-  - shell:
-      args: test "$(grep -Ec 'malformed' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event.__find: malformed
   # the backward (retransmitted) write is detected
   - filter:
       count: 1
@@ -36,5 +39,8 @@ checks:
         event_type: fileinfo
         fileinfo.sha256: "98897b7fa5b30044a98b553f5de74a901b41aebe3399e810eb06ebd5bd7b7cfa"
         fileinfo.stored: true
-  - shell:
-      args: test "$(grep -Ec 'truncated_file_data' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: truncated_file_data

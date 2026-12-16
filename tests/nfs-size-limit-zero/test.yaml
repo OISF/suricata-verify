@@ -12,8 +12,11 @@ args:
 
 checks:
   # no size limit may be active: no too-large events for either direction
-  - shell:
-      args: test "$(grep -Ec 'too_large' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event.__find: too_large
   # the 17.5 MiB WRITE completes with the full file
   - filter:
       count: 1
