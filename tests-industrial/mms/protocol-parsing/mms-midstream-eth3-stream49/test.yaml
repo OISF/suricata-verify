@@ -1,0 +1,50 @@
+requires:
+  min-version: 8
+
+args:
+  - --runmode single
+  - --set outputs.1.eve-log.filename=eve.json
+  - --set pcap-file.checksum-checks=yes
+  - --set stream.checksum-validation=yes
+  - --set stream.midstream=true
+  - --set app-layer.protocols.iec61850-mms.log-information-report=yes
+
+checks:
+  - filter:
+      count: 1356
+      match:
+        event_type: iec61850_mms
+        src_port: 102
+        iec61850_mms.service: information_report
+        iec61850_mms.pdu_type: unconfirmed
+        iec61850_mms.direction: response
+  - filter:
+      count: 252
+      match:
+        event_type: iec61850_mms
+        dest_port: 102
+        iec61850_mms.service: read
+        iec61850_mms.pdu_type: confirmed_request
+        iec61850_mms.direction: request
+  - filter:
+      count: 252
+      match:
+        event_type: iec61850_mms
+        src_port: 102
+        iec61850_mms.service: read
+        iec61850_mms.pdu_type: confirmed_response
+        iec61850_mms.direction: response
+  - filter:
+      count: 1860
+      match:
+        event_type: iec61850_mms
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: iec61850-mms
+        flow.pkts_toserver: 2396
+        flow.pkts_toclient: 2245
+        flow.tx_cnt: 1860
+  - shell:
+      args: python3 "$TEST_DIR/check.py" eve.json

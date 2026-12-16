@@ -12,7 +12,7 @@ IEC104，以及 FTP/HTTP/MySQL/Redis/PostgreSQL 等软件识别用例。
 `ftp-banner-{proftpd,vsftpd}`、`http-banner-{apache,nginx}`、`iec104-basic`。
 旧日志中的 `tests-power` 是当时的实际执行路径。当前命令使用 `tests-industrial`。
 
-当前共 10 个协议、161 个用例。第一层为协议目录，用例以末级目录名标识。
+当前共 10 个协议、179 个用例。第一层为协议目录，用例以末级目录名标识。
 
 | 协议目录 | 用例数 |
 | --- | ---: |
@@ -20,7 +20,7 @@ IEC104，以及 FTP/HTTP/MySQL/Redis/PostgreSQL 等软件识别用例。
 | `goose/` | 1 |
 | `http/` | 2 |
 | `iec104/` | 1 |
-| `mms/` | 124 |
+| `mms/` | 142 |
 | `mysql/` | 7 |
 | `pgsql/` | 8 |
 | `profinet/` | 3 |
@@ -32,13 +32,16 @@ MMS 用例在 `mms/<验证目标>/<用例名>/` 下。
 | MMS 子目录 | 用例数 |
 | --- | ---: |
 | `alerts/` | 65 |
-| `protocol-parsing/` | 51 |
+| `protocol-parsing/` | 69 |
 | `control/` | 5 |
 | `file-upload/` | 1 |
 | `file-download/` | 1 |
 | `asset-identification/` | 1 |
 | `firmware-write/`（待建） | 0 |
 | `firmware-download/`（待建） | 0 |
+
+MMS 中途接管回归包含[分片报告合成用例](mms/protocol-parsing/mms-midstream-fragmented-report/README.md)和
+[eth3 单流用例](mms/protocol-parsing/mms-midstream-eth3-stream49/README.md)。单流用例需要在本地提取输入，缺少时框架跳过。请勿提交现场 PCAP。
 
 如需重新生成 18 份合成服务 PCAP，在 suricata-verify 根目录安装 Scapy 后运行：
 

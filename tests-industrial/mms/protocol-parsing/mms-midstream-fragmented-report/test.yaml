@@ -1,0 +1,55 @@
+requires:
+  min-version: 8
+
+args:
+  - --runmode single
+  - --set outputs.1.eve-log.filename=eve.json
+  - --set pcap-file.checksum-checks=yes
+  - --set stream.checksum-validation=yes
+  - --set stream.midstream=true
+  - --set app-layer.protocols.iec61850-mms.log-information-report=yes
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: iec61850_mms
+        src_port: 102
+        iec61850_mms.service: information_report
+        iec61850_mms.pdu_type: unconfirmed
+        iec61850_mms.direction: response
+        iec61850_mms.result_count: 4
+        iec61850_mms.iec61850_report.rpt_id: FixtureReport
+        iec61850_mms.iec61850_report.decode_ok: true
+  - filter:
+      count: 1
+      match:
+        event_type: iec61850_mms
+        dest_port: 102
+        iec61850_mms.service: read
+        iec61850_mms.pdu_type: confirmed_request
+        iec61850_mms.direction: request
+        iec61850_mms.invoke_id: 7
+        iec61850_mms.variables[0].item: FixtureList
+  - filter:
+      count: 1
+      match:
+        event_type: iec61850_mms
+        src_port: 102
+        iec61850_mms.service: read
+        iec61850_mms.pdu_type: confirmed_response
+        iec61850_mms.direction: response
+        iec61850_mms.invoke_id: 7
+        iec61850_mms.results[0].data.value: 7
+  - filter:
+      count: 3
+      match:
+        event_type: iec61850_mms
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: iec61850-mms
+        flow.tx_cnt: 3
+        flow.pkts_toserver: 12
+        flow.pkts_toclient: 11
