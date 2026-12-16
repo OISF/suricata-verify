@@ -1,10 +1,7 @@
-command: |
-  ${SRCDIR}/src/suricata --set classification-file="${SRCDIR}/classification.config"    \
-      --set reference-config-file="${SRCDIR}/reference.config" -l ${OUTPUT_DIR}         \
-      -c suricata.yaml -r ${TEST_DIR}/input.pcap -S ${TEST_DIR}/iprep.rules             \
-      --data-dir="${OUTPUT_DIR}"                                                        \
-      --set default-reputation-path=${TEST_DIR}                                         \
-      --set reputation-categories-file=${TEST_DIR}/scirius-categories.txt
+args:
+  - --data-dir=${OUTPUT_DIR}
+  - --set default-reputation-path=${TEST_DIR}
+  - --set reputation-categories-file=${TEST_DIR}/scirius-categories.txt
 
 checks:
   - filter:
