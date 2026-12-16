@@ -46,6 +46,8 @@ checks:
     match:
       event_type: drop
 
-- shell:
-    args: "python3 -c \"import json; d=json.load(open('firewall.json')); print(d.get('keyword_info',{}).get('1001',{}).get('tcp_session',[]))\""
-    expect: "['setup', 'established']"
+- filter:
+    filename: firewall.json
+    count: 1
+    match:
+      keyword_info.1001.tcp_session: [setup, established]
