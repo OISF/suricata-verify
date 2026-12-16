@@ -1,6 +1,5 @@
 args:
   - --data-dir=${OUTPUT_DIR}
-  - --set default-reputation-path=${TEST_DIR}
   - --set reputation-categories-file=${TEST_DIR}/scirius-categories.txt
 
 checks:
