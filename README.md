@@ -57,7 +57,7 @@ These tests are in the `replay` directory and are run by
     Its usually OK to just add the bits of YAML required to enable
     features for the test.
 
-	If the test directory does not include a suricata.yaml, the one
+    If the test directory does not include a suricata.yaml, the one
     found in your build directory will be used.
 
 - Add any rules required to ${dir}/test.rules.
@@ -80,7 +80,7 @@ These tests are in the `replay` directory and are run by
 
 ## Example test.yaml
 
-```
+```yaml
 requires:
 
   # Require a minimum version of Suricata.
@@ -108,7 +108,7 @@ requires:
 
   # Require that one or more files exist in the Suricata source directory
   files:
-	- src/detect-ipaddr.c
+    - src/detect-ipaddr.c
 
   # Require that one or more host commands exist in PATH. If a command is
   # missing, the test will be skipped.
@@ -208,12 +208,12 @@ checks:
         not-has-key: flow
 
   - filter:
-	  # Use a filename other than eve.json
-	  filename: suricata.json
-	  count: 1
-	  match:
-	    # Find a substring in a field
-		engine.message.__find: script failed
+      # Use a filename other than eve.json
+      filename: suricata.json
+      count: 1
+      match:
+        # Find a substring in a field
+        engine.message.__find: script failed
 
         # Check if a string starts with an expected value
         engine.message.__startswith: "This is the start of the string"
