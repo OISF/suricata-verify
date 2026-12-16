@@ -2,8 +2,6 @@ requires:
   min-version: 9
 
 pcap: false
-command: |
-  ${SRCDIR}/src/suricata -S ${TEST_DIR}/blah.rules
 
 exit-code: 1
 
