@@ -19,8 +19,16 @@ checks:
         anomaly.app_proto: smb
         anomaly.event: truncated_file_data
         tx_id: 0
-  - shell:
-      args: test "$(grep -Ec 'write_queue_(cnt|size)_exceeded' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: write_queue_cnt_exceeded
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: write_queue_size_exceeded
   # the backstop truncates the file: only the in-order data of w1 is stored,
   # the 1050 queued chunks are dropped and the following in-order write is
   # consumed without being stored
@@ -37,5 +45,8 @@ checks:
       match:
         event_type: smb
         smb.command: SMB2_COMMAND_WRITE
-  - shell:
-      args: test "$(grep -Ec 'malformed' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event.__find: malformed

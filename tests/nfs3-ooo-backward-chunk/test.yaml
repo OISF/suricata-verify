@@ -16,10 +16,16 @@ pcap: input.pcap
 checks:
   # backward (retransmitted) chunks are discarded by the file tracker, so
   # the queue never crosses the 1024-entry backstop: no truncation
-  - shell:
-      args: test "$(grep -Ec 'truncated_file_data' eve.json)" -eq 0
-  - shell:
-      args: test "$(grep -Ec 'malformed' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: truncated_file_data
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event.__find: malformed
   # the stream stays in sync: the last WRITE transaction is logged
   - filter:
       count: 1

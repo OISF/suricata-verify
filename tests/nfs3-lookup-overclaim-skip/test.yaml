@@ -42,5 +42,8 @@ checks:
         nfs.procedure: ACCESS
         rpc.xid: 1090519042
   # the over-claiming record is skipped, not discarded as malformed
-  - shell:
-      args: test "$(grep -Ec '"event":"malformed_data"' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: malformed_data

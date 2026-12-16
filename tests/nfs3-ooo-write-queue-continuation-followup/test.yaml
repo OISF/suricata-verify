@@ -23,8 +23,11 @@ checks:
   # a SPLIT follow-up WRITE on the same (truncated) file must have its
   # continuation (payload + XDR padding) consumed, so the following
   # record parses: no desync
-  - shell:
-      args: test "$(grep -Ec 'malformed' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event.__find: malformed
   - filter:
       count: 1
       match:
