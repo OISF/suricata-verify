@@ -1,0 +1,1 @@
+alert udp any any -> any 514 (msg:"issue 9362 tunnel marker"; content:"SVTESTMARKER9362"; sid:9100011; rev:1;)

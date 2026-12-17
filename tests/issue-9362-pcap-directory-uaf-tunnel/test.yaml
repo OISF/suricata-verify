@@ -1,0 +1,48 @@
+# Regression test for a use-after-free write in the pcap file capture hook
+# (Redmine #9362), reached through tunnel packets in the default autofp
+# runmode.
+#
+# In autofp the reader thread decodes, so the packet for the inner part of a
+# tunnelled packet comes from the same pool as the packets read from the
+# file. Only packets read from the file get their per-file pointer set, so an
+# inner packet kept the pointer from the last time it was used for a file
+# packet. Once the reader has moved on to the second file and the first
+# file's PcapFileFileVars is freed, an alert on such an inner packet wrote
+# its alert count through the stale pointer.
+#
+# pcaps/ holds two files so that the first one is freed while the second is
+# being read. The small packet pool makes the reader recycle packets within
+# the two short files; with the default of 1024 each file would need more
+# than 512 tunnelled packets.
+#
+# Before the fix an AddressSanitizer build aborts with a heap-use-after-free in
+# PcapFileAddAlertCount, so Suricata exits non-zero and the test fails.
+requires:
+  min-version: 9
+
+pcap: pcaps
+
+args:
+  - --runmode autofp
+  - -k none
+  - --set max-pending-packets=128
+
+checks:
+  - filter:
+      count: 256
+      match:
+        event_type: alert
+        alert.signature_id: 9100011
+        src_ip: 192.168.1.1
+        tunnel.depth: 1
+  - filter:
+      count: 256
+      match:
+        event_type: alert
+        alert.signature_id: 9100011
+        src_ip: 192.168.2.1
+        tunnel.depth: 1
+  - filter:
+      count: 512
+      match:
+        event_type: alert
