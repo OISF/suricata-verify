@@ -1,0 +1,41 @@
+requires:
+  min-version: 9.0
+
+args:
+- -k none --runmode=single
+
+# a.bin starts with "MZ" but is not a PE; only b.bin, the second file of the
+# transaction, can match. sids 1, 2 and 4 are added again for b.bin by their
+# prefilter; sids 3 and 5 have their fast pattern outside the files and must
+# be kept for it.
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 1
+      files[0].filename: b.bin
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 2
+      files[0].filename: b.bin
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 3
+      files[0].filename: b.bin
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 4
+      files[0].filename: b.bin
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 5
+      files[0].filename: b.bin

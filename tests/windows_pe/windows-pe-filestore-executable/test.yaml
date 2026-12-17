@@ -1,0 +1,21 @@
+requires:
+  min-version: 9.0
+
+pcap: ../windows-pe-tables-past-data/input.pcap
+
+args:
+- -k none
+- --set app-layer.protocols.http.libhtp.default-config.response-body-limit=0
+
+checks:
+- filter:
+    count: 2
+    match:
+      event_type: fileinfo
+      not-has-key: executable
+- shell:
+    args: find filestore -name '*.json' | wc -l | xargs
+    expect: 2
+- shell:
+    args: find filestore -name '*.json' -exec grep -l '"arch_name":"x86"' {} + | wc -l | xargs
+    expect: 2

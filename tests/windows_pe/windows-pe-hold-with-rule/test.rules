@@ -1,0 +1,3 @@
+# An exec.windows rule is loaded, so Suricata keeps the start of each PE
+# until its tables are parsed.
+alert http any any -> any any (msg:"TEST is a PE"; flow:established,to_client; exec.windows; sid:1; rev:1;)

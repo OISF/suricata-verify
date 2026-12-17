@@ -1,0 +1,2 @@
+# file-store writes a fileinfo record for each PE (force-filestore).
+alert http any any -> any any (msg:"TEST PE download"; flow:established,to_client; exec.windows; sid:1; rev:1;)

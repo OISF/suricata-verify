@@ -1,0 +1,9 @@
+# imports.exe keeps its import table, and exports.dll its export
+# directory, past the data Suricata sees, so those counts are unknown and
+# no filter on them matches. The other count of each file is known to be 0.
+alert http any any -> any any (msg:"TEST num_imports 0 (unknown count)"; flow:established,to_client; file.data; content:"MZ"; startswith; exec.windows: num_imports 0; sid:1; rev:1;)
+alert http any any -> any any (msg:"TEST num_imports >0 (unknown count)"; flow:established,to_client; file.data; content:"MZ"; startswith; exec.windows: num_imports >0; sid:2; rev:1;)
+alert http any any -> any any (msg:"TEST num_exports 0"; flow:established,to_client; file.data; content:"MZ"; startswith; exec.windows: num_exports 0; sid:3; rev:1;)
+alert http any any -> any any (msg:"TEST num_exports >0 (unknown count)"; flow:established,to_client; file.data; content:"MZ"; startswith; exec.windows: num_exports >0; sid:4; rev:1;)
+alert http any any -> any any (msg:"TEST kernel32.dll (import table unknown)"; flow:established,to_client; file.data; content:"MZ"; startswith; exec.windows: kernel32.dll; sid:5; rev:1;)
+alert http any any -> any any (msg:"TEST arch x86 (header field)"; flow:established,to_client; file.data; content:"MZ"; startswith; exec.windows: arch x86; sid:6; rev:1;)
