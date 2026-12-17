@@ -1,0 +1,35 @@
+requires:
+    min-version: 9
+
+pcap: false
+
+args:
+  - --engine-analysis
+
+# sid:1 and sid:2 are joined by three dependencies, two of them running the
+# same way between the same pair of rules:
+#
+#   sid:1 set x   -> sid:2 isset x        (set edge)
+#   sid:1 unset y -> sid:2 isnotset y     (unset edge)
+#   sid:2 set z   -> sid:1 isset z        (set edge)
+#
+# The unset -> isnotset dependency is ignored, as isnotset holds when a flow
+# starts, but x and z still form a cycle that no rule outside it can start.
+#
+# Before the engine starts, a warning is logged for each signature in the
+# cycle saying it will never match. The rest of the resolver's details are
+# only logged at debug level.
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: engine
+        log_level: Warning
+        engine.message: "rule sid:1 will never match: unsatisfiable cyclic flowbit dependency"
+  - filter:
+      count: 1
+      match:
+        event_type: engine
+        log_level: Warning
+        engine.message: "rule sid:2 will never match: unsatisfiable cyclic flowbit dependency"
