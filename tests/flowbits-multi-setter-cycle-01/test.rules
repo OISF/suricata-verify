@@ -1,0 +1,8 @@
+# sid:1 sets W and checks nothing, so it can always match. W unlocks sid:2,
+# which sets X, which unlocks sid:3, which sets Y, which unlocks sid:4. X is
+# also set by sid:4, so X and Y form a cycle between sid:3 and sid:4, but
+# sid:3 never has to wait for sid:4.
+alert udp any any -> any any (content:"A"; flowbits:isset,X; flowbits:set,W; flowbits:set,Y; sid:3; rev:1;)
+alert udp any any -> any any (content:"A"; flowbits:set,W; sid:1; rev:1;)
+alert udp any any -> any any (content:"A"; flowbits:isset,W; flowbits:set,X; sid:2; rev:1;)
+alert udp any any -> any any (content:"A"; flowbits:isset,Y; flowbits:set,X; sid:4; rev:1;)

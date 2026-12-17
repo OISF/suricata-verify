@@ -1,0 +1,6 @@
+# sid:1 is the only rule setting S, and it checks S itself, so it can never
+# match. sid:2 sets T for itself too, but T is also set by sid:3, which
+# checks nothing, so sid:2 can match.
+alert udp any any -> any any (content:"A"; flowbits:isset,S; flowbits:set,S; sid:1; rev:1;)
+alert udp any any -> any any (content:"A"; flowbits:isset,T; flowbits:set,T; sid:2; rev:1;)
+alert udp any any -> any any (content:"A"; flowbits:set,T; sid:3; rev:1;)

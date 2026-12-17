@@ -1,0 +1,18 @@
+requires:
+    min-version: 9
+
+pcap: false
+
+args:
+  - --engine-analysis
+
+# sid:1 needs S, which only sid:1 itself sets, so it is reported as a cycle.
+# sid:2 also checks a flowbit it sets, but sid:3 sets it too, so sid:2 can
+# match and is not reported.
+checks:
+  - shell:
+      args: 'grep -cF "Warning: flowbits_resolver: rule sid:1 will never match: unsatisfiable cyclic flowbit dependency" suricata.log || true'
+      expect: 1
+  - shell:
+      args: 'grep -c "will never match" suricata.log || true'
+      expect: 1
