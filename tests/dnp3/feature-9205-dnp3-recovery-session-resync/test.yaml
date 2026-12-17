@@ -1,0 +1,53 @@
+requires:
+  min-version: 9
+
+skip:
+  - feature: FUZZ
+
+pcap: ../feature-9205-dnp3-recovery-session-off/input.pcap
+
+args:
+  - --set app-layer.protocols.dnp3.resync-on-link-error=yes
+
+checks:
+  # Long session: unchanged by the option. dnp3.after_resync marks only
+  # the first request behind the bad link-header CRC.
+  - filter:
+      count: 5
+      match:
+        event_type: dnp3
+        src_ip: 10.0.4.1
+        dnp3.type: request
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2270002
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_ip: 10.0.4.1
+        alert.signature_id: 2270011
+
+  # More than a link header of octets without a start sequence in the first
+  # segment, the request in the next one, and no answer: the session is not
+  # mid-stream, so protocol detection does not search past offset 0 and the
+  # flow is not detected as DNP3, as with the option off.
+  - filter:
+      count: 0
+      match:
+        event_type: dnp3
+        src_ip: 10.0.5.1
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        src_ip: 10.0.5.1
+
+  # Over the whole capture: the one after_resync of the long session.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2270011
