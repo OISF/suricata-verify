@@ -1,0 +1,7 @@
+alert http2:stream:request_headers any any -> any any (msg: "Test HTTP2 hook Lua"; lua: httpx.lua; sid:1;)
+alert http1:request_line any any -> any any (msg: "Test HTTP1 hook Lua"; lua: httpx.lua; sid:2;)
+
+alert http any any -> any any (msg: "Test HTTPX buffer Lua"; http.uri.raw; lua: httpx.lua; sid:3;)
+
+alert http any any -> any any (msg: "Test HTTPX1 buffer Lua"; http.uri.raw; lua: httpx1.lua; sid:4;)
+alert http any any -> any any (msg: "Test HTTPX2 buffer Lua"; http.uri.raw; lua: httpx2.lua; sid:5;)
