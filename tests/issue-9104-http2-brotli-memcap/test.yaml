@@ -1,12 +1,13 @@
 requires:
-  min-version: 8.0.8
+  min-version: 9
 
 args:
   - --runmode single
   - -k none
+  - --set app-layer.protocols.http2.brotli-memcap=30000
 
 checks:
-  # Only the pressure transaction (HTTP/2 stream 33) has an anomaly.
+  # Only the release transaction (HTTP/2 stream 35) has an anomaly.
   - filter:
       count: 1
       match:
@@ -15,7 +16,7 @@ checks:
       count: 1
       match:
         event_type: anomaly
-        tx_id: 18
+        tx_id: 19
         anomaly.app_proto: http2
         anomaly.event: failed_decompression
   # The shipped bidirectional event rule alerts once in each direction.
@@ -23,19 +24,19 @@ checks:
       count: 1
       match:
         event_type: alert
-        tx_id: 18
+        tx_id: 19
         alert.signature_id: 2290009
-        http.url: /pressure
-        http.http2.stream_id: 33
+        http.url: /release
+        http.http2.stream_id: 35
         direction: to_client
   - filter:
       count: 1
       match:
         event_type: alert
-        tx_id: 18
+        tx_id: 19
         alert.signature_id: 2290009
-        http.url: /pressure
-        http.http2.stream_id: 33
+        http.url: /release
+        http.http2.stream_id: 35
         direction: to_server
   # Body inspection works before pressure and after the held bodies finish.
   - filter:
