@@ -1,0 +1,146 @@
+requires:
+  min-version: 8.0.10
+
+args:
+  - -k none
+  - --set exception-policy=ignore
+
+checks:
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 60001
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 60002
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 60003
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 60004
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 60005
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 60006
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 60007
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 60008
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 60009
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 60010
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 60011
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 61001
+        alert.action: blocked
+        pcap_cnt: 108
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 61002
+        alert.action: blocked
+        pcap_cnt: 122
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 61003
+        alert.action: blocked
+        pcap_cnt: 134
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 61004
+        alert.action: blocked
+        pcap_cnt: 143
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 61005
+        alert.action: blocked
+        pcap_cnt: 151
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 61006
+        alert.action: blocked
+        pcap_cnt: 161
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 61007
+        alert.action: blocked
+        pcap_cnt: 169
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 61009
+        alert.action: blocked
+        pcap_cnt: 179
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 61010
+        alert.action: blocked
+        pcap_cnt: 191
