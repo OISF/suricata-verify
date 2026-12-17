@@ -1,0 +1,23 @@
+requires:
+  min-version: 9
+
+pcap: false
+command: |
+  ${SRCDIR}/src/suricata --set classification-file="${SRCDIR}/classification.config" --set reference-config-file="${SRCDIR}/reference.config" -l ${OUTPUT_DIR} -c ${TEST_DIR}/suricata.yaml -r ${TEST_DIR}/ -S ${TEST_DIR}/test.rules
+
+checks:
+  # Redmine #1826: a relative keyword written before the buffer modifier
+  # must not be rejected because of a fast_pattern:only content in a
+  # different buffer
+  - filter:
+      count: 0
+      match:
+        event_type: engine
+        engine.message: "previous keyword has a fast_pattern:only; set. Can't have relative keywords around a fast_pattern only content"
+
+  # both ticket rules load
+  - filter:
+      count: 1
+      match:
+        event_type: engine
+        engine.message: "1 rule files processed. 2 rules successfully loaded, 0 rules failed, 0 rules skipped"

@@ -1,0 +1,2 @@
+alert http any any -> any any (msg:"relative keyword before buffer modifier"; content:"whatever"; fast_pattern:only; content:"ABC"; http_uri; content:"123"; distance:3; http_uri; sid:18261; rev:1;)
+alert http any any -> any any (msg:"relative keyword after buffer modifier"; content:"whatever"; fast_pattern:only; content:"ABC"; http_uri; content:"123"; http_uri; distance:3; sid:18262; rev:1;)
