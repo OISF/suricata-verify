@@ -116,3 +116,9 @@ checks:
       match:
         event_type: alert
         alert.signature_id: 40
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 50
+        http.request_headers[0].table_size_update: 4096

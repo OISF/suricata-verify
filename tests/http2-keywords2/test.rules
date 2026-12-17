@@ -18,3 +18,5 @@ alert http2 any any -> any any (http_request_line; content:"GET /humans.txt HTTP
 alert http2 any any -> any any (http.stat_msg; content:!"OK"; sid:38;)
 alert http2 any any -> any any (http.stat_msg; bsize:0; sid:39;)
 alert http2 any any -> any any (http_response_line; content:"HTTP/2 200|0d 0a|"; startswith; endswith; sid:40;)
+
+alert http2 any any -> any any (msg:"size update 4096"; http2.size_update:4096; sid:50;)
