@@ -1,0 +1,5 @@
+alert smb any any -> any any (msg:"SURICATA SMB DCERPC too many presentation contexts"; flow:to_server; app-layer-event:smb.dcerpc_too_many_contexts; classtype:protocol-command-decode; sid:2225019; rev:1;)
+alert smb any any -> any any (msg:"LSARPC opnum 27"; flow:to_server,established; dcerpc.iface:12345778-1234-abcd-ef00-0123456789ab; dcerpc.opnum:27; sid:1; rev:1;)
+alert smb any any -> any any (msg:"SAMR opnum 27 (SamrOpenAlias)"; flow:to_server,established; dcerpc.iface:12345778-1234-abcd-ef00-0123456789ac; dcerpc.opnum:27; sid:2; rev:1;)
+alert smb any any -> any any (msg:"LSARPC opnum 0 (LsarClose)"; flow:to_server,established; dcerpc.iface:12345778-1234-abcd-ef00-0123456789ab; dcerpc.opnum:0; sid:3; rev:1;)
+alert smb any any -> any any (msg:"SAMR opnum 0"; flow:to_server,established; dcerpc.iface:12345778-1234-abcd-ef00-0123456789ac; dcerpc.opnum:0; sid:4; rev:1;)

@@ -1,0 +1,141 @@
+requires:
+  min-version: 9
+
+checks:
+  - filter:
+      count: 5
+      match:
+        event_type: alert
+  # the event is set once per mismatched BINDACK, on the tx of the BIND
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 2225021
+        smb.dcerpc.request: BIND
+        smb.dcerpc.response: BINDACK
+  # samr: 2 contexts and 2 results, no event
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 2225021
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ac
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: BIND
+        smb.dcerpc.response: BINDACK
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ac
+        smb.dcerpc.interfaces[0].context_id: 0
+        smb.dcerpc.interfaces[0].ack_result: 2
+        smb.dcerpc.interfaces[1].uuid: 12345778-1234-abcd-ef00-0123456789ac
+        smb.dcerpc.interfaces[1].context_id: 1
+        smb.dcerpc.interfaces[1].ack_result: 0
+  # lsarpc: 2 contexts and 1 result, the second context is not acked
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2225021
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ab
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: BIND
+        smb.dcerpc.response: BINDACK
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ab
+        smb.dcerpc.interfaces[0].context_id: 0
+        smb.dcerpc.interfaces[0].ack_result: 0
+        smb.dcerpc.interfaces[1].uuid: 12345778-1234-abcd-ef00-0123456789ab
+        smb.dcerpc.interfaces[1].context_id: 1
+        not-has-key: smb.dcerpc.interfaces[1].ack_result
+  # srvsvc: 1 context and 2 results, the extra result is ignored
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2225021
+        smb.dcerpc.interfaces[0].uuid: 4b324fc8-1670-01d3-1278-5a47bf6ee188
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: BIND
+        smb.dcerpc.response: BINDACK
+        smb.dcerpc.interfaces[0].uuid: 4b324fc8-1670-01d3-1278-5a47bf6ee188
+        smb.dcerpc.interfaces[0].context_id: 0
+        smb.dcerpc.interfaces[0].ack_result: 0
+        not-has-key: smb.dcerpc.interfaces[1]
+  # the call on the accepted context of samr matches
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        smb.dcerpc.opnum: 27
+        smb.dcerpc.context_id: 1
+  # on lsarpc, the call on the accepted context matches and the one on
+  # the context without result does not
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        smb.dcerpc.call_id: 3
+        smb.dcerpc.context_id: 0
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        smb.dcerpc.context_id: 1
+  # the call on the only context of srvsvc matches
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 3
+        smb.dcerpc.opnum: 28
+        smb.dcerpc.context_id: 0
+  # the 4 calls are logged with the interface of their context
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: REQUEST
+        smb.dcerpc.response: RESPONSE
+        smb.dcerpc.opnum: 27
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ac
+        smb.dcerpc.interfaces[0].context_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: REQUEST
+        smb.dcerpc.response: RESPONSE
+        smb.dcerpc.opnum: 0
+        smb.dcerpc.call_id: 3
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ab
+        smb.dcerpc.interfaces[0].context_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: REQUEST
+        smb.dcerpc.response: RESPONSE
+        smb.dcerpc.opnum: 0
+        smb.dcerpc.call_id: 4
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ab
+        smb.dcerpc.interfaces[0].context_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: REQUEST
+        smb.dcerpc.response: RESPONSE
+        smb.dcerpc.opnum: 28
+        smb.dcerpc.interfaces[0].uuid: 4b324fc8-1670-01d3-1278-5a47bf6ee188
+        smb.dcerpc.interfaces[0].context_id: 0

@@ -1,0 +1,116 @@
+requires:
+  min-version: 9
+
+checks:
+  - filter:
+      count: 3
+      match:
+        event_type: alert
+  # first pipe: opnum 1 is called on samr
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        smb.dcerpc.opnum: 1
+        smb.dcerpc.context_id: 0
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ac
+        smb.dcerpc.interfaces[0].context_id: 0
+  # second pipe, same file id: opnum 5 is called before any BIND. It is
+  # seen as a DCERPC call, but not as one on the interface of the first
+  # pipe, nor on the one bound later.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 4
+        smb.dcerpc.opnum: 5
+        not-has-key: smb.dcerpc.interfaces
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 3
+  # second pipe: opnum 0 is called on lsarpc once bound, not on samr
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 5
+        smb.dcerpc.opnum: 0
+        smb.dcerpc.context_id: 0
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ab
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 6
+  # each call is logged with the interface bound on its pipe
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: REQUEST
+        smb.dcerpc.response: RESPONSE
+        smb.dcerpc.opnum: 1
+        smb.dcerpc.call_id: 2
+        smb.dcerpc.context_id: 0
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ac
+        smb.dcerpc.interfaces[0].version: "1.0"
+        smb.dcerpc.interfaces[0].context_id: 0
+  # the call made before the BIND has no interface
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: REQUEST
+        smb.dcerpc.response: RESPONSE
+        smb.dcerpc.opnum: 5
+        smb.dcerpc.call_id: 1
+        smb.dcerpc.context_id: 0
+        not-has-key: smb.dcerpc.interfaces
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: REQUEST
+        smb.dcerpc.response: RESPONSE
+        smb.dcerpc.opnum: 0
+        smb.dcerpc.call_id: 3
+        smb.dcerpc.context_id: 0
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ab
+        smb.dcerpc.interfaces[0].version: "0.0"
+        smb.dcerpc.interfaces[0].context_id: 0
+  # no call is logged with two interfaces
+  - filter:
+      count: 0
+      match:
+        event_type: smb
+        smb.dcerpc.request: REQUEST
+        has-key: smb.dcerpc.interfaces[1]
+  # each BIND is logged with its interface
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: BIND
+        smb.dcerpc.response: BINDACK
+        smb.dcerpc.call_id: 1
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ac
+        smb.dcerpc.interfaces[0].context_id: 0
+        smb.dcerpc.interfaces[0].ack_result: 0
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: BIND
+        smb.dcerpc.response: BINDACK
+        smb.dcerpc.call_id: 2
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ab
+        smb.dcerpc.interfaces[0].context_id: 0
+        smb.dcerpc.interfaces[0].ack_result: 0

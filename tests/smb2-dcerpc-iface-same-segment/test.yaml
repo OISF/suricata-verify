@@ -1,0 +1,85 @@
+requires:
+  min-version: 9
+
+checks:
+  # 3 calls, each alerting on its opnum and on the interface of its context
+  - filter:
+      count: 6
+      match:
+        event_type: alert
+  # each call is seen as a DCERPC request
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1001
+        smb.dcerpc.opnum: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1002
+        smb.dcerpc.opnum: 2
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1105
+        smb.dcerpc.opnum: 105
+  # call on SAMR sent with the CLOSE of its pipe
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        smb.dcerpc.opnum: 1
+        smb.dcerpc.context_id: 0
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ac
+        smb.dcerpc.interfaces[0].context_id: 0
+  # call on LSARPC sent with a new BIND of DRSUAPI on its context
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 5
+        smb.dcerpc.opnum: 2
+        smb.dcerpc.context_id: 0
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ab
+        smb.dcerpc.interfaces[0].context_id: 0
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 6
+  # call made after the new BIND is accepted: DRSUAPI, no longer LSARPC
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 9
+        smb.dcerpc.opnum: 105
+        smb.dcerpc.context_id: 0
+        smb.dcerpc.interfaces[0].uuid: e3514235-4b06-11d1-ab04-00c04fc2dcd2
+        smb.dcerpc.interfaces[0].context_id: 0
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 8
+  # the calls are logged with the interface of their context
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: REQUEST
+        smb.dcerpc.call_id: 2
+        smb.dcerpc.opnum: 1
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ac
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: REQUEST
+        smb.dcerpc.call_id: 2
+        smb.dcerpc.opnum: 2
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ab

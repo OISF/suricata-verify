@@ -1,0 +1,111 @@
+requires:
+  min-version: 9
+
+checks:
+  # 4 calls, each alerting on its opnum and on the interface of its context
+  - filter:
+      count: 8
+      match:
+        event_type: alert
+  # each call is seen as a DCERPC request
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1001
+        smb.dcerpc.opnum: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1002
+        smb.dcerpc.opnum: 2
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1003
+        smb.dcerpc.opnum: 3
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1004
+        smb.dcerpc.opnum: 4
+  # context 0 bound to SAMR
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        smb.dcerpc.opnum: 1
+        smb.dcerpc.context_id: 0
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ac
+        smb.dcerpc.interfaces[0].context_id: 0
+  # context 0 presented again with LSARPC and rejected: still SAMR
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 4
+        smb.dcerpc.opnum: 2
+        smb.dcerpc.context_id: 0
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ac
+        smb.dcerpc.interfaces[0].context_id: 0
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 5
+  # context 0 presented again with LSARPC and accepted: now LSARPC
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 8
+        smb.dcerpc.opnum: 3
+        smb.dcerpc.context_id: 0
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ab
+        smb.dcerpc.interfaces[0].context_id: 0
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 7
+  # lsarpc pipe: the BIND of LSARPC is accepted, the ALTER_CONTEXT of
+  # DRSUAPI sent before the BINDACK is rejected
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 11
+        smb.dcerpc.opnum: 4
+        smb.dcerpc.context_id: 0
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ab
+        smb.dcerpc.interfaces[0].context_id: 0
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 12
+  # the rejected ALTER_CONTEXT are logged with the interface they proposed
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: ALTER_CONTEXT
+        smb.dcerpc.response: ALTER_CONTEXT_RESP
+        smb.dcerpc.call_id: 3
+        smb.dcerpc.interfaces[0].uuid: 12345778-1234-abcd-ef00-0123456789ab
+        smb.dcerpc.interfaces[0].context_id: 0
+        smb.dcerpc.interfaces[0].ack_result: 2
+  - filter:
+      count: 1
+      match:
+        event_type: smb
+        smb.dcerpc.request: ALTER_CONTEXT
+        smb.dcerpc.response: ALTER_CONTEXT_RESP
+        smb.dcerpc.call_id: 2
+        smb.dcerpc.interfaces[0].uuid: e3514235-4b06-11d1-ab04-00c04fc2dcd2
+        smb.dcerpc.interfaces[0].context_id: 0
+        smb.dcerpc.interfaces[0].ack_result: 2
