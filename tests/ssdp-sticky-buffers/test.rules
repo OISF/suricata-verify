@@ -1,0 +1,5 @@
+alert ssdp any any -> any any (ssdp.nt; content:"unexpected-msearch-nt"; sid:1; rev:1;)
+alert ssdp any any -> any any (ssdp.nts; content:"unexpected-msearch-nts"; sid:2; rev:1;)
+alert ssdp any any -> any any (ssdp.st; content:"unexpected-notify-st"; sid:3; rev:1;)
+alert ssdp any any -> any any (ssdp.user_agent; content:"UnexpectedNotify/1.0"; sid:4; rev:1;)
+alert ssdp any any -> any any (frame:ssdp.pdu; content:"M-SEARCH"; startswith; sid:5; rev:1;)

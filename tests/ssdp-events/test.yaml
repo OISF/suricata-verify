@@ -1,0 +1,121 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        tx_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 3
+        tx_id: 2
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 4
+        tx_id: 3
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        tx_id: 4
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 6
+        tx_id: 5
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 7
+        tx_id: 1
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 8
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 9
+        tx_id: 6
+  - filter:
+      count: 7
+      match:
+        event_type: alert
+  - filter:
+      count: 1
+      match:
+        event_type: ssdp
+        pcap_cnt: 4
+        ssdp.type: request
+        ssdp.headers[63].name: X-Filler-61
+        ssdp.headers[63].value: "61"
+  - filter:
+      count: 0
+      match:
+        event_type: ssdp
+        ssdp.headers[64].name: USER-AGENT
+  - filter:
+      count: 1
+      match:
+        event_type: ssdp
+        pcap_cnt: 3
+        ssdp.method: NOTIFY
+        ssdp.headers[2].name: NTS
+        ssdp.headers[2].value: ssdp:propchange
+  - filter:
+      count: 1
+      match:
+        event_type: ssdp
+        pcap_cnt: 5
+        ssdp.type: request
+        ssdp.method: M-SEARCH
+  - filter:
+      count: 6
+      match:
+        event_type: ssdp
+        ssdp.type: request
+  - filter:
+      count: 1
+      match:
+        event_type: ssdp
+        pcap_cnt: 6
+        ssdp.type: malformed
+  - filter:
+      count: 1
+      match:
+        event_type: ssdp
+        pcap_cnt: 7
+        ssdp.type: request
+        ssdp.headers[2].name: ST
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: ssdp
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.app_layer.flow.ssdp: 1
+        stats.app_layer.tx.ssdp: 6
+        stats.app_layer.error.ssdp.parser: 1
