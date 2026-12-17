@@ -1,0 +1,25 @@
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: tls
+        tls.sni: cloudflare-ech.com
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: tls
+  # The client data segment that arrives ahead of the gap must not be
+  # dropped by the fallback rule before the protocol is known.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  - stats:
+      ips.accepted: 12
+      ips.blocked: 0
