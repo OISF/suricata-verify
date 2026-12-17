@@ -1,0 +1,87 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+  - --set stream.reassembly.urgent.policy=oob
+
+pcap: ../telnet-01/telnet.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
+  # login exchange plus one command tx per post-auth client line
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.app_layer.tx.telnet: 5
+  - filter:
+      count: 5
+      match:
+        event_type: telnet
+  # the login exchange: the post-login banner lines are logged with
+  # the exchange, all of them fit the buffer
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.login: fake
+        telnet.auth_result: success
+        telnet.password_redacted: true
+        telnet.request[0]: "fake"
+        telnet.request[1]: "******"
+        telnet.request.__len: 2
+        telnet.response[3]: "Warning: no Kerberos tickets issued."
+        telnet.response[10]: "known fix for it exists, include that as well."
+        not-has-key:
+          - telnet.truncated
+  # the ping command: the excerpt holds the whole output and the span
+  # length is kept
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "/sbin/ping www.yahoo.com"
+        telnet.response[0]: "PING www.yahoo.com (204.71.200.67): 56 data bytes"
+        telnet.response_len: 591
+        not-has-key:
+          - telnet.truncated
+  # ls: the span is the server prompt only, no complete line
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "ls"
+        telnet.response_len: 2
+        not-has-key:
+          - telnet.response
+  # ls -a: the response excerpt plus the span length
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "ls -a"
+        telnet.response[0]: ".         ..        .cshrc    .login    .mailrc   .profile  .rhosts"
+        telnet.response_len: 71
+  # the last command closes at EOF, no response seen
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "exit"
+        not-has-key:
+          - telnet.response
+  # the frame-to-transaction link: a match in the ls -a command
+  # frame alerts with that frame's tx, whose record is the command's
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        tx_id: 3
+        frame.tx_id: 3
+        frame.length: 71
+        telnet.request[0]: "ls -a"

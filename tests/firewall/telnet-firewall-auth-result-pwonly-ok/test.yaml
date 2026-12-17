@@ -1,0 +1,37 @@
+requires:
+  min-version: 9
+
+args:
+  - --simulate-ips
+  - -k none
+
+pcap: telnet-ok.pcap
+
+checks:
+  # a password-only login that succeeds: the result phase opens on the
+  # result line, where the keyword reads "success"
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        pcap_cnt: 4
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 31
+        alert.action: allowed
+        pcap_cnt: 8
+        firewall.hook: telnet:login:response_result
+  - filter:
+      count: 0
+      match:
+        event_type: drop
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.auth_result: success
+        telnet.password_redacted: true
+        telnet.request: ["******"]
+        telnet.response: ["Password: ", "Last login: Mon Nov 17 10:00:00 2026"]

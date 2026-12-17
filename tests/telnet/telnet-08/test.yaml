@@ -1,0 +1,50 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+pcap: telnet.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
+  # the success line is never seen (no "Last login:"): the exchange
+  # stays pending, and the session that follows is not part of it
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.app_layer.tx.telnet: 1
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.login: admin
+        telnet.auth_result: pending
+        telnet.password_redacted: true
+        telnet.request[0]: admin
+        telnet.request[1]: "******"
+        telnet.request.__len: 2
+        telnet.response[0]: "login: "
+        telnet.response[2]: "Password: "
+        telnet.response.__len: 3
+  # the session content is not captured in the exchange lines
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.request__contains: id
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.request__contains: SESSION-PASSWORD-2
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.response__contains: "uid=0(root) gid=0(root)"

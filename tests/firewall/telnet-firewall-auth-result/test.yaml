@@ -1,0 +1,31 @@
+requires:
+  min-version: 9
+
+args:
+  - --simulate-ips
+  - -k none
+
+pcap: ../../telnet/telnet-03/telnet.pcap
+
+checks:
+  # telnet-03 logs a failed login first: the failure rule drops the
+  # flow, with the alert attached to the drop
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 32
+        alert.action: blocked
+  # the first exchange succeeded: the success keyword accepted it
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 31
+        alert.action: allowed
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
+        flow.action: drop

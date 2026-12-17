@@ -1,0 +1,6 @@
+# the command tx phase walk: the response phase is current for the whole
+# span, so it is evaluated on every server packet of it
+accept:hook,alert telnet:command:request_command any any -> any any (sid:11;)
+accept:hook,alert telnet:command:request_complete any any -> any any (sid:12;)
+accept:hook,alert telnet:command:response_response any any <> any any (sid:13;)
+accept:hook,alert telnet:command:response_complete any any <> any any (sid:14;)

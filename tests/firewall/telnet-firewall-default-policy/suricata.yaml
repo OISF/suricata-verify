@@ -1,0 +1,32 @@
+%YAML 1.1
+---
+
+stats:
+  enabled: yes
+  interval: 8
+
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - stats
+        - flow
+        - alert
+        - drop:
+            alerts: yes
+            flows: all
+        - telnet
+
+firewall:
+  policies:
+    packet:
+      default-policy: ["accept:hook"]
+    app:
+      default-policy: ["accept:hook"]
+      telnet:
+        command:
+          # a command tx that reaches the end of its response span is
+          # dropped by the sub-state policy, no rule needed
+          response-complete: ["drop:flow"]

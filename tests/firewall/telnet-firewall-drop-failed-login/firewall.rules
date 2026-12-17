@@ -1,0 +1,9 @@
+# accept the login phases until the result; the result state is the
+# decision point, and a failed one drops the flow with an alert
+accept:hook telnet:login:request_login any any -> any any (sid:1;)
+accept:hook telnet:login:request_password any any -> any any (sid:2;)
+accept:hook telnet:login:request_complete any any -> any any (sid:3;)
+accept:hook telnet:login:response_login_prompt any any <> any any (sid:4;)
+accept:hook telnet:login:response_password_prompt any any <> any any (sid:5;)
+drop:flow,alert telnet:login:response_result any any <> any any (telnet.auth_result; content:"failure"; sid:6;)
+accept:hook telnet:login:response_complete any any <> any any (sid:7;)

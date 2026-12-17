@@ -1,0 +1,1 @@
+alert telnet any any -> any any (msg:"SURICATE TELNET command output"; flow:to_client; frame:data; content:".cshrc"; sid:1; rev:1;)
