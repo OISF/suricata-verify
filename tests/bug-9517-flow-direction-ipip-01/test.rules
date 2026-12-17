@@ -1,0 +1,3 @@
+alert ip 10.0.0.94 any -> 10.1.0.237 any (msg:"IPIP fwd ip-only"; sid:1;)
+alert ip 10.1.0.237 any -> 10.0.0.94 any (msg:"IPIP rev ip-only"; sid:2;)
+alert ip 10.1.0.237 any -> 10.0.0.94 any (msg:"IPIP rev packet"; ttl:127; sid:3;)

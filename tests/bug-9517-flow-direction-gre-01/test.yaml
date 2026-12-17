@@ -1,0 +1,39 @@
+requires:
+  min-version: 9
+
+pcap: ../bug-7841-01/gre-eth0.pcap
+
+args:
+- -k none
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_ip: 10.170.28.200
+        dest_ip: 10.170.17.157
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        src_ip: 10.170.17.157
+        dest_ip: 10.170.28.200
+  - filter:
+      count: 5
+      match:
+        event_type: alert
+        alert.signature_id: 3
+        src_ip: 10.170.17.157
+        dest_ip: 10.170.28.200
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        proto: GRE
+        src_ip: 10.170.28.200
+        dest_ip: 10.170.17.157
+        flow.pkts_toserver: 5
+        flow.pkts_toclient: 5
