@@ -57,6 +57,17 @@ def check_skip(skip, suricata_config=None, win32=False):
                     item.get("msg", "not for feature %s" % item["feature"])
                 )
 
+        if "env" in item:
+            # Inverse of the "env" requirement: skip the test when the
+            # variable is set. Lets a test opt out of a specific run
+            # configuration without every other run having to set a
+            # variable to opt in.
+            for env in item["env"]:
+                if env in os.environ:
+                    raise UnsatisfiedRequirementError(
+                        item.get("msg", "not for env var %s" % env)
+                    )
+
         if "config" in item:
             for pattern, need_val in item["config"].items():
                 for key, val in suricata_config.config.items():
