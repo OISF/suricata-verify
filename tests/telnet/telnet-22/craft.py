@@ -65,7 +65,7 @@ s2c(b"top secret\r\n$ ")
 c2s(b"sudo -u bob cat /root/other.txt\r\n")
 # the localized sudo prompt: no line end, a held flush decides it;
 # a missed match would log the answer in clear
-s2c("[sudo] Passwort f\xc3\xbcr bob: ".encode("latin-1") if False else "[sudo] Passwort für bob: ".encode("utf-8"))
+s2c("[sudo] Passwort für bob: ".encode())
 c2s("geheimnisvoll\r\n".encode())
 s2c(b"other secret\r\n$ ")
 finish()

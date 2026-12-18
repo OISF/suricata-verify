@@ -1,0 +1,51 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+pcap: telnet.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.login: dave
+        telnet.auth_result: success
+  - filter:
+      count: 4
+      match:
+        event_type: telnet
+        telnet.request[0]: "******"
+        telnet.password_redacted: true
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.request[0]: "davepw"
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.request[0]: "zhpass"
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.request[0]: "japass"
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.request[0]: "kopass"
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.request[0]: "plpass"
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
