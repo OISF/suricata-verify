@@ -1,0 +1,91 @@
+environment: tap
+
+requires:
+  min-version: 9
+  command:
+    - ethtool
+    - jq
+
+args:
+  - --pcap=br0
+  - -S /dev/null
+
+client: |
+  dut="ip netns exec dut"
+
+  for i in 0 1; do
+    ${dut} ip link add offload${i} type veth peer name peer${i} || exit 1
+    ${dut} ip link set offload${i} up || exit 1
+    ${dut} ip link set peer${i} up || exit 1
+    ${dut} ethtool -K offload${i} gro on gso on tso on sg on || exit 1
+    ${dut} ethtool -k offload${i} > ${OUTDIR}/offload${i}.before || exit 1
+    for feature in generic-receive-offload generic-segmentation-offload; do
+      if ! grep -q "^${feature}: on" ${OUTDIR}/offload${i}.before; then
+        echo "error: ${feature} is not on for offload${i}"
+        exit 1
+      fi
+    done
+  done
+
+  # usage: check <name> <expected exit code> <expected log line> <args>
+  check() {
+    name=$1
+    code=$2
+    line=$3
+    shift 3
+    log=${OUTDIR}/${name}
+    mkdir -p ${log}
+
+    rc=0
+    ${dut} timeout -k 10 60 ${SRCDIR}/src/suricata -c ${SRCDIR}/suricata.yaml \
+        --include ${TESTDIR}/afp.yaml --af-packet -S /dev/null -l ${log} \
+        --set classification-file=${SRCDIR}/etc/classification.config \
+        --set reference-config-file=${SRCDIR}/etc/reference.config \
+        --set threshold-file=${SRCDIR}/threshold.config \
+        --set unix-command.enabled=no \
+        --set logging.outputs.1.file.level=perf \
+        --set app-layer.protocols.http.memcap=32mb \
+        --set app-layer.protocols.ftp.memcap=16mb \
+        --set max-pending-packets=10000 \
+        "$@" || rc=$?
+    if [ ${rc} -ne ${code} ]; then
+      echo "error: ${name}: exit code ${rc}, expected ${code}"
+      exit 1
+    fi
+    if ! grep -q "${line}" ${log}/suricata.log; then
+      echo "error: ${name}: no \"${line}\" in suricata.log"
+      exit 1
+    fi
+
+    for i in 0 1; do
+      # Suricata must have turned them off first
+      for feature in gro gso; do
+        if ! grep -q "offload${i}: disabling ${feature} offloading" ${log}/suricata.log; then
+          echo "error: ${name}: ${feature} was not turned off on offload${i}"
+          exit 1
+        fi
+      done
+      ${dut} ethtool -k offload${i} > ${log}/offload${i}.after || exit 1
+      if ! diff ${OUTDIR}/offload${i}.before ${log}/offload${i}.after; then
+        echo "error: ${name}: offload settings changed on offload${i}"
+        failed=yes
+        # start the next case from the original settings
+        ${dut} ethtool -K offload${i} gro on gso on tso on sg on
+      fi
+    done
+  }
+
+  failed=no
+
+  check analysis 0 "no memory limit set, expected to use" --memory-analysis
+
+  check analysis-limit 1 "memory limit of 1.00 MiB exceeded" \
+      --memory-analysis --memory-limit=1mb
+
+  # a limit that fits until the threads allocate their packets
+  limit=$(jq -e '.estimate - (.components.threads / 2 | floor)' \
+      ${OUTDIR}/analysis/memory-analysis.json) || exit 1
+  check limit 1 "after thread setup: memory limit of .* exceeded" \
+      --memory-limit=${limit}
+
+  test ${failed} = no
