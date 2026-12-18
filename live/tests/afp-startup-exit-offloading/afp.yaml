@@ -1,0 +1,12 @@
+%YAML 1.1
+---
+
+af-packet:
+  - interface: offload0
+    threads: 1
+    cluster-id: 80
+    cluster-type: cluster_flow
+  - interface: offload1
+    threads: 1
+    cluster-id: 81
+    cluster-type: cluster_flow
