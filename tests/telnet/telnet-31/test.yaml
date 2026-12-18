@@ -1,0 +1,48 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+pcap: telnet.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.login: alice
+        telnet.auth_result: success
+  # the line that carries the release point of the abandoned
+  # suboption is the stop's cost; every command line behind it is
+  # logged, at the same stream position as in the twin case
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "echo bulk0001"
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "echo bulk0002"
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "echo bulk0003"
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "echo bulk0004"
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "echo bulk0005"
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "echo after"
