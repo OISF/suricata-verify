@@ -1,0 +1,43 @@
+# TLS 1.3 HelloRetryRequest with middlebox-compatibility CCS records. The
+# client CCS must not move the client to client_data; the first Application
+# Data record (packet 16) does. On unfixed builds the CCS at packet 7 enters
+# client_data and this test fails there.
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 100
+      pcap_cnt: 16
+      ts_progress: client_data
+      firewall.hook: tls:client_data
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 100
+      pcap_cnt: 7
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 100
+      pcap_cnt: 5
+- filter:
+    count: 1
+    match:
+      event_type: flow
+      flow.action: accept
+- filter:
+    count: 0
+    match:
+      event_type: drop

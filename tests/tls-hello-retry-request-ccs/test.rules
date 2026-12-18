@@ -1,0 +1,4 @@
+# Ticket 7016. Mirrors rules/tls-events.rules sid 2230016: fires on a
+# duplicated SNI extension. A retried ClientHello after a HelloRetryRequest
+# must not match, also when a middlebox ChangeCipherSpec precedes it.
+alert tls any any -> any any (msg:"SURICATA TLS multiple SNI extensions"; flow:established,to_server; app-layer-event:tls.multiple_sni_extensions; flowint:tls.anomaly.count,+,1; classtype:protocol-command-decode; sid:2230016; rev:1;)
