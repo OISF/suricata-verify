@@ -23,3 +23,18 @@ checks:
       match:
         event_type: nfs
         nfs.procedure: COMPOUND
+  # the rules from test.rules must fire on nothing: a compound that fails
+  # only at an assigned-but-unparsed op is valid traffic. Flow 2 pipelines
+  # its locking compound into an open CLOSE transaction: pre-fix the
+  # failure raised malformed_data on that tx, alerting sid 2223000 against
+  # a healthy request.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 2223000
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 2223001

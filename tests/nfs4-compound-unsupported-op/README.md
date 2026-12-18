@@ -10,4 +10,12 @@ compound for ordinary locking traffic (the same holds for `LOCKU`, `LOCKT`,
 `READLINK`, `RESTOREFH`, `SECINFO`, `TEST_STATEID` and the v4.2 ops). The checks
 pin that none is logged here.
 
+Flow 2 (ports 871) pins the misattribution: a `{PUTFH, CLOSE}` whose transaction
+is still open when a `{SEQUENCE, PUTFH, LOCK}` compound arrives pipelined behind
+it. The LOCK failure must not raise anything on that unrelated transaction:
+with the old `set_event()` the anomaly landed on the newest open transaction and
+both event sids fired around ordinary locking traffic (verified on the pre-fix
+head). `test.rules` carries both rules so the zero-alert checks cannot pass
+vacuously.
+
 Regenerate the capture with `python3 gen.py` (deterministic, no deps).
