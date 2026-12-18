@@ -1,0 +1,39 @@
+# HTTP/2 streams closed by RST_STREAM must reach completion, so that the
+# keywords inspected at the complete state (http2.errorcode,
+# http2.frametype, ...) match on them.
+#
+# stream 1: request with END_STREAM, then client RST_STREAM(CANCEL)
+# stream 3: complete request and response (control)
+# stream 5: request with END_STREAM, then server RST_STREAM(REFUSED_STREAM)
+#
+# https://redmine.openinfosecfoundation.org/issues/9566
+
+requires:
+  min-version: 9
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        http.http2.stream_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        http.http2.stream_id: 5
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 3
+        http.http2.stream_id: 1
+  # control: completed stream
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 4
+        http.http2.stream_id: 3
