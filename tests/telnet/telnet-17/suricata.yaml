@@ -10,3 +10,8 @@ outputs:
         - telnet
         - frame
         - alert
+app-layer:
+  protocols:
+    telnet:
+      enabled: yes
+      log-command-output: yes
