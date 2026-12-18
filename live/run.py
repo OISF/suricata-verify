@@ -872,7 +872,7 @@ def get_test_args(
 def has_suricata_runmode_arg(args: list[str]) -> bool:
     """Return true if args select a Suricata capture/runmode."""
     for arg in args:
-        if arg in ("--af-packet", "--pcap", "--dpdk", "-q"):
+        if arg in ("--af-packet", "--pcap", "--dpdk", "-q", "--unix-socket"):
             return True
         if arg.startswith("--af-packet=") or arg.startswith("--pcap="):
             return True
@@ -920,7 +920,7 @@ def start_suricata(
     if not has_suricata_runmode_arg(test_args):
         raise ValueError(
             'test.yaml "args" must include Suricata runmode args '
-            "(--af-packet, --pcap=..., --dpdk, or -q ...)"
+            "(--af-packet, --pcap=..., --dpdk, -q ..., or --unix-socket)"
         )
     cmd += test_args
 
