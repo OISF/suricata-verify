@@ -40,8 +40,14 @@ checks:
         fileinfo.sha256: "d7f16b579c04dfbf05a9688190279d2f3ba008417884c9f4568a626a56c2a2e7"
   # the truncation happens at the backward write (mid-flow), not at
   # flow teardown: all three fileinfo events carry a pcap_cnt
-  - shell:
-      args: test "$(grep '"event_type":"fileinfo"' eve.json | grep -c '"pcap_cnt"')" -eq 3
+  - filter:
+      count: 3
+      match:
+        event_type: fileinfo
+        has-key: pcap_cnt
   # no desync
-  - shell:
-      args: test "$(grep -Ec 'malformed' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event.__find: malformed

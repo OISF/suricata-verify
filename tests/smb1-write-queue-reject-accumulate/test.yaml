@@ -22,14 +22,25 @@ args:
 
 checks:
   # every rejected first chunk raises the queue-limit event
-  - shell:
-      args: test "$(grep -Ec 'write_queue_size_exceeded' eve.json)" -eq 1100
+  - filter:
+      count: 1100
+      match:
+        event_type: anomaly
+        anomaly.event: write_queue_size_exceeded
   # the rejected transactions are cleaned up: no evictions
-  - shell:
-      args: test "$(grep -Ec 'too_many_transactions' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: too_many_transactions
   # no files were opened (all chunks rejected)
-  - shell:
-      args: test "$(grep -c '"event_type":"fileinfo"' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: fileinfo
   # no desync
-  - shell:
-      args: test "$(grep -Ec 'malformed' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event.__find: malformed

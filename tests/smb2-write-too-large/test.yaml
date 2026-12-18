@@ -32,5 +32,8 @@ checks:
       match:
         event_type: smb
         smb.command: SMB2_COMMAND_WRITE
-  - shell:
-      args: test "$(grep -Ec 'malformed' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event.__find: malformed

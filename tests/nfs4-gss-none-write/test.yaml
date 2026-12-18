@@ -21,5 +21,8 @@ checks:
       args: test "$(grep -Ec 'write_request_too_large' eve.json)" -ge 1
   # no malformed-data anomaly: the rejection is the size reject, not a
   # scanner catch-all
-  - shell:
-      args: test "$(grep -Ec '"event":"malformed_data"' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: malformed_data

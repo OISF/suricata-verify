@@ -21,8 +21,11 @@ checks:
   # the rejection is the only too-large event and the datagram itself is well formed
   - shell:
       args: test "$(grep -Ec 'too_large' eve.json)" -eq "$(grep -Ec 'write_request_too_large' eve.json)"
-  - shell:
-      args: test "$(grep -Ec 'malformed_data' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: malformed_data
   - filter:
       count: 1
       match:

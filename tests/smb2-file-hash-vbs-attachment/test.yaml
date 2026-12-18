@@ -46,6 +46,8 @@ checks:
         event_type: anomaly
         anomaly.app_proto: smb
         anomaly.event: file_overlap
-  # no other app-layer anomalies
-  - shell:
-      args: test "$(grep -E '"event_type":"anomaly"' eve.json | grep -vc 'file_overlap')" -eq 0
+  # The two file_overlap events above are the only anomalies.
+  - filter:
+      count: 2
+      match:
+        event_type: anomaly

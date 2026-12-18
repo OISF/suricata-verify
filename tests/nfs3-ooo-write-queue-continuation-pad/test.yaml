@@ -21,8 +21,11 @@ checks:
         anomaly.event: write_queue_size_exceeded
         tx_id: 1
   # the skip covers the record's XDR padding: the next record parses
-  - shell:
-      args: test "$(grep -Ec 'malformed' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event.__find: malformed
   - filter:
       count: 1
       match:
