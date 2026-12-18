@@ -1,0 +1,25 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+pcap: telnet.pcap
+
+checks:
+  # the hostname shape of the login prompt opens the exchange, and
+  # the client answer is the login name, not a password candidate
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.login: dave
+        telnet.auth_result: success
+        telnet.request[0]: "dave"
+        telnet.request[1]: "******"
+        telnet.response[0]: "Debian GNU/Linux 12 login: "
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
