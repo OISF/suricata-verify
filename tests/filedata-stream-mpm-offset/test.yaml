@@ -1,0 +1,28 @@
+requires:
+  min-version: 9
+  features:
+  - Hyperscan
+pcap: ../filedata-stream-mpm-long/filedata-smtp-big.pcap
+args:
+  - -k none
+checks:
+    - filter:
+        count: 1
+        match:
+            alert.signature_id: 11
+    - filter:
+        count: 1
+        match:
+            alert.signature_id: 12
+    - filter:
+        count: 1
+        match:
+            alert.signature_id: 13
+    - filter:
+        count: 0
+        match:
+            alert.signature_id: 14
+    - filter:
+        count: 0
+        match:
+            alert.signature_id: 15

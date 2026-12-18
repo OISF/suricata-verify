@@ -1,0 +1,28 @@
+requires:
+  min-version: 9
+  features:
+  - Hyperscan
+pcap: ../filedata-stream-mpm-long/filedata-smtp-gap.pcap
+args:
+  - -k none
+checks:
+    - filter:
+        count: 1
+        match:
+            alert.signature_id: 41
+    - filter:
+        count: 1
+        match:
+            alert.signature_id: 42
+    - filter:
+        count: 0
+        match:
+            alert.signature_id: 43
+    - filter:
+        count: 1
+        match:
+            alert.signature_id: 44
+    - filter:
+        count: 0
+        match:
+            alert.signature_id: 45
