@@ -1,0 +1,78 @@
+requires:
+  min-version: 9
+  # DTLS support only exists from the branch that adds it, so skip
+  # where the protocol is not there (probe as other tests do).
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+
+rules: test.rules
+checks:
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: invalid_handshake
+  - filter:
+      count: 5
+      match:
+        event_type: dtls
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        pcap_cnt: 1
+        dtls.type: client_hello
+        dtls.sni: evil.example
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        pcap_cnt: 2
+        dtls.type: server_hello
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        pcap_cnt: 3
+        dtls.type: certificate
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        pcap_cnt: 4
+        dtls.type: certificate_status
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        pcap_cnt: 5
+        dtls.type: server_hello_done
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1031
+        pcap_cnt: 1
+        proto: UDP
+        src_ip: 10.0.0.1
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        flow.pkts_toserver: 1
+        flow.pkts_toclient: 4
+        flow.bytes_toserver: 212
+        flow.bytes_toclient: 379
+        app_proto: dtls
+        proto: UDP
+        src_ip: 10.0.0.1
+        dest_ip: 10.0.0.2
+        src_port: 33444
+        dest_port: 5060

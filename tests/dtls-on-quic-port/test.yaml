@@ -1,0 +1,36 @@
+requires:
+  min-version: 9
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+    - grep -q ALPROTO_QUIC src/app-layer-protos.h > /dev/null
+
+args:
+  - --set
+  - app-layer.protocols.dtls.enabled=yes
+  - --set
+  - app-layer.protocols.dtls.detection-ports.dp=443
+  - --set
+  - app-layer.protocols.quic.enabled=yes
+
+checks:
+  # On port 443 the QUIC probe sees byte shapes a DTLS (and TLS)
+  # record starts with; DTLS is asked first, like TLS is, and the
+  # hello stays dtls.
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.type: client_hello
+        dtls.sni: dtls-on-443.example
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1033
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: dtls
+        dest_port: 443
+        proto: UDP

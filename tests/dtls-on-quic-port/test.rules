@@ -1,0 +1,1 @@
+alert dtls any any -> any any (msg:"DTLS on 443"; dtls.sni; content:"dtls-on-443"; sid:1033; rev:1;)

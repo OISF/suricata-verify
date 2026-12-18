@@ -142,10 +142,11 @@ def empty_ext(etype):
 
 
 def client_hello_body(supported_versions=None, cookie=b"",
-                      legacy_version=DTLS_VERSION_12, extra_exts=b""):
+                      legacy_version=DTLS_VERSION_12, extra_exts=b"",
+                      sni_name="dtls.example.com"):
     ciphers = [0xC02F, 0xC02B, 0xC024, 0xC023, 0x009F, 0x009E, 0x0035, 0x002F, 0x000A]
     extensions = (
-        sni_ext("dtls.example.com")
+        sni_ext(sni_name)
         + supported_groups_ext([29, 23, 21])
         + ec_point_formats_ext([0])
         + signature_algorithms_ext([0x0403, 0x0804, 0x0401])
@@ -185,10 +186,12 @@ def server_hello_body():
 
 
 def ch_datagram(client_port, supported_versions=None, cookie=b"",
-                version=DTLS_VERSION_12, server_port=SERVER_PORT):
+                version=DTLS_VERSION_12, server_port=SERVER_PORT,
+                sni_name="dtls.example.com"):
     """A to-server ClientHello datagram on the given client port."""
     body = client_hello_body(supported_versions=supported_versions,
-                             cookie=cookie, legacy_version=version)
+                             cookie=cookie, legacy_version=version,
+                             sni_name=sni_name)
     return udp_pkt(CLIENT_IP, SERVER_IP, client_port, server_port,
                    dtls_record(HANDSHAKE, version, 0, 0,
                                dtls_handshake(1, 0, body)))
@@ -453,6 +456,385 @@ def build_errors(path):
     write_pcap(path, packets)
 
 
+# A HelloRetryRequest is a ServerHello-format message identified by the
+# reserved random value (RFC 8446 4.1.3, RFC 9147 5.7).
+HRR_RANDOM = bytes.fromhex(
+    "CF21AD74E59A6111BE1D8C021E65B891C2A211167ABB8C5E079E09E2C8A8339C")
+
+
+def sh13_body(hs_random, cookie=b""):
+    """A DTLS 1.3 ServerHello body: legacy 1.2 version, chosen 1.3 in
+    supported_versions (server form: one version, no vector length)."""
+    exts = ext(43, struct.pack("!H", DTLS_VERSION_13))
+    if cookie:
+        exts += ext(44, struct.pack("!H", len(cookie)) + cookie)
+    return (
+        struct.pack("!H", DTLS_VERSION_12)
+        + hs_random
+        + bytes([0])                        # legacy_session_id_echo
+        + struct.pack("!H", 0x1301)         # cipher_suite
+        + bytes([0])                        # compression
+        + struct.pack("!H", len(exts)) + exts
+    )
+
+
+def build_hrr(path):
+    # DTLS 1.3 handshake with a HelloRetryRequest: CH1 (offering 1.3,
+    # SNI first.example), the HRR (ServerHello format, reserved random,
+    # cookie extension), CH2 (message_seq 1, cookie extension, SNI
+    # evil.example) and the real ServerHello. The HRR must not be taken
+    # for a handshake completion: all four messages are logged, and CH2
+    # is still inspected (both SNI rules fire). The HRR itself is logged
+    # as a server_hello, as tshark sees it.
+    cookie = bytes(range(16))
+    ch1 = client_hello_body(supported_versions=[DTLS_VERSION_13,
+                                               DTLS_VERSION_12],
+                            sni_name="first.example")
+    ch2 = client_hello_body(supported_versions=[DTLS_VERSION_13,
+                                               DTLS_VERSION_12],
+                            sni_name="evil.example",
+                            extra_exts=ext(44, struct.pack("!H", len(cookie))
+                                           + cookie))
+    packets = [
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake(1, 0, ch1))),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake(2, 0, sh13_body(HRR_RANDOM,
+                                                           cookie)))),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            dtls_handshake(1, 1, ch2))),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            dtls_handshake(2, 1, sh13_body(bytes(range(32)))))),
+    ]
+    write_pcap(path, packets)
+
+
+def build_hvr(path):
+    # DTLS 1.2 cookie exchange where the second ClientHello is a fresh
+    # message (message_seq 1) carrying the cookie and a different SNI
+    # (evil.example): a HelloVerifyRequest must not end inspection
+    # either, so both SNIs are seen and the ServerHello is logged.
+    cookie = bytes(range(16))
+    ch1 = client_hello_body(supported_versions=[DTLS_VERSION_12],
+                            sni_name="first.example")
+    ch2 = client_hello_body(supported_versions=[DTLS_VERSION_12],
+                            cookie=cookie, sni_name="evil.example")
+    packets = [
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake(1, 0, ch1))),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake(3, 0,
+                                           hello_verify_request_body(cookie)))),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            dtls_handshake(1, 1, ch2))),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            dtls_handshake(2, 1, server_hello_body()))),
+    ]
+    write_pcap(path, packets)
+
+
+def build_garbage_sh(path):
+    # A ServerHello whose body is too short to decode (5 bytes, the
+    # header carried the full length): the undecodable hello must not
+    # end the flow, the next ClientHello is still inspected.
+    ch1 = client_hello_body(supported_versions=[DTLS_VERSION_12],
+                            sni_name="first.example")
+    ch2 = client_hello_body(supported_versions=[DTLS_VERSION_12],
+                            sni_name="evil.example")
+    packets = [
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake(1, 0, ch1))),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake(2, 0, b"\x00" * 5))),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            dtls_handshake(1, 1, ch2))),
+    ]
+    write_pcap(path, packets)
+
+
+def build_bad_record(path):
+    # The 53115 evasion case: an alert record, then one datagram whose
+    # record header carries a TLS version (0x0303) so it is invalid,
+    # then a valid ClientHello with SNI evil.example in the same flow.
+    # The invalid record is reported once (one invalid_record anomaly)
+    # and must not stop the parsing: the hello is still logged and the
+    # SNI rule fires.
+    garbage = b"\x17\x03\x03" + b"\x00" * 6 + b"hello"
+    ch = client_hello_body(supported_versions=[DTLS_VERSION_12],
+                           sni_name="evil.example")
+    packets = [
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(ALERT, DTLS_VERSION_12, 0, 0, b"\x01\x00")),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT, garbage),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            dtls_handshake(1, 0, ch))),
+    ]
+    write_pcap(path, packets)
+
+
+def build_cid_after(path):
+    # A completed DTLS 1.3 handshake, then a unified header record with
+    # the C bit set (RFC 9147 4.2.2 connection ID): plausible protected
+    # traffic after the switch, it must be framed silently, with no
+    # invalid_record anomaly and no transaction.
+    ch = client_hello_body(supported_versions=[DTLS_VERSION_13,
+                                              DTLS_VERSION_12],
+                           sni_name="evil.example")
+    cid_rec = bytes([0x3E]) + b"\x00\x01\x00\x10" + bytes([0x55] * 20)
+    packets = [
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake(1, 0, ch))),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake(2, 0, sh13_body(bytes(range(32)))))),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT, cid_rec),
+    ]
+    write_pcap(path, packets)
+
+
+def build_cid12_after(path):
+    # The same case for RFC 9146 tls12_cid records (content type 25)
+    # after a DTLS 1.2 handshake: epoch 1, a connection ID, silent.
+    cid_rec = (bytes([25]) + struct.pack("!H", DTLS_VERSION_12)
+               + struct.pack("!H", 1) + b"\x00" * 6
+               + bytes([0xAA]) * 4 + struct.pack("!H", 16)
+               + bytes([0x55] * 16))
+    packets = [
+        ch_datagram(CLIENT_PORT, supported_versions=[DTLS_VERSION_12],
+                    sni_name="evil.example"),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake(2, 0, server_hello_body()))),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT, cid_rec),
+    ]
+    write_pcap(path, packets)
+
+
+def build_cid_first(path):
+    # A C-bit record as the first datagram of the flow, before any
+    # handshake: it cannot be framed (no length field is trusted yet),
+    # but the valid ClientHello that follows in the same flow must
+    # still be inspected.
+    cid_rec = bytes([0x3D]) + b"\x00\x01\x00\x08" + bytes([0xAA] * 8) \
+        + bytes([0x55] * 8)
+    ch = client_hello_body(supported_versions=[DTLS_VERSION_12],
+                           sni_name="evil.example")
+    packets = [
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(ALERT, DTLS_VERSION_12, 0, 0, b"\x01\x00")),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT, cid_rec),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            dtls_handshake(1, 0, ch))),
+    ]
+    write_pcap(path, packets)
+
+
+def build_frag_mixed(path, first_type, second_type):
+    # A ClientHello in two fragments whose handshake message headers
+    # disagree on the type. Fragments of one message must agree on it
+    # (RFC 6347 4.2.2): the message is logged under the type of the
+    # fragment that completed it and the disagreement raises
+    # dtls.conflicting_retransmission. Which half carries the SNI
+    # decides whether a buffer lands, never whether the attempt is
+    # visible.
+    body = client_hello_body(supported_versions=[DTLS_VERSION_12],
+                             sni_name="evil.example")
+    half = len(body) // 2
+    packets = [
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake_fragment(first_type, 0,
+                                                    len(body), 0,
+                                                    body[:half]))),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            dtls_handshake_fragment(second_type, 0,
+                                                    len(body), half,
+                                                    body[half:]))),
+    ]
+    write_pcap(path, packets)
+
+
+def build_type_decoy(path):
+    # A one-byte certificate-typed decoy fragment carrying the
+    # ClientHello's own first byte at the hello's message number and
+    # length, then the hello delivered whole. The completion carries
+    # the message: it is logged as the hello it is, with its SNI, and
+    # the type disagreement raises dtls.conflicting_retransmission.
+    body = client_hello_body(supported_versions=[DTLS_VERSION_12],
+                             sni_name="evil.example")
+    packets = [
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake_fragment(11, 0, len(body), 0,
+                                                    body[:1]))),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            dtls_handshake(1, 0, body))),
+    ]
+    write_pcap(path, packets)
+
+
+def build_after_bad_record(path):
+    # Two flows, each starting with a good ClientHello, then a
+    # datagram pairing a broken handshake record with a second
+    # ClientHello (RFC 6347 4.1.2.7: the invalid record is discarded,
+    # the datagram is not). Flow A's bad record is a truncated
+    # handshake header; flow B's declares a fragment longer than the
+    # record. The second hello must be parsed in both.
+    body1 = client_hello_body(supported_versions=[DTLS_VERSION_12],
+                              sni_name="first.example")
+    body2 = client_hello_body(supported_versions=[DTLS_VERSION_12],
+                              cookie=b"ck", sni_name="second.example")
+    hello1 = dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                         dtls_handshake(1, 0, body1))
+    hello2 = dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 2,
+                         dtls_handshake(1, 1, body2))
+    bad_trunc = dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            b"\x01\x00\x00\x0a\x00\x01\x00\x00")
+    # A header declaring the full message as this fragment while the
+    # record carries only 16 bytes of it.
+    bad_hdr = (bytes([1]) + len(body2).to_bytes(3, "big")
+               + struct.pack("!H", 1) + (0).to_bytes(3, "big")
+               + len(body2).to_bytes(3, "big"))
+    oversized = dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            bad_hdr + b"\xaa" * 16)
+    packets = [
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT, hello1),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                bad_trunc + hello2),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT + 1, SERVER_PORT, hello1),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT + 1, SERVER_PORT,
+                oversized + hello2),
+    ]
+    write_pcap(path, packets)
+
+
+def build_quic_port(path):
+    # A DTLS ClientHello on port 443 while QUIC is enabled on it.
+    # QUIC's probe accepts the byte shapes DTLS (and TLS) records
+    # start with, so DTLS has to be asked before QUIC, like TLS
+    # already is; the hello must stay attributed to dtls.
+    body = client_hello_body(supported_versions=[DTLS_VERSION_12],
+                             sni_name="dtls-on-443.example")
+    packets = [
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, 443,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake(1, 0, body))),
+    ]
+    write_pcap(path, packets)
+
+
+def build_nohash(path):
+    # A plain DTLS 1.2 hello pair, run with --disable-hashing: the
+    # JA3 string is not a hash and stays, the JA3 hash and the JA4
+    # are not computed and do not appear, as for TLS.
+    body = client_hello_body(supported_versions=[DTLS_VERSION_12],
+                             sni_name="dtls.example.com")
+    sh = server_hello_body()
+    packets = [
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake(1, 0, body))),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake(2, 0, sh))),
+    ]
+    write_pcap(path, packets)
+
+
+def build_ack(path):
+    # A plaintext DTLS 1.3 ACK (content type 26, epoch 0, RFC 9147 7)
+    # between the two hello records of a 1.3 handshake: an ACK carries
+    # no handshake message and nothing to log, it must be consumed
+    # silently and must not be reported as an invalid record.
+    ch = client_hello_body(supported_versions=[DTLS_VERSION_13,
+                                              DTLS_VERSION_12],
+                           sni_name="evil.example")
+    ack_body = struct.pack("!HHH", 0, 1, 0)  # epochs 0..1, no ranges
+    packets = [
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake(1, 0, ch))),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(26, DTLS_VERSION_12, 0, 1, ack_body)),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake(2, 0, sh13_body(bytes(range(32)))))),
+    ]
+    write_pcap(path, packets)
+
+
+def build_certstatus(path):
+    # An OCSP-stapled DTLS 1.2 server flight, one message per
+    # datagram: ServerHello, Certificate, CertificateStatus (type 22)
+    # and ServerHelloDone. CertificateStatus is a known message type:
+    # it is logged by type, and it must not raise the unknown
+    # handshake anomaly.
+    cert_body = b"\x00\x00\x05" + b"\x00\x00\x02" + b"\x30\x00"
+    cs_body = b"\x01" + b"\x00\x00\x02" + b"oc"
+    packets = [
+        ch_datagram(CLIENT_PORT, supported_versions=[DTLS_VERSION_12],
+                    sni_name="evil.example"),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake(2, 0, server_hello_body()))),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            dtls_handshake(11, 1, cert_body))),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 2,
+                            dtls_handshake(22, 2, cs_body))),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 3,
+                            dtls_handshake(14, 3, b"\x00"))),
+    ]
+    write_pcap(path, packets)
+
+
+def build_flight_split(path):
+    # A DTLS 1.2 flight split into one record per datagram: hellos,
+    # then a cleartext application data record after the hellos (the
+    # epoch has not switched yet), the CCS, and protected records on
+    # both sides of the switch. Every datagram is framed, nothing
+    # raises an anomaly, and the flow stays inspectable.
+    packets = [
+        ch_datagram(CLIENT_PORT, supported_versions=[DTLS_VERSION_12]),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake(2, 0, server_hello_body()))),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            dtls_handshake(11, 1, b"\x00\x00\x05"
+                                           + b"\x00\x00\x02\x30\x00"))),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT,
+                dtls_record(APP_DATA, DTLS_VERSION_12, 0, 2,
+                            b"cleartext-after")),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT,
+                dtls_record(CCS, DTLS_VERSION_12, 0, 3, b"\x01")),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 1, 0,
+                            dtls_handshake(20, 2, b"\x11" * 12))),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT,
+                dtls_record(APP_DATA, DTLS_VERSION_12, 1, 0, b"\x22" * 16)),
+    ]
+    write_pcap(path, packets)
+
+
 def main():
     if len(sys.argv) < 3:
         print(__doc__)
@@ -472,6 +854,22 @@ def main():
         "errors": build_errors,
         "dtls10": build_dtls10,
         "negative": build_negative,
+        "hrr": build_hrr,
+        "hvr": build_hvr,
+        "garbage-sh": build_garbage_sh,
+        "bad-record": build_bad_record,
+        "cid-after": build_cid_after,
+        "cid12-after": build_cid12_after,
+        "cid-first": build_cid_first,
+        "frag-lastcert": lambda p: build_frag_mixed(p, 1, 11),
+        "frag-firstcert": lambda p: build_frag_mixed(p, 11, 1),
+        "ack": build_ack,
+        "certstatus": build_certstatus,
+        "flight-split": build_flight_split,
+        "type-decoy": build_type_decoy,
+        "after-bad-record": build_after_bad_record,
+        "quic-port": build_quic_port,
+        "nohash": build_nohash,
     }
     if kind not in builders:
         print(f"unknown kind {kind}; choose from {sorted(builders)}")

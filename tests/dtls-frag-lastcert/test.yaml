@@ -1,0 +1,29 @@
+requires:
+  min-version: 9
+  # DTLS support only exists from the branch that adds it, so skip
+  # where the protocol is not there (probe as other tests do).
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+rules: test.rules
+checks:
+
+  # ClientHello fragmented honestly except the last fragment, typed
+  # `certificate`: the message is what its first fragment said, so it
+  # logs as a client_hello with its SNI, the hello rule fires, and
+  # the type disagreement raises conflicting_retransmission.
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.type: client_hello
+        dtls.sni: evil.example
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.event: conflicting_retransmission
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1031
