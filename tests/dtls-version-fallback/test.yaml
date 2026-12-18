@@ -1,0 +1,86 @@
+requires:
+  min-version: 9
+  # DTLS support only exists from the branch that adds it, so skip
+  # where the protocol is not there (probe as other tests do).
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+rules: test.rules
+checks:
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+  # The offer: DTLS 1.3 is visible in the ClientHello itself.
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.type: client_hello
+        dtls.version: "DTLS 1.3"
+        pcap_cnt: 1
+  # The final ServerHello selects 1.2: it settles the session.
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.type: server_hello
+        dtls.version: "DTLS 1.2"
+        pcap_cnt: 2
+  # The client's messages after the fallback log 1.2, not the offer.
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.type: client_key_exchange
+        dtls.version: "DTLS 1.2"
+        pcap_cnt: 3
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.type: alert
+        dtls.version: "DTLS 1.2"
+        pcap_cnt: 4
+  # dtls.version matches the selected version in both directions, and
+  # does NOT match the offered 1.3 on the client hello any more.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1041
+        pcap_cnt: 2
+        tx_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1041
+        pcap_cnt: 3
+        tx_id: 2
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1041
+        pcap_cnt: 4
+        tx_id: 3
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1041
+        pcap_cnt: 1
+  - filter:
+      count: 1
+      match:
+        app_proto: dtls
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        event_type: flow
+        flow.bytes_toclient: 220
+        flow.bytes_toserver: 293
+        flow.pkts_toclient: 2
+        flow.pkts_toserver: 2
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444

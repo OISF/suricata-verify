@@ -1,0 +1,1 @@
+alert dtls any any -> any any (msg:"DTLS 1.2 selected"; dtls.version; content:"|fe fd|"; sid:1041; rev:1;)
