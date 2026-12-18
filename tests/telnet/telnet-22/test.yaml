@@ -22,7 +22,7 @@ checks:
         event_type: telnet
         telnet.request[0]: "sudo cat /root/secret.txt"
   - filter:
-      count: 1
+      count: 2
       match:
         event_type: telnet
         telnet.request[0]: "******"
@@ -32,6 +32,22 @@ checks:
       match:
         event_type: telnet
         telnet.request[0]: "sudopass"
+  # the localized prompt shape redacts the same way
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "sudo -u bob cat /root/other.txt"
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.request[0]: "geheimnisvoll"
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.request[1]: "geheimnisvoll"
   - filter:
       count: 0
       match:
