@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """A server that never prints a result line: no `Last login:`, no
 rejection. The failure markers are only consulted in the bounded
-window after the password; when the window elapses without one and
-the client types again, that typing is the success and the first
-command of the session.
+window after the password; when the window elapses without one, the
+parser does not invent an outcome: the login stays pending and the
+typed lines are frames, not commands.
 
   python3 craft.py telnet.pcap
 

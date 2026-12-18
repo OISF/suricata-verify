@@ -8,19 +8,21 @@ pcap: telnet.pcap
 
 checks:
   # no result line ever arrives: the failure window runs out over
-  # the banner lines and the next client line is a command, so the
-  # exchange completes as a success
+  # the banner lines, and the typed line is not promoted to a
+  # command: the login stays what the server left it, pending
   - filter:
       count: 1
       match:
         event_type: telnet
         telnet.login: ops
-        telnet.auth_result: success
+        telnet.auth_result: pending
         telnet.request[0]: "ops"
         telnet.request[1]: "******"
         telnet.response[0]: "host.example login: "
+  # no command record: the session lines of a login with no
+  # recognized outcome stay in the frames
   - filter:
-      count: 1
+      count: 0
       match:
         event_type: telnet
         telnet.request[0]: "df -h"

@@ -1,0 +1,42 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+pcap: telnet.pcap
+
+checks:
+  # the login exchange: the password answer is redacted as usual
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.login: alice
+        telnet.auth_result: success
+        telnet.request[0]: "alice"
+        telnet.request[1]: "******"
+  # the PASSCODE answer lands on the first command tx and is redacted
+  # there: the held prompt before any command reaches the handler
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "******"
+        telnet.password_redacted: true
+  # and it is never logged in clear anywhere
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.request[0]: "codelock42"
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "id -u"
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
