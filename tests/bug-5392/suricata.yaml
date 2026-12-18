@@ -64,10 +64,5 @@ app-layer:
            response-body-inspect-window: 16kb
            response-body-decompress-layer-limit: 2
            http-body-inline: auto
-           swf-decompression:
-             enabled: yes
-             type: both
-             compress-depth: 100kb
-             decompress-depth: 100kb
            double-decode-path: no
            double-decode-query: no
