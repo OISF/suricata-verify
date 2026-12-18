@@ -1,0 +1,17 @@
+requires:
+  pcap: false
+
+unix-commands:
+  - "command-list"
+
+checks:
+  - filter:
+      filename: sc.json
+      count: 1
+      match:
+        return: OK
+  # every command returned by suricata is known locally by suricatasc
+  - shell:
+      requires:
+        min-version: 9.0.0
+      args: python3 ${TEST_DIR}/check-list-commands.py
