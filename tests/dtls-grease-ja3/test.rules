@@ -1,0 +1,5 @@
+alert dtls any any -> any any (msg:"DTLS ja3 clean of grease"; dtls.ja3; content:"65277,6666"; sid:1042; rev:1;)
+alert dtls any any -> any any (msg:"DTLS ja3 full"; dtls.ja3; content:"65277,6666-49199-49195-49200,0-10-11-13-16-35-23-43-2586,29-23-21,0"; sid:1043; rev:1;)
+alert dtls any any -> any any (msg:"DTLS ja3 hash"; dtls.ja3.hash; content:"b32da99a95767a12ba399e68e1cc8696"; sid:1044; rev:1;)
+alert udp any any -> any any (msg:"DTLS ja3 keeps 0x1a0a"; dtls.ja3; content:"6666"; sid:1045; rev:1;)
+alert udp any any -> any any (msg:"DTLS ja3 keeps 0x0a1a"; dtls.ja3; content:"2586"; sid:1046; rev:1;)

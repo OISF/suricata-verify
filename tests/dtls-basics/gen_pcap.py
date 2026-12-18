@@ -835,6 +835,63 @@ def build_flight_split(path):
     write_pcap(path, packets)
 
 
+def build_fallback(path):
+    # A DTLS 1.3 offer answered by a DTLS 1.2 ServerHello (RFC 9147 1:
+    # the fallback for servers without 1.3). The final ServerHello
+    # settles the version of the session: the client's later messages
+    # must log as DTLS 1.2, not as the offer, and dtls.version must
+    # match the selected |fe fd| in both directions.
+    body = client_hello_body(supported_versions=[DTLS_VERSION_13,
+                                                 DTLS_VERSION_12])
+    cert = b"\x00\x00\x05" + b"\x00\x00\x02\x30\x00"
+    packets = [
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake(1, 0, body))),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake(2, 0, server_hello_body()))),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            dtls_handshake(16, 1, cert))),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT,
+                dtls_record(ALERT, DTLS_VERSION_12, 0, 1, b"\x01\x00")),
+    ]
+    write_pcap(path, packets)
+
+
+def build_grease(path):
+    # A ClientHello that carries GREASE values (RFC 8701) and the
+    # look-alikes that a nibble test would also drop: two GREASE
+    # ciphers and one 0xXaYa cipher, one GREASE extension type and
+    # one 0xXaYa extension type. JA3 skips the sixteen real GREASE
+    # values exactly as the TLS decoder does, and keeps the
+    # look-alikes; the logged extension list keeps both (wire data).
+    grease_ext = ext(0x0A0A, b"") + ext(0x0A1A, b"")
+    groups = ext(10, struct.pack("!H", 6) + struct.pack(
+        "!HHH", 0x3A3A, 0x001D, 0x0017))
+    extra = (sni_ext("evil.example") + grease_ext + groups
+             + ec_point_formats_ext([0])
+             + signature_algorithms_ext([0x0403])
+             + supported_versions_ext([DTLS_VERSION_12]))
+    # client_hello_body() brings its own SNI/groups/signature_algorithms;
+    # this hello replaces the cipher list and adds the GREASE items.
+    base = client_hello_body(supported_versions=[DTLS_VERSION_12],
+                             extra_exts=grease_ext)
+    # splice in the GREASE cipher at the head of the cipher list:
+    suites_at = base.find(struct.pack("!H", 0xC02F))
+    body = (base[:suites_at - 2] + struct.pack("!H", 12)
+            + struct.pack("!HHHHHH", 0x1A1A, 0x0A0A, 0x1A0A,
+                          0xC02F, 0xC02B, 0xC030)
+            + base[suites_at + 18:])
+    packets = [
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake(1, 0, body))),
+    ]
+    write_pcap(path, packets)
+
+
 def main():
     if len(sys.argv) < 3:
         print(__doc__)
@@ -866,6 +923,8 @@ def main():
         "ack": build_ack,
         "certstatus": build_certstatus,
         "flight-split": build_flight_split,
+        "fallback": build_fallback,
+        "grease": build_grease,
         "type-decoy": build_type_decoy,
         "after-bad-record": build_after_bad_record,
         "quic-port": build_quic_port,
