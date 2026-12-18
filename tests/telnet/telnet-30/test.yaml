@@ -13,36 +13,17 @@ checks:
         event_type: telnet
         telnet.login: alice
         telnet.auth_result: success
-  # the line that carries the release point of the abandoned
-  # suboption is the stop's cost; every command line behind it is
-  # logged, at the same stream position as in the twin case
+  # the suboption never closes: everything behind its payload stays
+  # what the server never runs. The same in every delivery: the
+  # hidden half belongs to the suboption, not to the segmentation,
+  # and none of it is logged as a command
   - filter:
-      count: 1
-      match:
-        event_type: telnet
-        telnet.request[0]: "echo bulk0001"
-  - filter:
-      count: 1
-      match:
-        event_type: telnet
-        telnet.request[0]: "echo bulk0002"
-  - filter:
-      count: 1
-      match:
-        event_type: telnet
-        telnet.request[0]: "echo bulk0003"
-  - filter:
-      count: 1
-      match:
-        event_type: telnet
-        telnet.request[0]: "echo bulk0004"
-  - filter:
-      count: 1
-      match:
-        event_type: telnet
-        telnet.request[0]: "echo bulk0005"
-  - filter:
-      count: 1
+      count: 0
       match:
         event_type: telnet
         telnet.request[0]: "echo after"
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.request[0]: "echo bulk0003"

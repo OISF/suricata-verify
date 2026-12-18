@@ -66,13 +66,12 @@ c2s(sb)
 c2s(b"\xf0uname -a\r\n")
 s2c(b"Linux web01 6.6\r\n$ ")
 
-# a big open suboption: the discard consumes to its cap, then ends
-# at the first line end past it, including that line; commands past
-# the release point parse as data. The release is a byte-stream
+# a big suboption past the cap: the discard consumes the payload
+# as it arrives, up to the IAC SE wherever that lies; the command
+# behind the terminator parses. The close is a byte-stream
 # position, so any segment cut gives the same result
-sb = b"\xff\xfa\x18\x00" + b"Z" * 4092
+sb = b"\xff\xfa\x18\x00" + b"Z" * 4300 + b"\xff\xf0"
 c2s(sb)
-c2s(b"\r\n")
 c2s(b"ping -c1 host\r\n")
 s2c(b"PONG\r\n$ ")
 finish()

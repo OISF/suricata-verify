@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""A never-closed suboption runs into its byte stop: the discard ends
-at that stream position and the commands from the next line end parse
-as data. telnet-31 delivers the identical bytes in small segments and
+"""A never-closed suboption runs past the option cap: the discard
+ends at a stream position and the commands from the next line end
+on parse as data. telnet-31 delivers the identical bytes in small segments and
 carries the identical checks: where a discard ends is a function of
 the stream, not of the segmentation.
 
@@ -59,8 +59,10 @@ s2c(b"Last login: Thu Dec 18 09:00:00 UTC 2026\r\n")
 s2c(b"alice@host:~$ ")
 c2s(b"echo before\r\n")
 s2c(b"before\r\nalice@host:~$ ")
-# an IAC SB that never gets its IAC SE, past the discard byte stop:
-# all of it in one flight here, in small segments in telnet-31
+# a suboption that never gets its IAC SE: the server stays inside
+# the suboption and runs none of the bytes behind it, and so does
+# the log. telnet-31 delivers the identical bytes in small segments
+# and carries the identical checks
 sb = b"\xff\xfa\x18\x00" + b"Z" * 5000
 c2s(sb)
 for n in range(6):

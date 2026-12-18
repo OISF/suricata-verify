@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""A never-closed suboption runs into its byte stop: the discard ends
-at that stream position and the commands from the next line end parse
-as data. telnet-30 delivers the identical bytes in one flight and carries
+"""A never-closed suboption runs past the option cap: the discard
+ends at a stream position and the commands from the next line end
+on parse as data. telnet-30 delivers the identical bytes in one flight and carries
 the identical checks: where a discard ends is a function of the
 stream, not of the segmentation.
 
