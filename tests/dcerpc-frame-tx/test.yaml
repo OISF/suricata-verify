@@ -1,0 +1,100 @@
+pcap: ../dcerpc/dcerpc-dce-iface-02/input.pcap
+
+requires:
+  min-version: 9
+
+args:
+- -k none
+
+checks:
+  # one alert per PDU packet, named by its tx and by the direction its frame
+  # was cut from: the bind PDU and its response are tx 0, the request that
+  # follows and its response tx 1, and the stream offsets continue from one to
+  # the other, which is the pipelined picture the tx pass is for
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 10
+        pcap_cnt: 7
+        tx_id: 0
+        direction: to_server
+        frame.tx_id: 0
+        frame.type: pdu
+        frame.direction: toserver
+        frame.stream_offset: 0
+        frame.length: 116
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 10
+        pcap_cnt: 8
+        tx_id: 0
+        direction: to_client
+        frame.tx_id: 0
+        frame.type: pdu
+        frame.direction: toclient
+        frame.stream_offset: 0
+        frame.length: 84
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 10
+        pcap_cnt: 10
+        tx_id: 1
+        direction: to_server
+        frame.tx_id: 1
+        frame.type: pdu
+        frame.direction: toserver
+        frame.stream_offset: 116
+        frame.length: 48
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 10
+        pcap_cnt: 12
+        tx_id: 1
+        direction: to_client
+        frame.tx_id: 1
+        frame.type: pdu
+        frame.direction: toclient
+        frame.stream_offset: 84
+        frame.length: 84
+  # a tx pass credit is worth nothing unless it is the only one: every match of
+  # this rule is one of the four above, so a tx-less pass over the flow
+  # container's stale copies would show up as a fifth
+  - filter:
+      count: 4
+      match:
+        event_type: alert
+        alert.signature_id: 10
+  # the generic stream frames cover the same bytes and stay flow-level: a frame
+  # of the connection, not of a call. DCERPC logs no standalone frame events
+  # today, so the attribution is pinned through the alert's own frame object.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 11
+        pcap_cnt: 14
+        tx_id: null
+        frame.tx_id: null
+        frame.type: stream
+        frame.direction: toserver
+        frame.stream_offset: 0
+        frame.length: 164
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 11
+        tx_id: null
+        direction: to_client
+        frame.tx_id: null
+        frame.type: stream
+        frame.direction: toclient
+        frame.stream_offset: 0
+        frame.length: 168

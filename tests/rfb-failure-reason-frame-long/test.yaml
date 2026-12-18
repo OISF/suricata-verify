@@ -1,0 +1,43 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+checks:
+  # The reason is cut at max-string-len (4096): the transaction ends on the
+  # first segment of the message.
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.event: too_long_string
+        pcap_cnt: 21
+  - filter:
+      count: 1
+      match:
+        event_type: rfb
+        pcap_cnt: 21
+
+  # The frame spans the whole message, 4 + 10000 bytes, including the part
+  # the parser skipped, and its tail is still inspected after the
+  # transaction ended.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        tx_id: 0
+        frame.tx_id: 0
+        frame.stream_offset: 34
+        frame.length: 10004
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        pcap_cnt: 30
+        tx_id: 0
+        frame.tx_id: 0
+        frame.stream_offset: 34
+        frame.length: 10004

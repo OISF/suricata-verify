@@ -1,0 +1,22 @@
+requires:
+  min-version: 9
+
+pcap: ../mqtt5-unsub-userpass/input.pcap
+
+args:
+  - -k none
+  - --simulate-ips
+
+checks:
+  # the UNSUBACK for the first of the two pipelined UNSUBSCRIBEs (packet 11)
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 12
+  # the UNSUBACK for the second one (packet 13)
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 11

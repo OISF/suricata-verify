@@ -1,0 +1,56 @@
+pcap: ../websocket/basic_websockets.pcap
+
+requires:
+  min-version: 9
+
+checks:
+# A pure frame rule on a message's PDU frame: the alert names the transaction
+# the frame belongs to, and the frame carries the same (0-based) tx id. Before
+# the migration the frame kept the parser's 1-based id, so this named tx 2.
+- filter:
+    count: 1
+    match:
+      alert.signature_id: 11
+      direction: to_client
+      tx_id: 1
+      frame.type: pdu
+      frame.tx_id: 1
+      frame.stream_offset: 166
+      frame.length: 12
+# a mixed rule: the websocket keyword part and the frame part are evaluated in
+# the same transaction pass, on the next message (tx 2).
+- filter:
+    count: 1
+    match:
+      alert.signature_id: 12
+      tx_id: 2
+      frame.type: pdu
+      frame.tx_id: 2
+      frame.stream_offset: 178
+# the data frame of tx 1 is the payload of the same message: same tx id.
+- filter:
+    count: 1
+    match:
+      alert.signature_id: 13
+      tx_id: 1
+      frame.type: data
+      frame.tx_id: 1
+      frame.stream_offset: 168
+# eve-log: frames of later messages carry the 0-based id of their tx; here the
+# first PDU frame of tx 5 (offset 966).
+- filter:
+    count: 1
+    match:
+      event_type: frame
+      app_proto: websocket
+      frame.type: pdu
+      frame.tx_id: 5
+      frame.stream_offset: 966
+# the generic websocket.stream frame is not tx-owned, so it has no tx id.
+- filter:
+    count: 2
+    match:
+      event_type: frame
+      app_proto: websocket
+      frame.type: stream
+      frame.tx_id: null

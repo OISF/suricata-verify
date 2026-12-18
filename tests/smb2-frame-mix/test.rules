@@ -1,0 +1,13 @@
+# frame-only rule: SMB2 PDU frame (tx-child), TREE_CONNECT ADMIN$ tree path (UTF-16)
+alert smb any any -> any any (msg:"smb2 frame only"; flow:to_server; frame:smb2.pdu; content:"|5c 00 5c 00 64 00 63 00 31 00 5c 00 41 00 44 00 4d 00 49 00 4e 00 24 00|"; sid:1; rev:1;)
+# mixed rule: regular keyword (smb_share) + frame keyword
+alert smb any any -> any any (msg:"smb2 mixed share"; flow:to_server; smb_share; content:"ADMIN$"; frame:smb2.pdu; content:"|5c 00 5c 00 64 00 63 00 31 00 5c 00 41 00 44 00 4d 00 49 00 4e 00 24 00|"; sid:2; rev:1;)
+
+# negative: value mismatch - smb_share matches the CREATE txs, the content
+# only exists in a WRITE PDU frame (no tx, legacy container): both parts
+# match on the flow, but never on the same tx -> no alert
+alert smb any any -> any any (msg:"smb2 neg different tx"; smb_share; content:"ADMIN$"; frame:smb2.pdu; content:"This program cannot be run in DOS mode."; sid:200; rev:1;)
+# negative: frame type mismatch - the rule targets the smb2.hdr frame, which
+# is not owned by a tx (legacy container), so the frame part of the tx pass
+# never sees it, even though the content exists on the same tx -> no alert
+alert smb any any -> any any (msg:"smb2 neg legacy frame type"; smb_share; content:"ADMIN$"; frame:smb2.hdr; content:"|fe 53 4d 42 40 00|"; startswith; sid:201; rev:1;)

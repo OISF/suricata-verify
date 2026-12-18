@@ -1,0 +1,14 @@
+# sid 10 and 11: the frame part of a mixed rule sees the command lines of the
+# transaction only - both messages in the first session are addressed to the same
+# mailbox, so it is the envelope that tells the two RCPT TO lines apart.
+# sid 16: the end-of-data dot and QUIT arrive in one segment, so QUIT is read
+# while the message's transaction is still live and lands on that transaction.
+# sid 12, 13 and 15: a keyword and a frame from different transactions.
+# sid 14: QUIT, which the first session leaves without a transaction.
+alert smtp any any -> any any (sid: 10; msg: "one"; flow: to_server; smtp.mail_from; content: "alice@example.org"; frame: smtp.command_line; content: "RCPT TO";)
+alert smtp any any -> any any (sid: 11; msg: "two"; flow: to_server; smtp.mail_from; content: "carol@example.org"; frame: smtp.command_line; content: "DATA"; startswith;)
+alert smtp any any -> any any (sid: 12; msg: "cross envelope"; flow: to_server; smtp.mail_from; content: "alice@example.org"; frame: smtp.command_line; content: "carol@example.org";)
+alert smtp any any -> any any (sid: 13; msg: "cross body"; flow: to_server; smtp.mail_from; content: "alice@example.org"; frame: smtp.command_line; content: "second body line";)
+alert smtp any any -> any any (sid: 14; msg: "quit"; flow: to_server; frame: smtp.command_line; content: "QUIT";)
+alert smtp any any -> any any (sid: 15; msg: "quit with tx keyword"; flow: to_server; smtp.mail_from; content: "alice@example.org"; frame: smtp.command_line; content: "QUIT"; startswith;)
+alert smtp any any -> any any (sid: 16; msg: "pipelined quit"; flow: to_server; smtp.mail_from; content: "erin@example.org"; frame: smtp.command_line; content: "QUIT"; startswith;)

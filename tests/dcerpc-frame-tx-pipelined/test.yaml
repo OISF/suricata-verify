@@ -1,0 +1,123 @@
+pcap: input.pcap
+
+requires:
+  min-version: 9
+
+args:
+- -k none
+
+checks:
+  # the bind and its ack are tx 0
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 20
+        pcap_cnt: 7
+        tx_id: 0
+        frame.tx_id: 0
+        frame.type: pdu
+        frame.direction: toserver
+        frame.stream_offset: 0
+        frame.length: 116
+  # call 30 completes first: its request and response are both seen before the
+  # two calls that follow are answered, so its tx leaves the list while the
+  # others are still open. Each alert names the tx it ran in and the tx its
+  # frame belongs to; both are the call's own.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 21
+        pcap_cnt: 11
+        tx_id: 1
+        direction: to_server
+        frame.tx_id: 1
+        frame.type: pdu
+        frame.direction: toserver
+        frame.stream_offset: 116
+        frame.length: 48
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 22
+        pcap_cnt: 13
+        tx_id: 1
+        direction: to_client
+        frame.tx_id: 1
+        frame.type: pdu
+        frame.direction: toclient
+        frame.stream_offset: 84
+        frame.length: 84
+  # calls 31 and 32 are pipelined and answered out of order: the tx a frame
+  # belongs to is found by call id, and is neither the newest tx nor the last
+  # entry of the parser's list at the time the second response is parsed.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 23
+        pcap_cnt: 14
+        tx_id: 2
+        direction: to_server
+        frame.tx_id: 2
+        frame.type: pdu
+        frame.stream_offset: 164
+        frame.length: 48
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 24
+        pcap_cnt: 17
+        tx_id: 3
+        direction: to_server
+        frame.tx_id: 3
+        frame.type: pdu
+        frame.stream_offset: 212
+        frame.length: 48
+  # the response to call 32 arrives before the one to call 31, and each names
+  # its own call's tx: tx 3 at to-client offset 168, tx 2 at 252. The offsets
+  # are in packet order and the ids are not, which is what rules out a lookup
+  # by position - that would give both the same index once call 30's tx is
+  # freed from the middle of the list.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 25
+        pcap_cnt: 18
+        tx_id: 3
+        direction: to_client
+        frame.tx_id: 3
+        frame.type: pdu
+        frame.direction: toclient
+        frame.stream_offset: 168
+        frame.length: 84
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 26
+        pcap_cnt: 21
+        tx_id: 2
+        direction: to_client
+        frame.tx_id: 2
+        frame.type: pdu
+        frame.direction: toclient
+        frame.stream_offset: 252
+        frame.length: 84
+  # four calls on the flow, the bind and the three that follow it: the pin that
+  # the pipelining is what the capture actually carries (the applayer event for
+  # a call is logged once, by call id; it carries no tx_id, which is a gap of
+  # its own in this logger)
+  - filter:
+      count: 4
+      match:
+        event_type: dcerpc
+  - filter:
+      count: 1
+      match:
+        event_type: dcerpc
+        dcerpc.call_id: 27

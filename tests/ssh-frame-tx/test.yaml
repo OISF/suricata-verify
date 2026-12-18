@@ -1,0 +1,46 @@
+pcap: ../ssh-newkeys/input.pcap
+
+requires:
+  min-version: 9
+
+args:
+- -k none
+
+checks:
+# the mixed rule matches: the frame part is inspected through the tx, and the
+# alert carries the record data frame of the tx (the banner is in tx 0).
+- filter:
+    count: 1
+    match:
+      alert.signature_id: 11
+      tx_id: 0
+      frame.type: record.data
+      frame.tx_id: 0
+      frame.stream_offset: 27
+      frame.length: 1274
+# a pure frame rule on a tx-owned frame: same alert tx_id as the frame's.
+- filter:
+    count: 1
+    match:
+      alert.signature_id: 12
+      tx_id: 0
+      frame.type: record.hdr
+      frame.tx_id: 0
+# eve-log: the ssh record frames are logged from the tx container, with the
+# owning tx id (0-based, the connection's single tx). 3 records each way.
+- filter:
+    count: 6
+    match:
+      event_type: frame
+      app_proto: ssh
+      frame.type: record.pdu
+      frame.tx_id: 0
+# the generic ssh.stream frame stays in the flow container (not tx-owned), so
+# it carries no tx id: the migration covers the record frames only.
+- filter:
+    count: 2
+    match:
+      event_type: frame
+      app_proto: ssh
+      frame.type: stream
+      frame.tx_id: null

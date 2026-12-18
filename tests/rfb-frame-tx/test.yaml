@@ -1,0 +1,143 @@
+pcap: ../rfb-parser/input.pcap
+
+requires:
+  min-version: 9
+
+args:
+ - -k none
+ - --set outputs.1.eve-log.types.1.frame.enabled=yes
+
+checks:
+  # One RFB 3.7 connection with security type None. The parser cuts one pdu
+  # frame per handshake message - the two protocol versions, the server's
+  # security types, the client's selection, the client init and the server init
+  # - and puts every one of them in the frames container of the connection's
+  # single transaction, so all six carry tx id 0. The two generic stream frames
+  # are not tx-owned.
+  - filter:
+      count: 8
+      match:
+        event_type: frame
+  - filter:
+      count: 6
+      match:
+        event_type: frame
+        frame.type: pdu
+        frame.tx_id: 0
+        frame.complete: true
+  - filter:
+      count: 2
+      match:
+        event_type: frame
+        frame.type: stream
+        frame.tx_id: null
+
+  # The server protocol version: the first frame of the connection. Its frame
+  # is cut before the transaction exists, so the parser has to hand it the
+  # transaction it created right after - the only site that needed reordering.
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: pdu
+        frame.direction: toclient
+        frame.stream_offset: 0
+        frame.length: 12
+        frame.tx_id: 0
+        pcap_cnt: 6
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: pdu
+        frame.direction: toserver
+        frame.stream_offset: 0
+        frame.length: 12
+        frame.tx_id: 0
+        pcap_cnt: 7
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: pdu
+        frame.direction: toclient
+        frame.stream_offset: 12
+        frame.length: 3
+        frame.tx_id: 0
+        pcap_cnt: 9
+
+  # The client's two one-byte messages, back to back: the security type
+  # selection and the client init. A frame's length is the length of its own
+  # message - before that was fixed, the length passed for the second one was
+  # the running total, so it covered two bytes and the two frames overlapped.
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: pdu
+        frame.direction: toserver
+        frame.stream_offset: 12
+        frame.length: 1
+        frame.tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: pdu
+        frame.direction: toserver
+        frame.stream_offset: 13
+        frame.length: 1
+        frame.tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        frame.type: pdu
+        frame.direction: toclient
+        frame.stream_offset: 15
+        frame.length: 54
+        frame.tx_id: 0
+
+  # The frame-only rule: the alert is attributed to the transaction and carries
+  # the frame it matched.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        tx_id: 0
+        direction: to_client
+        frame.tx_id: 0
+        frame.type: pdu
+        frame.stream_offset: 0
+        frame.length: 12
+
+  # The mixed rule: rfb.sectype and rfb.name, both from the transaction, with
+  # the ServerInit frame of the same transaction. Against a build without the
+  # migration this gives no alert, because the frame part then looks for a
+  # frame the transaction owns and there is none.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 10
+        tx_id: 0
+        direction: to_client
+        frame.tx_id: 0
+        frame.type: pdu
+        frame.stream_offset: 15
+        frame.length: 54
+
+  # rfb.name with the protocol version frame: the name is only known once
+  # ServerInit is parsed, and the protocol version's bytes are out of the
+  # reassembly window by then, so the frame part cannot match them.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 11
+
+  - filter:
+      count: 2
+      match:
+        event_type: alert

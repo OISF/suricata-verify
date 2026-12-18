@@ -1,0 +1,54 @@
+# POC: mixing regular http keywords with frame based http detection
+# (tx-child frame model). Every rule below combines a regular app-layer
+# part with a frame part; both parts must match for an alert.
+#
+# Same-direction mixing (regular part and frame part in one direction)
+# is the basic case; cross-direction mixing (e.g. a request keyword +
+# the response frame) is supported as well: the frame part is evaluated
+# on visits of the regular part's direction, against the frames in the
+# other direction's container (see sids 112/113).
+
+# response content-type + response frame content (flow 1)
+alert http any any -> any any (http.content_type; content:"text/html"; frame:http1.response; content:"POCEND1"; sid:100; rev:1;)
+
+# response content-type + response frame content (flow 2)
+alert http any any -> any any (http.content_type; content:"text/html"; frame:http1.response; content:"POCEND2"; sid:101; rev:1;)
+
+# response content-type + response frame content, marker mid-body (flow 3)
+alert http any any -> any any (http.content_type; content:"text/html"; frame:http1.response; content:"MIDMARK3"; sid:102; rev:1;)
+
+# an explicit fast_pattern on the frame content: the mixed rule must stay
+# alive (the MPM is kept in the regular buffer, not the frame buffer) and
+# alert like the same rule without fast_pattern (flow 1)
+alert http any any -> any any (http.content_type; content:"text/html"; frame:http1.response; content:"POCEND1"; fast_pattern; sid:105; rev:1;)
+
+# the only positive content is in a frame buffer and the regular (uri)
+# content is negated: the rule must not hit the load-time fast-pattern
+# BUG_ON - it stays alive as a tx non-prefilter candidate (no MPM) and is
+# inspected on every tx visit of the regular part's direction. Alerts on
+# flows 1 and 3 (uri != "/2" and GET in the request frame).
+alert http any any -> any any (http.uri; content:!"/2"; frame:http1.request; content:"GET"; sid:111; rev:1;)
+
+# negative: regular part matches on every flow, but the frame content is
+# absent -> no alert expected
+alert http any any -> any any (http.content_type; content:"text/html"; frame:http1.response; content:"NOSUCHMARKER"; sid:103; rev:1;)
+
+# negative: frame content is present (flow 1), but the regular part
+# (method POST) can't match (requests are GET) -> no alert expected
+alert http any any -> any any (http.method; content:"POST"; frame:http1.response; content:"POCEND1"; sid:104; rev:1;)
+
+# cross-direction: the regular part (request line, to-server) and the
+# frame part (response frame, to-client) live in different directions.
+# The frame part is evaluated on visits of the regular part's direction,
+# against the frames in the other direction's container (flow 1).
+alert http any any -> any any (http_request_line; content:"GET /1"; frame:http1.response; content:"POCEND1"; sid:112; rev:1;)
+
+# negative: cross-direction, regular part matches (flow 2), frame content
+# absent -> no alert expected
+alert http any any -> any any (http_request_line; content:"GET /2"; frame:http1.response; content:"XNOSUCHMARKER"; sid:113; rev:1;)
+
+# non-prefilter builder: the frame buffer is listed before the app buffer;
+# the app buffer still gets its tx registration (the rule is not dead) and
+# the rule alerts (flow 1: the request frame carries the Host header, the
+# request line carries "GET /1")
+alert http any any -> any any (frame:http1.request; content:"Host: poc.test"; http_request_line; content:"GET /1"; sid:114; rev:1;)

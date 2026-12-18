@@ -1,0 +1,16 @@
+# POC tx-child frame model: frame rules on a long response.
+# Only tx-child frame rules are loaded (no other rules), and the frame
+# JSON output is disabled (see suricata.yaml). One flow carries a
+# ~45 KiB HTTP response (make_pcap.py explains the sizing: the base
+# stream engine does not slide for the C htp driver, so the response
+# stays within the reassembly window).
+#
+# The markers pin frame content detection at the mid-point and at the
+# end of the response body (frame left-edge bookkeeping and the frame
+# id sequence in the long-response configuration).
+
+# frame-only, marker mid-body
+alert http any any -> any any (frame:http1.response; content:"SLIDEMID"; sid:201; rev:1;)
+
+# frame-only, marker at the very end of the body
+alert http any any -> any any (frame:http1.response; content:"SLIDEND"; sid:200; rev:1;)

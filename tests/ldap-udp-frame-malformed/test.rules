@@ -1,0 +1,5 @@
+# POC: tx-child frame model, LDAP over UDP: a datagram that does not parse is
+# still a frame. The request path creates the frame before decoding (as main
+# does) and only moves it into a transaction when the message turned out to be
+# one, so the malformed datagram below ends up with a frame and no tx.
+alert ldap any any -> any any (msg:"pdu frame of a request"; flow:to_server; frame:ldap.pdu; content:"|30|"; depth:1; sid:10; rev:1;)

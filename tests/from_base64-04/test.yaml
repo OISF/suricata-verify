@@ -14,8 +14,24 @@ checks:
          alert.signature_id: 1
          frame.payload: "WjJGc2RXNTANCg=="
 
+  # The SMTP parser used to cut each command line twice: once by the line
+  # reader, including the CRLF, and once by the command parser, without. A frame
+  # rule over the line matched both copies, so each produced its own alert, and
+  # the two payloads differ by the line ending. The parser now keeps the line
+  # reader's frame only, so the second payload is gone from the version that has
+  # the fix - adjust the version below if it is backported.
   - filter:
+      requires:
+        lt-version: 9
       count: 1
+      match:
+         event_type: alert
+         alert.signature_id: 1
+         frame.payload: "WjJGc2RXNTA="
+  - filter:
+      requires:
+        min-version: 9
+      count: 0
       match:
          event_type: alert
          alert.signature_id: 1

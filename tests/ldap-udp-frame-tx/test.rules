@@ -1,0 +1,4 @@
+# POC: tx-child frame model, LDAP over UDP. The frame of a datagram is created
+# once the message is parsed and its tx pushed, so it is created in the tx
+# container directly: the tx pass resolves the owning tx from the (0-based) id.
+alert ldap any any -> any any (msg:"pdu frame of a datagram"; frame:ldap.pdu; content:"|30|"; depth:1; sid:11; rev:1;)
