@@ -1,0 +1,29 @@
+requires:
+  min-version: 9
+  features:
+  - Hyperscan
+pcap: ../filedata-stream-mpm-long/filedata-smtp-big.pcap
+args:
+  - -k none
+  - --set detect.mpm.filedata.streaming-memcap=1
+checks:
+    - filter:
+        count: 1
+        match:
+            alert.signature_id: 21
+    - filter:
+        count: 1
+        match:
+            alert.signature_id: 22
+    - filter:
+        count: 1
+        match:
+            alert.signature_id: 23
+    - filter:
+        count: 1
+        match:
+            alert.signature_id: 24
+    - filter:
+        count: 0
+        match:
+            alert.signature_id: 25

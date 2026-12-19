@@ -1,0 +1,8 @@
+# Fast pattern offset/depth must behave the same when compiled into the stream
+# database (file-relative) as in the block path. Counts verified identical with
+# detect.mpm.filedata.streaming on and off.
+alert tcp any any -> any 25 (msg:"FDSTREAM od after offset"; flow:to_server,established; file_data; content:"QQQQ"; fast_pattern; offset:4000; sid:11; rev:1;)
+alert tcp any any -> any 25 (msg:"FDSTREAM od within depth"; flow:to_server,established; file_data; content:"QQQQ"; fast_pattern; depth:4000; sid:12; rev:1;)
+alert tcp any any -> any 25 (msg:"FDSTREAM od offset and depth"; flow:to_server,established; file_data; content:"QQQQ"; fast_pattern; offset:500; depth:1000; sid:13; rev:1;)
+alert tcp any any -> any 25 (msg:"FDSTREAM od needle past depth"; flow:to_server,established; file_data; content:"NEEDLE-MID-0123456789"; fast_pattern; offset:500; depth:1000; sid:14; rev:1;)
+alert tcp any any -> any 25 (msg:"FDSTREAM od needle past offset"; flow:to_server,established; file_data; content:"NEEDLE-START-0123456789"; fast_pattern; offset:10; sid:15; rev:1;)

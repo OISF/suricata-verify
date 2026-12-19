@@ -1,0 +1,24 @@
+requires:
+  min-version: 9
+  features:
+  - Hyperscan
+pcap: ../filedata-stream-mpm-long/filedata-http-post.pcap
+args:
+  - -k none
+checks:
+    - filter:
+        count: 1
+        match:
+            alert.signature_id: 61
+    - filter:
+        count: 1
+        match:
+            alert.signature_id: 62
+    - filter:
+        count: 1
+        match:
+            alert.signature_id: 64
+    - filter:
+        count: 0
+        match:
+            alert.signature_id: 65
