@@ -1,0 +1,1 @@
+drop smtp any 40018 -> any any (msg:"BDAT split last-chunk drop"; file.data; content:"EVILMARK"; sid:2; rev:1;)

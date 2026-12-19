@@ -1,0 +1,120 @@
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - -k none
+  - --simulate-ips
+
+checks:
+  # Control: accepted RSET and the rest of the new message after replies.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 47001
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 47001
+        tx_id: 1
+        smtp.mail_from: <carol@example.com>
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 47001
+        fileinfo.filename: two.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 32
+  # Accepted RSET followed by refused HELO, with the rest after replies.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 47004
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 47004
+        tx_id: 1
+        smtp.mail_from: <carol@example.com>
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 47004
+        fileinfo.filename: two.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 32
+  # Accepted RSET followed by refused HELO and plain DATA.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 47008
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 47008
+        tx_id: 1
+        smtp.mail_from: <carol@example.com>
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 47008
+        fileinfo.filename: two.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 32
+  # Accepted EHLO followed by refused HELO, with the rest after replies.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 47006
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 47006
+        tx_id: 1
+        smtp.mail_from: <carol@example.com>
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 47006
+        fileinfo.filename: two.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 32
+  # The same reset chain with the whole new message in the first flight.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 47015
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 47015
+        tx_id: 1
+        smtp.mail_from: <carol@example.com>
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 47015
+        fileinfo.filename: two.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 32
