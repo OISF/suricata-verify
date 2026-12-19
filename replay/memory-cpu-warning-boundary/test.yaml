@@ -1,0 +1,24 @@
+requires:
+  min-version: 9.0
+  os: linux
+
+tcpreplay_args:
+  - --pps=100
+
+timeout: 3
+
+pcap: ../../tests/http2-bugfixes/input.pcap
+
+args:
+  - --runmode workers
+  - --set threading.set-cpu-affinity=yes
+  - --set threading.cpu-affinity.worker-cpu-set.cpu.0=0
+  - --set threading.cpu-affinity.worker-cpu-set.threads=1
+
+checks:
+  - shell:
+      args: grep -c "W. 1 " suricata.log | xargs
+      expect: 1
+  - shell:
+      args: cat stdout stderr suricata.log | grep -c "worker threads can run on only" | xargs
+      expect: 0

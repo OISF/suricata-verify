@@ -1,0 +1,10 @@
+requires:
+  min-version: 9.0
+
+# runs -T twice, with a small and a large max-pending-packets
+command: sh ${TEST_DIR}/run.sh
+
+checks:
+- shell:
+    args: python3 "$TEST_DIR/check.py"
+    expect: ok

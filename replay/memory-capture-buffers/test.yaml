@@ -1,0 +1,22 @@
+requires:
+  min-version: 9.0
+  os: linux
+
+tcpreplay_args:
+  - --pps=100
+
+timeout: 3
+
+pcap: ../../tests/http2-bugfixes/input.pcap
+
+args:
+  - --set app-layer.protocols.http.memcap=32mb
+  - --set app-layer.protocols.ftp.memcap=16mb
+  - --set resources.enabled=yes
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.resources.memory.capture_buffers.__gt: 0

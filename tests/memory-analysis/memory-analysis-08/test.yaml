@@ -1,0 +1,15 @@
+requires:
+  min-version: 9.0
+  pcap: false
+
+args:
+  - -T
+  - --memory-limit=1kb
+  - --memory-report
+  - --set app-layer.protocols.http.memcap=32mb
+  - --set app-layer.protocols.ftp.memcap=16mb
+
+checks:
+- shell:
+    args: grep -c "Warning.*memory limit of 1.00 KiB exceeded, expected to use" suricata.log | xargs
+    expect: 1
