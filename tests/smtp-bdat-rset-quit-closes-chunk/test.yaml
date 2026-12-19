@@ -1,0 +1,71 @@
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+checks:
+  # Three messages: the chunked one dropped by RSET, the one started after the
+  # RSET, and the chunked one that QUIT ends.
+  - filter:
+      count: 3
+      match:
+        event_type: smtp
+
+  # Session 1, message 1: one BDAT chunk delivered in full, never closed with
+  # "BDAT <n> LAST". BDAT content is not MIME parsed, so no email fields.
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 41414
+        tx_id: 0
+        smtp.mail_from: <alice@example.com>
+        smtp.rcpt_to[0]: <bob@example.com>
+        not-has-key: ["smtp.rcpt_to[1]"]
+
+  # Session 1, message 2: dropping the chunked message must not cost the next
+  # message its own transaction, and its body must be inspected.
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 41414
+        tx_id: 1
+        smtp.mail_from: <carol@example.com>
+        smtp.rcpt_to[0]: <dave@example.com>
+        email.from: carol@example.com
+        email.to[0]: dave@example.com
+        email.status: PARSE_DONE
+
+  # Session 2: the message that QUIT finds open, in its own flow.
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 41415
+        tx_id: 0
+        smtp.mail_from: <erin@example.com>
+        smtp.rcpt_to[0]: <frank@example.com>
+
+  # RSET and QUIT end a chunked message the way "BDAT <n> LAST" would (RFC 3030
+  # 4.3): the message is dropped, not abandoned, so no LAST is missing. A build
+  # that reports the drop as an anomaly raises the event in both sessions and
+  # this filter is the failure.
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: BDAT_LAST_MISSING
+
+  # Nothing else is flagged either: the chunks were delivered in full, so no
+  # octets are missing, and moving on must not be reported as anything.
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+
+  - filter:
+      count: 2
+      match:
+        event_type: flow
+        app_proto: smtp
