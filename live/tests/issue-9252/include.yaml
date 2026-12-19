@@ -1,0 +1,14 @@
+%YAML 1.1
+---
+
+outputs:
+  - eve-log:
+      enabled: yes
+      filename: eve.json
+      types:
+        - alert:
+            metadata:
+              app-layer: yes
+              flow: no
+              rule:
+                metadata: yes
