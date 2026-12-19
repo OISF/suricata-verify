@@ -862,6 +862,77 @@ def build_fragflood_first(path):
     write_pcap(path, packets)
 
 
+def build_fraglength_first(path):
+    # Round-3 finding 2: the length decoy arriving BEFORE the hello it
+    # would interrupt. Order must not pick the outcome: both messages
+    # are tracked at their (number, length), and the hello completes.
+    evil = client_hello_body(sni_name="evil.example")
+    half = len(evil) // 2
+    write_pcap(path, [
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake_fragment(1, 0, 10, 0, b"\x00"))),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            dtls_handshake_fragment(1, 0, len(evil), 0,
+                                                    evil[:half]))),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            dtls_handshake_fragment(1, 0, len(evil), half,
+                                                    evil[half:]))),
+    ])
+
+
+def build_farahead_whole(path):
+    # Round-3 finding 1: a whole ClientHello at a wild message_seq
+    # (delivered, it is complete), then an honest split hello at 0.
+    # The wild number must not rebase the reassembly window and turn
+    # normal numbers into far-ahead ones for the rest of the direction.
+    good = client_hello_body(sni_name="good.example")
+    evil = client_hello_body(sni_name="evil.example")
+    half = len(evil) // 2
+    write_pcap(path, [
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake(1, 40000, good))),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            dtls_handshake_fragment(1, 0, len(evil), 0,
+                                                    evil[:half]))),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            dtls_handshake_fragment(1, 0, len(evil), half,
+                                                    evil[half:]))),
+    ])
+
+
+def build_flood_tails(path):
+    # Round-3 finding 3: the eviction flood as TAIL fragments (offset
+    # 9 of 10) before the split hello. A fragment that merely ends at
+    # its message's end is not a whole message: only complete ones
+    # pass the window, so these never enter the queue either.
+    evil = client_hello_body(sni_name="evil.example")
+    half = len(evil) // 2
+    packets = []
+    for i in range(16):
+        packets.append(
+            udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                    dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1 + i,
+                                dtls_handshake_fragment(1, 100 + i, 10, 9,
+                                                        b"\x00"))))
+    packets.append(
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake_fragment(1, 0, len(evil), 0,
+                                                    evil[:half]))))
+    packets.append(
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            dtls_handshake_fragment(1, 0, len(evil), half,
+                                                    evil[half:]))))
+    write_pcap(path, packets)
+
+
 def build_fraglength(path):
     # Round-2 finding 2: one 1-byte fragment claiming message_seq 0 of
     # a 10-byte message, between the halves of a split ClientHello at
@@ -1028,6 +1099,9 @@ def main():
         "frag-flood-rfc": lambda p: build_fragflood(p, 0),
         "frag-flood-first": build_fragflood_first,
         "frag-length": build_fraglength,
+        "frag-length-first": build_fraglength_first,
+        "farahead-whole": build_farahead_whole,
+        "flood-tails": build_flood_tails,
         "bad-record": build_bad_record,
         "cid-after": build_cid_after,
         "cid12-after": build_cid12_after,

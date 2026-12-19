@@ -1,0 +1,55 @@
+requires:
+  min-version: 9
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+rules: test.rules
+checks:
+  # Round-3 finding 3 pinned as a capture: the eviction flood sent
+  # as tail fragments (offset 9 of a 10-byte message) before the split
+  # hello. A fragment that merely ends at its message boundary is not
+  # a whole message and passes no window: it never enters the queue,
+  # the hello is not the newest entry anywhere, and completes.
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.event: frag_out_of_window
+        pcap_cnt: 1
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.type: client_hello
+        dtls.sni: evil.example
+        pcap_cnt: 18
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1051
+        pcap_cnt: 18
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.event: frag_out_of_window
+        pcap_cnt: 1
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: reassembly_overflow
+  - filter:
+      count: 1
+      match:
+        app_proto: dtls
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        event_type: flow
+        flow.bytes_toclient: 0
+        flow.bytes_toserver: 1360
+        flow.pkts_toclient: 0
+        flow.pkts_toserver: 18
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444
