@@ -835,6 +835,59 @@ def build_flight_split(path):
     write_pcap(path, packets)
 
 
+def build_decoy(path, second_seq):
+    # GitHub review finding on MR 33: a second ClientHello that
+    # repeats the message_seq, length and type of the delivered one
+    # with different bytes (other SNI, other cookie) is not a
+    # retransmission. second_seq 0 is the attack shape; 1 is the RFC
+    # 6347 4.2.4 cookie answer (control).
+    good = client_hello_body(supported_versions=[DTLS_VERSION_12],
+                             sni_name="good.example")
+    evil = client_hello_body(supported_versions=[DTLS_VERSION_12],
+                             sni_name="evil.example")
+    assert len(good) == len(evil)  # the identity must collide exactly
+    packets = [
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake(1, 0, good))),
+        udp_pkt(SERVER_IP, CLIENT_IP, SERVER_PORT, CLIENT_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake(3, 0,
+                                          hello_verify_request_body(
+                                              b"\xcc" * 16)))),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            dtls_handshake(1, second_seq, evil))),
+    ]
+    write_pcap(path, packets)
+
+
+def build_fragflood(path, between):
+    # GitHub review finding on MR 33: a ClientHello in two fragments
+    # with 16 one-byte fragments of far-ahead messages (seq 100..115)
+    # delivered between them. between 0 is the control.
+    evil = client_hello_body(sni_name="evil.example")
+    half = len(evil) // 2
+    packets = [
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake_fragment(1, 0, len(evil), 0,
+                                                    evil[:half]))),
+    ]
+    for i in range(between):
+        packets.append(
+            udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                    dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1 + i,
+                                dtls_handshake_fragment(1, 100 + i, 10, 0,
+                                                        b"\x00"))))
+    packets.append(
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 17,
+                            dtls_handshake_fragment(1, 0, len(evil), half,
+                                                    evil[half:]))))
+    write_pcap(path, packets)
+
+
 def build_fallback(path):
     # A DTLS 1.3 offer answered by a DTLS 1.2 ServerHello (RFC 9147 1:
     # the fallback for servers without 1.3). The final ServerHello
@@ -914,6 +967,10 @@ def main():
         "hrr": build_hrr,
         "hvr": build_hvr,
         "garbage-sh": build_garbage_sh,
+        "decoy-ch": lambda p: build_decoy(p, 0),
+        "decoy-ch-rfc": lambda p: build_decoy(p, 1),
+        "frag-flood": lambda p: build_fragflood(p, 16),
+        "frag-flood-rfc": lambda p: build_fragflood(p, 0),
         "bad-record": build_bad_record,
         "cid-after": build_cid_after,
         "cid12-after": build_cid12_after,
