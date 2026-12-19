@@ -1,0 +1,21 @@
+requires:
+  min-version: 9
+
+# The DNS response from bug-4482-19 (exactly 1024 names) with only a
+# rule that has no fast pattern. The last name is inspected and no event
+# is raised.
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 2260019
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly

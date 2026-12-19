@@ -1,0 +1,24 @@
+requires:
+  min-version: 9
+
+args:
+- --set app-layer.protocols.http.libhtp.default-config.swf-decompression.enabled=yes
+
+# A CWS file whose zlib header asks for a preset dictionary: inflate
+# returns Z_NEED_DICT, which the decoder reports as Z_UNKNOWN_ERROR.
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2260012
+        tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.event: file.Z_UNKNOWN_ERROR
+  - filter:
+      count: 2
+      match:
+        event_type: alert

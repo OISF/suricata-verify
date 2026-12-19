@@ -1,0 +1,19 @@
+requires:
+  min-version: 9
+
+# A DNS query with exactly 1024 questions: every name is inspected, so
+# no TOO_MANY_BUFFERS event is raised.
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: dns
+        dns.queries[1023].rrname: a1023
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly

@@ -1,0 +1,1 @@
+alert http any any -> any any (msg:"request keyword and file decoder event"; http.uri; content:".swf"; app-layer-event:file.Z_DATA_ERROR; sid:1;)

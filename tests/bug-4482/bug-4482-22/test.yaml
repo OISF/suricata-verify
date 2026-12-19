@@ -1,0 +1,31 @@
+requires:
+  min-version: 9
+
+# A DNS response with 1025 names: one question and 512 CNAME records
+# with two names each. The event is raised.
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: dns
+        dns.type: response
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2260019
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.event: detect.TOO_MANY_BUFFERS
