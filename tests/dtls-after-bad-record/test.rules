@@ -1,0 +1,1 @@
+alert dtls any any -> any any (msg:"DTLS second"; dtls.sni; content:"second"; sid:1032; rev:1;)

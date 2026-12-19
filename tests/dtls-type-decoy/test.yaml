@@ -1,0 +1,38 @@
+requires:
+  min-version: 9
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+
+rules: test.rules
+checks:
+  # A one-byte certificate-typed decoy fragment holding the hello's
+  # first byte cannot decide what the hello is logged as: the whole
+  # message completes under its own type and the disagreement is
+  # flagged.
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.event: conflicting_retransmission
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        pcap_cnt: 2
+        dtls.type: client_hello
+        dtls.sni: evil.example
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1031
+        pcap_cnt: 2
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        flow.pkts_toserver: 2
+        flow.pkts_toclient: 0
+        app_proto: dtls
+        proto: UDP
+        dest_port: 5060

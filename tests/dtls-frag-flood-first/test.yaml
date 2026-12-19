@@ -13,8 +13,8 @@ checks:
       count: 1
       match:
         event_type: anomaly
-        anomaly.event: frag_out_of_window
-        pcap_cnt: 1
+        anomaly.event: reassembly_overflow
+        pcap_cnt: 17
   - filter:
       count: 1
       match:
@@ -28,11 +28,6 @@ checks:
         event_type: alert
         alert.signature_id: 1051
         pcap_cnt: 18
-  - filter:
-      count: 0
-      match:
-        event_type: anomaly
-        anomaly.event: reassembly_overflow
   - filter:
       count: 1
       match:

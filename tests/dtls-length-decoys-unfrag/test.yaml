@@ -1,0 +1,27 @@
+requires:
+  min-version: 9
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+rules: test.rules
+checks:
+
+  # Two length decoys sit at the hello's number, then the hello
+  # arrives UNFRAGMENTED: a whole message completes on arrival and
+  # needs no slot under the length cap, so it is delivered and the
+  # decoys blind nothing. The event still fires on the decoy
+  # conflicts themselves.
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.sni: evil.example
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1051
+  - filter:
+      count: 2
+      match:
+        event_type: anomaly
+        anomaly.event: conflicting_retransmission

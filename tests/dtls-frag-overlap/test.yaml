@@ -1,0 +1,40 @@
+requires:
+  min-version: 9
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+rules: test.rules
+checks:
+  # The first bytes of a ClientHello delivered once, then rewritten
+  # with another hello's bytes over the same range: the last bytes
+  # win, as they do in OpenSSL 3, and the rewrite is flagged. The
+  # hello that detection sees is the one whose bytes arrived last.
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.type: client_hello
+        dtls.sni: evil.example
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.event: conflicting_retransmission
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1051
+  - filter:
+      count: 1
+      match:
+        app_proto: dtls
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        event_type: flow
+        flow.bytes_toclient: 0
+        flow.bytes_toserver: 444
+        flow.pkts_toclient: 0
+        flow.pkts_toserver: 3
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444

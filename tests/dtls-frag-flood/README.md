@@ -1,16 +1,12 @@
-# A far-ahead fragment flood cannot evict the hello in progress
+# A fragment flood cannot evict the hello in progress
 
-A ClientHello split in two halves, with 16 one-byte fragments of
-next-in-line messages at `message_seq` 2..17 delivered between them. The
-reassembly queue holds 16 incomplete messages; when a 17th arrives,
-the newest entry is dropped, not the oldest: the message that has
-been waiting the longest is the one detection is after. The flood is
-visible as `reassembly_overflow` and the ClientHello is completed and
-logged. The control (same fragments back to back) is
-`dtls-frag-flood-rfc`.
-
-Before this fix, `trim()` evicted the oldest entry, so the flood
-evicted the ClientHello in progress: nothing was logged, no alert, no
-anomaly.
-
-Capture: `python3 ../dtls-basics/gen_pcap.py frag-flood input.pcap`.
+A split ClientHello at message_seq 0 with the flood of one-byte
+fragments of the fifteen next messages (2..16) delivered before it, so
+the reassembly queue is full by the time the hello arrives. The queue
+holds sixteen messages; eviction runs by message number and the newest
+arrival among equals goes first, so this pressure eats the flood's own
+tail - flagged as `reassembly_overflow` - and the hello, the lowest
+outstanding number, is what remains. It completes and logs. Before the
+fix, the trim dropped the newest entry by arrival order and flagged
+nothing, and the hello was the newest thing in the queue at exactly
+this moment.

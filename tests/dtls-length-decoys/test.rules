@@ -1,0 +1,2 @@
+alert udp any any -> any any (msg:"DTLS evil sni"; dtls.sni; content:"evil"; sid:1051; rev:1;)
+alert udp any any -> any any (msg:"DTLS good sni"; dtls.sni; content:"good"; sid:1052; rev:1;)

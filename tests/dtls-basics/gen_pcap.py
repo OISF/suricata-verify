@@ -564,7 +564,7 @@ def build_garbage_sh(path):
 
 
 def build_bad_record(path):
-    # The 53115 evasion case: an alert record, then one datagram whose
+    # The evasion case: an alert record, then one datagram whose
     # record header carries a TLS version (0x0303) so it is invalid,
     # then a valid ClientHello with SNI evil.example in the same flow.
     # The invalid record is reported once (one invalid_record anomaly)
@@ -836,7 +836,7 @@ def build_flight_split(path):
 
 
 def build_fragflood_first(path):
-    # Round-2 finding 3: the same eviction flood delivered before the
+    # The same eviction flood delivered before the
     # split ClientHello rather than between its halves. The far-ahead
     # fragment starts never enter the queue at all, so the hello is
     # never the newest entry and cannot be evicted by the flood.
@@ -863,7 +863,7 @@ def build_fragflood_first(path):
 
 
 def build_fraglength_first(path):
-    # Round-3 finding 2: the length decoy arriving BEFORE the hello it
+    # The length decoy arriving BEFORE the hello it
     # would interrupt. Order must not pick the outcome: both messages
     # are tracked at their (number, length), and the hello completes.
     evil = client_hello_body(sni_name="evil.example")
@@ -884,10 +884,11 @@ def build_fraglength_first(path):
 
 
 def build_farahead_whole(path):
-    # Round-3 finding 1: a whole ClientHello at a wild message_seq
+    # A whole ClientHello at a wild message_seq
     # (delivered, it is complete), then an honest split hello at 0.
-    # The wild number must not rebase the reassembly window and turn
-    # normal numbers into far-ahead ones for the rest of the direction.
+    # Complete messages are delivered whatever their number, and buy
+    # the sender nothing downstream.
+
     good = client_hello_body(sni_name="good.example")
     evil = client_hello_body(sni_name="evil.example")
     half = len(evil) // 2
@@ -907,10 +908,10 @@ def build_farahead_whole(path):
 
 
 def build_flood_tails(path):
-    # Round-3 finding 3: the eviction flood as TAIL fragments (offset
-    # 9 of 10) before the split hello. A fragment that merely ends at
-    # its message's end is not a whole message: only complete ones
-    # pass the window, so these never enter the queue either.
+    # The eviction flood as TAIL fragments (offset 9 of 10)
+    # delivered before the split hello. The fragments queue like any
+    # others and the pressure eats the flood's own highest numbers,
+    # flagged, while the hello at the lowest number completes.
     evil = client_hello_body(sni_name="evil.example")
     half = len(evil) // 2
     packets = []
@@ -934,7 +935,7 @@ def build_flood_tails(path):
 
 
 def build_fraglength(path):
-    # Round-2 finding 2: one 1-byte fragment claiming message_seq 0 of
+    # One 1-byte fragment claiming message_seq 0 of
     # a 10-byte message, between the halves of a split ClientHello at
     # the same number. A fragment of a different total length is not a
     # restart (a restart takes a new number): the hello in progress is
@@ -957,7 +958,7 @@ def build_fraglength(path):
 
 
 def build_decoy(path, second_seq):
-    # GitHub review finding on MR 33: a second ClientHello that
+    # A second ClientHello that
     # repeats the message_seq, length and type of the delivered one
     # with different bytes (other SNI, other cookie) is not a
     # retransmission. second_seq 0 is the attack shape; 1 is the RFC
@@ -984,14 +985,13 @@ def build_decoy(path, second_seq):
 
 
 def build_fragflood(path, between, seq_base=100):
-    # GitHub review finding on MR 33 round 1: a ClientHello in two
-    # fragments with 16 one-byte fragments of other messages delivered
-    # between them. seq_base 100 (the round-1 probe) numbers them far
-    # ahead, where the reassembly window drops them; seq_base 2 keeps
-    # them next in line, so they occupy the queue and the limit is
-    # what bites: trim() drops the newest entry, never the hello in
-    # progress, and says so (reassembly_overflow). between 0 is the
-    # control.
+    # A ClientHello in two fragments with 16 one-byte fragments of
+    # other messages delivered between them. At seq_base 2 the flood
+    # occupies the queue and the message-count limit is what bites:
+    # eviction runs by number and drops the flood's own highest,
+    # never the hello in progress, and says so
+    # (reassembly_overflow). seq_base 0, interleaved between the
+    # hello's halves, is the control.
     evil = client_hello_body(sni_name="evil.example")
     half = len(evil) // 2
     packets = [
@@ -1071,6 +1071,185 @@ def build_grease(path):
     write_pcap(path, packets)
 
 
+
+def build_flood_near(path, count, seq_base):
+    # A flood of one-byte head fragments at admitted numbers, before
+    # the split hello: next-in-line (count 16, base 1), or wrapped
+    # behind (base 40000). Eviction runs by number, so the hello at 0
+    # survives whichever way the queue fills.
+    evil = client_hello_body(sni_name="evil.example")
+    half = len(evil) // 2
+    packets = []
+    for i in range(count):
+        packets.append(
+            udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                    dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, i,
+                                dtls_handshake_fragment(1, seq_base + i, 10,
+                                                        0, b"\x00"))))
+    packets.append(
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, count,
+                            dtls_handshake_fragment(1, 0, len(evil), 0,
+                                                    evil[:half]))))
+    packets.append(
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, count + 1,
+                            dtls_handshake_fragment(1, 0, len(evil), half,
+                                                    evil[half:]))))
+    write_pcap(path, packets)
+
+
+def build_length_decoys(path, decoys):
+    # The length decoys of the hello's number arriving before it, two
+    # slots full. Up to two lengths coexist; a third is refused.
+    evil = client_hello_body(sni_name="evil.example")
+    half = len(evil) // 2
+    packets = []
+    for i in range(decoys):
+        packets.append(
+            udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                    dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, i,
+                                dtls_handshake_fragment(1, 0, 10 + i, 0,
+                                                        b"\x00"))))
+    packets.append(
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, decoys,
+                            dtls_handshake_fragment(1, 0, len(evil), 0,
+                                                    evil[:half]))))
+    packets.append(
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, decoys + 1,
+                            dtls_handshake_fragment(1, 0, len(evil), half,
+                                                    evil[half:]))))
+    write_pcap(path, packets)
+
+
+def build_length_decoys_unfrag(path, decoys=2):
+    # The same two length decoys at the hello's number, but the hello
+    # arrives whole: an unfragmented message completes on arrival and
+    # needs no slot, so the decoys cannot blind it. This is the shape
+    # honest clients actually send.
+    evil = client_hello_body(sni_name="evil.example")
+    packets = []
+    for i in range(decoys):
+        packets.append(
+            udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                    dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, i,
+                                dtls_handshake_fragment(1, 0, 10 + i, 0,
+                                                        b"\x00"))))
+    packets.append(
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, decoys,
+                            dtls_handshake_fragment(1, 0, len(evil), 0,
+                                                    evil))))
+    write_pcap(path, packets)
+
+
+def build_stepping_zeros(path, count):
+    # A burst of whole zero-length messages, each 64 numbers ahead of
+    # the last, then a split hello: there is no baseline to walk, the
+    # hello is the lowest outstanding number and it completes.
+    evil = client_hello_body(sni_name="evil.example")
+    half = len(evil) // 2
+    zeros = b"".join(
+        dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, k % 2**16,
+                    dtls_handshake(0, (64 * k) & 0xFFFF, b""))
+        for k in range(1, count + 1))
+    packets = [
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT, zeros),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            dtls_handshake_fragment(1, 0, len(evil), 0,
+                                                    evil[:half]))),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 2,
+                            dtls_handshake_fragment(1, 0, len(evil), half,
+                                                    evil[half:]))),
+    ]
+    write_pcap(path, packets)
+
+
+def build_budget_evict(path, short=False):
+    # Byte-budget pressure with the hello waiting LAST, as in a real
+    # opening flight that trails retransmitted certificates: first
+    # fragments of Certificate-type messages A (message_seq 1) and B
+    # (2), 64 KiB each in 16 KiB fragments, then the hello's first
+    # half at 0. A completes its fill to one byte short; B fills
+    # while the queue's own accounting (64 bytes of overhead per
+    # stored fragment) stays inside the 128 KiB budget; the attack
+    # adds B's last fragment, which tips it over. Eviction by number
+    # drops B, the highest, flagged as reassembly_overflow, and the
+    # hello - which the old arrival-order trim would have dropped as
+    # the newest entry, in silence - finishes. short=True is the
+    # control: B one fragment short, nothing evicted.
+    evil = client_hello_body(sni_name="evil.example")
+    half = len(evil) // 2
+    chunk = 16000
+    ovh = 64
+    total = 65536
+    budget = 128 * 1024
+    seqn = [0]
+    packets = []
+    def rec(payload):
+        packets.append(
+            udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                    dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, seqn[0],
+                                payload)))
+        seqn[0] += 1
+    used = 0
+    off = 0
+    while off < total - 1:
+        n = min(chunk, total - 1 - off)
+        rec(dtls_handshake_fragment(11, 1, total, off, b"\x00" * n))
+        used += n + ovh
+        off += n
+    n = min(chunk, total - 1)
+    rec(dtls_handshake_fragment(11, 2, total, 0, b"\x00" * n))
+    used += n + ovh
+    rec(dtls_handshake_fragment(1, 0, len(evil), 0, evil[:half]))
+    used += half + ovh
+    off = n
+    while off < total - 1 and used + min(chunk, total - 1 - off) + ovh <= budget:
+        n = min(chunk, total - 1 - off)
+        rec(dtls_handshake_fragment(11, 2, total, off, b"\x00" * n))
+        used += n + ovh
+        off += n
+    if not short and off < total - 1:
+        n = min(chunk, total - 1 - off)
+        assert used + n + ovh > budget
+        rec(dtls_handshake_fragment(11, 2, total, off, b"\x00" * n))
+    rec(dtls_handshake_fragment(11, 1, total, total - 1, b"\x00"))
+    rec(dtls_handshake_fragment(1, 0, len(evil), half, evil[half:]))
+    write_pcap(path, packets)
+
+
+
+def build_frag_overlap(path, rev=False):
+    # Two different bodies for the first range of one message: the
+    # first half of a good ClientHello, then the first half of an
+    # evil one (rev: the other order), then the tail. The later bytes
+    # win, as in OpenSSL, and the rewrite is flagged; the tail closes
+    # with the winner's bytes so the hello is the winner whole.
+    good = client_hello_body(sni_name="good.example")
+    evil = client_hello_body(sni_name="evil.example")
+    n = len(client_hello_body(sni_name="x.example")) - 30
+    first, second = (evil, good) if rev else (good, evil)
+    tail = evil if rev else good
+    tail = second[n:]
+    seqn = [0]
+    packets = []
+    def rec(payload):
+        packets.append(
+            udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                    dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, seqn[0],
+                                payload)))
+        seqn[0] += 1
+    rec(dtls_handshake_fragment(1, 0, len(second), 0, first[:n]))
+    rec(dtls_handshake_fragment(1, 0, len(second), 0, second[:n]))
+    rec(dtls_handshake_fragment(1, 0, len(second), n, second[n:]))
+    write_pcap(path, packets)
+
+
 def main():
     if len(sys.argv) < 3:
         print(__doc__)
@@ -1099,6 +1278,18 @@ def main():
         "frag-flood-rfc": lambda p: build_fragflood(p, 0),
         "frag-flood-first": build_fragflood_first,
         "frag-length": build_fraglength,
+        "frag-length-first": build_fraglength_first,
+        "farahead-whole": build_farahead_whole,
+        "flood-tails": build_flood_tails,
+        "flood-near": lambda p: build_flood_near(p, 16, 1),
+        "flood-wrapped": lambda p: build_flood_near(p, 16, 40000),
+        "length-decoys": lambda p: build_length_decoys(p, 2),
+        "length-decoys-unfrag": lambda p: build_length_decoys_unfrag(p),
+        "stepping-zeros": lambda p: build_stepping_zeros(p, 513),
+        "budget-evict": build_budget_evict,
+        "budget-evict-rfc": lambda p: build_budget_evict(p, short=True),
+        "frag-overlap": lambda p: build_frag_overlap(p, False),
+        "frag-overlap-rev": lambda p: build_frag_overlap(p, True),
         "frag-length-first": build_fraglength_first,
         "farahead-whole": build_farahead_whole,
         "flood-tails": build_flood_tails,

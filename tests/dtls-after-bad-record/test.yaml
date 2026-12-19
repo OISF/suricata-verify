@@ -1,0 +1,37 @@
+requires:
+  min-version: 9
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+
+rules: test.rules
+checks:
+  # A malformed handshake record invalidates its own record, not the
+  # datagram (RFC 6347 4.1.2.7): the hello that follows it in the
+  # same datagram is parsed and flagged with invalid_handshake for
+  # the broken record ahead of it. Two flows: truncated header and
+  # fragment longer than its record.
+  - filter:
+      count: 2
+      match:
+        event_type: anomaly
+        anomaly.event: invalid_handshake
+  - filter:
+      count: 2
+      match:
+        event_type: dtls
+        dtls.type: client_hello
+        dtls.sni: second.example
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 1032
+  - filter:
+      count: 2
+      match:
+        event_type: flow
+        flow.pkts_toserver: 2
+        flow.pkts_toclient: 0
+        app_proto: dtls
+        proto: UDP
+        dest_port: 5060

@@ -4,17 +4,17 @@ requires:
     - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
 rules: test.rules
 checks:
-  # Round-3 finding 3 pinned as a capture: the eviction flood sent
-  # as tail fragments (offset 9 of a 10-byte message) before the split
-  # hello. A fragment that merely ends at its message boundary is not
-  # a whole message and passes no window: it never enters the queue,
-  # the hello is not the newest entry anywhere, and completes.
+  # The eviction flood sent as tail fragments (offset 9 of a 10-byte
+  # message) before the split hello. The fragments queue like any
+  # others; eviction runs by message number, so the pressure eats the
+  # flood's own highest entries, flagged, and the hello at the lowest
+  # number survives and completes.
   - filter:
       count: 1
       match:
         event_type: anomaly
-        anomaly.event: frag_out_of_window
-        pcap_cnt: 1
+        anomaly.event: reassembly_overflow
+        pcap_cnt: 17
   - filter:
       count: 1
       match:
@@ -32,13 +32,8 @@ checks:
       count: 1
       match:
         event_type: anomaly
-        anomaly.event: frag_out_of_window
-        pcap_cnt: 1
-  - filter:
-      count: 0
-      match:
-        event_type: anomaly
         anomaly.event: reassembly_overflow
+        pcap_cnt: 17
   - filter:
       count: 1
       match:

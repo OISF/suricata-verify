@@ -4,11 +4,10 @@ requires:
     - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
 rules: test.rules
 checks:
-  # A whole ClientHello at message_seq 40000 (complete messages are
-  # delivered at any number) must not rebase the reassembly window:
-  # the honest split hello at 0 completes and logs right after it,
-  # with no events. Before the fix, one wild number turned every
-  # later fragment start "far ahead" for the rest of the direction.
+  # A whole ClientHello at message_seq 40000. Complete messages are
+  # delivered whatever their number and change nothing for what
+  # follows: the honest split hello at 0 completes and logs right
+  # after it, with no events.
   - filter:
       count: 1
       match:
