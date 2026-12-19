@@ -1,0 +1,29 @@
+%YAML 1.1
+---
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+pcap: input.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 6
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 7
+  # the anomaly surfaces exactly once for the whole flooded section
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.app_proto: http
+        anomaly.event: REQUEST_TRAILER_FORBIDDEN_FIELD
+        anomaly.type: applayer
