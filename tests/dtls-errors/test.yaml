@@ -1,0 +1,58 @@
+requires:
+  min-version: 9
+  # DTLS support only exists from the branch that adds it, so skip
+  # where the protocol is not there (probe as other tests do).
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+
+checks:
+  # Flow 1 (port 33444): a record with an invalid version.
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.app_proto: dtls
+        anomaly.event: invalid_record
+        anomaly.type: applayer
+        anomaly.layer: proto_parser
+        pcap_cnt: 2
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+  # Flow 2 (port 33445): an unknown handshake message type.
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.app_proto: dtls
+        anomaly.event: invalid_handshake
+        pcap_cnt: 4
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33445
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+  # Flow 3 (port 33446): a handshake with a declared length over 64KiB.
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.app_proto: dtls
+        anomaly.event: frag_too_long
+        pcap_cnt: 6
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33446
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+  # All three flows are still tracked as DTLS.
+  - filter:
+      count: 3
+      match:
+        event_type: flow
+        app_proto: dtls
+        proto: UDP
+        dest_ip: 10.0.0.2
+        dest_port: 5060

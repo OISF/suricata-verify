@@ -1,0 +1,22 @@
+%YAML 1.1
+---
+
+# Real-world DTLS 1.0 draft capture (OpenSSL pre 0.9.8f). The DTLS
+# "server" side of the flow is on port 4433. The detection port is set
+# to 4433 so the DTLS probe is invoked on this flow. The capture uses
+# the pre-standard DTLS draft record version 0x0100; the parser
+# accepts it and reports the version as "DTLS 1.0 draft" (see the
+# test).
+outputs:
+  - eve-log:
+      enabled: yes
+      types:
+        - dtls
+        - flow
+
+app-layer:
+  protocols:
+    dtls:
+      enabled: yes
+      detection-ports:
+        dp: 4433

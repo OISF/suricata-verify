@@ -1,0 +1,2 @@
+alert dtls any any -> any any (msg:"DTLS evil"; dtls.sni; content:"evil"; sid:1031; rev:1;)
+alert dtls any any -> any any (msg:"DTLS first"; dtls.sni; content:"first"; sid:1032; rev:1;)

@@ -1,0 +1,19 @@
+%YAML 1.1
+---
+
+# Real-world DTLS capture (Redmine 1767). The DTLS server listens on
+# the non-default port 12346, so the DTLS detection port is set to
+# match the capture.
+outputs:
+  - eve-log:
+      enabled: yes
+      types:
+        - dtls
+        - flow
+
+app-layer:
+  protocols:
+    dtls:
+      enabled: yes
+      detection-ports:
+        dp: 12346

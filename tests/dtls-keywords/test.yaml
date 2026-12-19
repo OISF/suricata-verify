@@ -1,0 +1,120 @@
+requires:
+  min-version: 9
+  features:
+    - HAVE_JA3
+    - HAVE_JA4
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+
+rules: test.rules
+checks:
+  # The JA4 buffer matches the initial ClientHello and its cookie
+  # retransmission (pcap_cnt 1 and 3).
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature: "SURICATA DTLS JA4"
+        alert.signature_id: 1015
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        pcap_cnt: 1
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature: "SURICATA DTLS JA4"
+        alert.signature_id: 1015
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        pcap_cnt: 3
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444
+  # JA4 describes the client hello: the ServerHello transaction does
+  # not populate the buffer and must not match.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1015
+        pcap_cnt: 4
+  # The JA3 string buffer describes the ClientHellos (the initial one
+  # and the cookie retransmission); its version field is the numeric
+  # legacy version 65277.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1016
+        pcap_cnt: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1016
+        pcap_cnt: 3
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1016
+        pcap_cnt: 4
+  # The to_md5 transform on the same buffer yields the JA3 hash logged
+  # in eve, so the hash form is matchable with one rule.
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 1017
+  # The JA3S buffer is the server side of the same mechanism: only the
+  # ServerHello transaction populates it.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1018
+        pcap_cnt: 4
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1018
+        pcap_cnt: 1
+  # The JA3S hash buffer pairs with the JA3S string rule: only the
+  # ServerHello transaction yields it.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1020
+        pcap_cnt: 4
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1020
+        pcap_cnt: 1
+  # ALPN matches the offered list in both ClientHellos and the single
+  # protocol the server echoes in its ServerHello.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1019
+        pcap_cnt: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1019
+        pcap_cnt: 3
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1019
+        pcap_cnt: 4

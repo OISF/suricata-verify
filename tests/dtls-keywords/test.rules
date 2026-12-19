@@ -1,0 +1,6 @@
+alert dtls any any -> any any (msg:"SURICATA DTLS JA4"; dtls.ja4; content:"dd2d0908de_01c3c29c993b_4047f81a2e58"; sid:1015; rev:1;)
+alert dtls any any -> any any (msg:"SURICATA DTLS JA3"; dtls.ja3; content:"65277,49199-49195"; sid:1016; rev:1;)
+alert dtls any any -> any any (msg:"SURICATA DTLS JA3 hash"; dtls.ja3.hash; content:"ed1c575f772ee025b8b89903605afd19"; sid:1017; rev:1;)
+alert dtls any any -> any any (msg:"SURICATA DTLS JA3S"; dtls.ja3s; content:"65277,49199,16-65281"; sid:1018; rev:1;)
+alert dtls any any -> any any (msg:"SURICATA DTLS ALPN"; dtls.alpn; content:"dtls-example"; sid:1019; rev:1;)
+alert dtls any any -> any any (msg:"SURICATA DTLS JA3S hash"; dtls.ja3s.hash; content:"8c96404921446c69f5a2fce18c61ec53"; sid:1020; rev:1;)
