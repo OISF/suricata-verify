@@ -4,10 +4,10 @@ requires:
     - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
 rules: test.rules
 checks:
-  # A split ClientHello with 16 one-byte fragments of far-ahead
-  # messages (message_seq 100..115) delivered between its halves. The
-  # flood cannot evict the hello in progress: the newest entries die
-  # at the limit instead, and that is the visible symptom.
+  # A split ClientHello with 16 one-byte fragments of next-in-line
+  # messages (message_seq 2..17) delivered between its halves. The
+  # queue fills at its limit while the hello waits: the newest entry
+  # dies, never the oldest, and that is the visible symptom.
   - filter:
       count: 1
       match:

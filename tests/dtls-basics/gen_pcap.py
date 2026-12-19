@@ -835,6 +835,56 @@ def build_flight_split(path):
     write_pcap(path, packets)
 
 
+def build_fragflood_first(path):
+    # Round-2 finding 3: the same eviction flood delivered before the
+    # split ClientHello rather than between its halves. The far-ahead
+    # fragment starts never enter the queue at all, so the hello is
+    # never the newest entry and cannot be evicted by the flood.
+    evil = client_hello_body(sni_name="evil.example")
+    half = len(evil) // 2
+    packets = []
+    for i in range(16):
+        packets.append(
+            udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                    dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1 + i,
+                                dtls_handshake_fragment(1, 100 + i, 10, 0,
+                                                        b"\x00"))))
+    packets.append(
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake_fragment(1, 0, len(evil), 0,
+                                                    evil[:half]))))
+    packets.append(
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            dtls_handshake_fragment(1, 0, len(evil), half,
+                                                    evil[half:]))))
+    write_pcap(path, packets)
+
+
+def build_fraglength(path):
+    # Round-2 finding 2: one 1-byte fragment claiming message_seq 0 of
+    # a 10-byte message, between the halves of a split ClientHello at
+    # the same number. A fragment of a different total length is not a
+    # restart (a restart takes a new number): the hello in progress is
+    # kept, the intruder dropped, and the episode is flagged.
+    evil = client_hello_body(sni_name="evil.example")
+    half = len(evil) // 2
+    write_pcap(path, [
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 0,
+                            dtls_handshake_fragment(1, 0, len(evil), 0,
+                                                    evil[:half]))),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            dtls_handshake_fragment(1, 0, 10, 0, b"\x00"))),
+        udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
+                dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1,
+                            dtls_handshake_fragment(1, 0, len(evil), half,
+                                                    evil[half:]))),
+    ])
+
+
 def build_decoy(path, second_seq):
     # GitHub review finding on MR 33: a second ClientHello that
     # repeats the message_seq, length and type of the delivered one
@@ -862,10 +912,15 @@ def build_decoy(path, second_seq):
     write_pcap(path, packets)
 
 
-def build_fragflood(path, between):
-    # GitHub review finding on MR 33: a ClientHello in two fragments
-    # with 16 one-byte fragments of far-ahead messages (seq 100..115)
-    # delivered between them. between 0 is the control.
+def build_fragflood(path, between, seq_base=100):
+    # GitHub review finding on MR 33 round 1: a ClientHello in two
+    # fragments with 16 one-byte fragments of other messages delivered
+    # between them. seq_base 100 (the round-1 probe) numbers them far
+    # ahead, where the reassembly window drops them; seq_base 2 keeps
+    # them next in line, so they occupy the queue and the limit is
+    # what bites: trim() drops the newest entry, never the hello in
+    # progress, and says so (reassembly_overflow). between 0 is the
+    # control.
     evil = client_hello_body(sni_name="evil.example")
     half = len(evil) // 2
     packets = [
@@ -878,7 +933,7 @@ def build_fragflood(path, between):
         packets.append(
             udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
                     dtls_record(HANDSHAKE, DTLS_VERSION_12, 0, 1 + i,
-                                dtls_handshake_fragment(1, 100 + i, 10, 0,
+                                dtls_handshake_fragment(1, seq_base + i, 10, 0,
                                                         b"\x00"))))
     packets.append(
         udp_pkt(CLIENT_IP, SERVER_IP, CLIENT_PORT, SERVER_PORT,
@@ -969,8 +1024,10 @@ def main():
         "garbage-sh": build_garbage_sh,
         "decoy-ch": lambda p: build_decoy(p, 0),
         "decoy-ch-rfc": lambda p: build_decoy(p, 1),
-        "frag-flood": lambda p: build_fragflood(p, 16),
+        "frag-flood": lambda p: build_fragflood(p, 16, seq_base=2),
         "frag-flood-rfc": lambda p: build_fragflood(p, 0),
+        "frag-flood-first": build_fragflood_first,
+        "frag-length": build_fraglength,
         "bad-record": build_bad_record,
         "cid-after": build_cid_after,
         "cid12-after": build_cid12_after,

@@ -1,7 +1,7 @@
 # A far-ahead fragment flood cannot evict the hello in progress
 
 A ClientHello split in two halves, with 16 one-byte fragments of
-messages at `message_seq` 100..115 delivered between them. The
+next-in-line messages at `message_seq` 2..17 delivered between them. The
 reassembly queue holds 16 incomplete messages; when a 17th arrives,
 the newest entry is dropped, not the oldest: the message that has
 been waiting the longest is the one detection is after. The flood is
