@@ -1,0 +1,24 @@
+%YAML 1.1
+---
+
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - files
+        - alert
+        - flow
+        - http
+        - drop:
+            alerts: yes
+            flows: all
+
+firewall:
+  policies:
+    app:
+      http1:
+        # fail-closed default: drop (and alert) on responses that did not
+        # get an explicit accept from firewall.rules
+        response-body: ["drop:flow", "alert"]
