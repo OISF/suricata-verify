@@ -1,0 +1,37 @@
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - -k none
+
+checks:
+  # 260 chunk cycles, just over the default max-tx of 256: every rejected chunk
+  # closes its transaction in both directions, so all 260 are logged and the
+  # final message is still parsed. Before the fix the abandoned transactions
+  # used up the limit and SMTP parsing stopped after 256 of them.
+  - filter:
+      count: 261
+      match:
+        event_type: smtp
+  # Only the final message carries the attachment, and it parses.
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        email.status: PARSE_DONE
+        email.attachment[0]: probe235.bin
+  # The final message's attachment is extracted whole and matched by file_data.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        files[0].filename: probe235.bin
+        files[0].state: CLOSED
+        files[0].size: 22
