@@ -1,0 +1,47 @@
+requires:
+  min-version: 9
+
+args:
+- -k none
+- --set app-layer.protocols.nfs.enabled=yes
+
+pcap: input.pcap
+
+checks:
+  # only the two LOOKUP transactions may be logged: the GETACL, SETACL
+  # and GETACL_LIST exchanges are program 100227, not ours. On a
+  # version-only dispatch they alias onto GETATTR, SETATTR and LOOKUP
+  # and land in the log as extra NFSv3 records of procedures the client
+  # never called.
+  - filter:
+      count: 2
+      match:
+        event_type: nfs
+        nfs.version: 3
+        nfs.procedure: LOOKUP
+  - filter:
+      count: 0
+      match:
+        event_type: nfs
+        nfs.procedure: GETATTR
+  - filter:
+      count: 0
+      match:
+        event_type: nfs
+        nfs.procedure: SETATTR
+  # and nothing may be flagged: the argument handlers for the aliased
+  # procedures reject ACL arguments as malformed
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 2223000
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 2223001
