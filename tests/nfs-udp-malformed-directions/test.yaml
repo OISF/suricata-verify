@@ -1,0 +1,50 @@
+%YAML 1.1
+---
+requires:
+  min-version: 9
+
+args:
+  # the synthetic capture carries zeroed checksums
+  - -k
+  - none
+  - --set
+  - app-layer.protocols.nfs.enabled=yes
+
+pcap: input.pcap
+
+checks:
+  # flow A: the corrupt request datagram raises its event on a transaction
+  # scoped to the request direction, so exactly one alert: sid 2223000.
+  # Pre-scoping this pair alerted twice (the tx was inspectable both ways).
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2223000
+        src_port: 940
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 2223001
+        dest_port: 940
+  # flow B: the twin on the reply direction: sid 2223001 only
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2223001
+        dest_port: 941
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 2223000
+        src_port: 941
+  # the corrupt datagrams open event-only transactions, which are not
+  # logged, and the follow-up datagrams add nothing to log: the two
+  # locked-in LOOKUP exchanges are the only nfs records
+  - filter:
+      count: 2
+      match:
+        event_type: nfs
