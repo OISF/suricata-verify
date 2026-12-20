@@ -1,0 +1,34 @@
+# Regression test for the pcap directory mode capture hook use-after-free
+# (Redmine #9362). The per-file PcapFileFileVars is freed when the capture
+# file finishes, while packets left in the pool still carry its pointer. The
+# open flows below are inspected by the end-of-capture flow timeout pass,
+# whose pseudo packets alert and write the alert count through the dangling
+# pointer. An AddressSanitizer build aborts with a heap-use-after-free in
+# PcapFileAddAlertCount. Single-file -r <pcap> does not reach this cleanup
+# ordering, so the capture is inside a directory passed to -r.
+requires:
+  min-version: 9
+
+pcap: pcaps
+
+args:
+  - --runmode single
+  - -k none
+
+checks:
+  - filter:
+      count: 8
+      match:
+        event_type: alert
+        alert.signature_id: 9100101
+        pkt_src: stream (flow timeout)
+  - filter:
+      count: 8
+      match:
+        event_type: alert
+        alert.signature_id: 9100102
+        pkt_src: stream (flow timeout)
+  - filter:
+      count: 16
+      match:
+        event_type: alert
