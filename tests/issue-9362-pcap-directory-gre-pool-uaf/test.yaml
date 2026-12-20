@@ -1,0 +1,38 @@
+# Regression test for the pcap directory mode capture hook use-after-free
+# (Redmine #9362) reached through tunnelled packets in the default autofp
+# runmode. The reader thread decodes and takes inner packets from the same
+# pool as file packets. An inner packet does not set pcap_v.pfv, so it can
+# reuse a packet carrying the pointer to the first file's PcapFileFileVars.
+# Once the reader moves to the second file and frees the first file's object,
+# an alert on that inner packet writes through the stale pointer. An
+# AddressSanitizer build aborts with a heap-use-after-free in
+# PcapFileAddAlertCount.
+requires:
+  min-version: 9
+
+pcap: pcaps
+
+args:
+  - --runmode autofp
+  - -k none
+  - --set max-pending-packets=128
+
+checks:
+  - filter:
+      count: 256
+      match:
+        event_type: alert
+        alert.signature_id: 9100111
+        src_ip: 192.168.1.1
+        tunnel.depth: 1
+  - filter:
+      count: 256
+      match:
+        event_type: alert
+        alert.signature_id: 9100111
+        src_ip: 192.168.2.1
+        tunnel.depth: 1
+  - filter:
+      count: 512
+      match:
+        event_type: alert
