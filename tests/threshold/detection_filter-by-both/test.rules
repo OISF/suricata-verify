@@ -1,0 +1,2 @@
+alert udp any any -> any any (msg:"df by_both"; content:"DFMATCH"; detection_filter:track by_both, count 2, seconds 60; sid:1;)
+alert udp any any -> any any (msg:"plain alert"; content:"DFMATCH"; sid:2;)
