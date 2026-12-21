@@ -1,0 +1,51 @@
+pcap: cldap-bad.pcap
+
+requires:
+  min-version: 9
+
+args:
+- -k none
+
+checks:
+# the valid requests own their frames: tx 0 and tx 1, one alert each.
+- filter:
+    count: 1
+    match:
+      alert.signature_id: 10
+      direction: to_server
+      pcap_cnt: 1
+      tx_id: 0
+      frame.type: pdu
+      frame.length: 64
+      frame.tx_id: 0
+- filter:
+    count: 1
+    match:
+      alert.signature_id: 10
+      direction: to_server
+      pcap_cnt: 4
+      tx_id: 1
+      frame.type: pdu
+      frame.length: 64
+      frame.tx_id: 1
+# the datagram in between is not an LDAPMessage, so it belongs to no
+# transaction - but it is still a frame, with its bytes inspectable.
+- filter:
+    count: 1
+    match:
+      alert.signature_id: 10
+      direction: to_server
+      pcap_cnt: 3
+      frame.type: pdu
+      frame.length: 13
+      frame.tx_id: null
+- filter:
+    count: 1
+    match:
+      event_type: frame
+      app_proto: ldap
+      frame.type: pdu
+      frame.direction: toserver
+      frame.length: 13
+      pcap_cnt: 3
+      frame.tx_id: null

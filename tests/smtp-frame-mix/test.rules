@@ -1,0 +1,23 @@
+# mixed rule, same direction (toserver): envelope keyword (smtp.mail_from)
+# + frame keyword on the SMTP DATA body frame (tx-child frame). The frame
+# part is evaluated in the transaction pass against the frames owned by
+# the transaction: the mail and the body belong to the same tx.
+alert smtp any any -> any any (msg:"smtp mixed mail+body"; smtp.mail_from; content:"gurpartap@patriots.in"; frame:smtp.data; content:"Content-Type"; sid:1; rev:1;)
+# frame-only rule on a response_line frame (tx-child frame): the 235 reply
+# of the AUTH LOGIN exchange
+alert smtp any any -> any any (msg:"smtp frame only reply"; frame:smtp.response_line; content:"Authentication succeeded"; sid:2; rev:1;)
+# frame-only rule on the data frame (tx-child frame). The mail body
+# contains "Content-Type" in more than one place: the rule alerts once per
+# scan visit that contains a new occurrence (expected: 2 alerts on this
+# pcap; see the test.yaml comment).
+alert smtp any any -> any any (msg:"smtp frame only data"; frame:smtp.data; content:"Content-Type"; sid:3; rev:1;)
+
+# negative: value mismatch - the envelope keyword matches the tx, and
+# "250 Accepted" exists in the flow (in a response_line frame of the same
+# tx), but not in the data frame the rule targets -> no alert
+alert smtp any any -> any any (msg:"smtp neg value mismatch"; smtp.mail_from; content:"gurpartap@patriots.in"; frame:smtp.data; content:"250 Accepted"; sid:4; rev:1;)
+# negative: frame type mismatch - "Content-Type" exists in the flow, in
+# the data frame (a tx-child frame), but the rule targets command_line
+# frames, and no command line contains the string: the tx-pass frame part
+# only looks at the command line frames of that transaction -> no alert
+alert smtp any any -> any any (msg:"smtp neg legacy frame type"; smtp.mail_from; content:"gurpartap@patriots.in"; frame:smtp.command_line; content:"Content-Type"; sid:5; rev:1;)

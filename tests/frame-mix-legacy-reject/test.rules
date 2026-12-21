@@ -1,0 +1,7 @@
+# Mixed frame/app-layer rules over frame buffers whose frames the parsers
+# still create in the flow container can never alert (the frame part is
+# only looked for among the frames owned by the tx), so they fail to load,
+# as mixing did on main.
+alert smb any any -> any any (msg:"legacy mix smb1.hdr"; smb_named_pipe; content:"IPC$"; frame:smb1.hdr; content:"|ff 53 4d 42 75|"; sid:1;)
+alert smb any any -> any any (msg:"legacy mix smb2.hdr"; smb_share; content:"ADMIN$"; frame:smb2.hdr; content:"|fe 53 4d 42 40 00|"; sid:2;)
+alert http any any -> any any (msg:"legacy mix http1.stream"; http.uri; content:"/"; frame:http1.stream; content:"GET"; sid:3;)

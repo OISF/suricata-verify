@@ -23,7 +23,15 @@ checks:
         frame.direction: toclient
         frame.length: 137
         frame.complete: true
+  # The tx id stored with a frame becomes 0-based with the frames-as-tx-children
+  # work (Redmine #5640): with the frames in the transaction, that id is how the
+  # transaction pass resolves the owner, and the parser used to store its
+  # 1-based push id - which named the next transaction. So the check is split by
+  # version instead of flipped: up to 8.0.x the frames of the first message
+  # still log tx_id 1.
   - filter:
+      requires:
+        lt-version: 9
       count: 1
       match:
         pcap_cnt: 2
@@ -32,3 +40,14 @@ checks:
         frame.length: 14
         frame.complete: true
         frame.tx_id: 1
+  - filter:
+      requires:
+        min-version: 9
+      count: 1
+      match:
+        pcap_cnt: 2
+        event_type: frame
+        frame.direction: toclient
+        frame.length: 14
+        frame.complete: true
+        frame.tx_id: 0

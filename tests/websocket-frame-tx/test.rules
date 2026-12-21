@@ -1,0 +1,7 @@
+# POC: tx-child frame model, WEBSOCKET (a tx-known parser: one tx per message).
+# The header/pdu/data frames of a message are created in that tx's frames
+# container, and the tx id stored with them is 0-based: it used to be the
+# parser's 1-based id, so a frame alert named the next transaction.
+alert websocket any any -> any any (msg:"pdu frame of a message"; frame:websocket.pdu; content:"connected,"; sid:11; rev:1;)
+alert websocket any any -> any any (msg:"mixed payload keyword and pdu frame"; websocket.payload; content:"version,"; frame:websocket.pdu; content:"hybi"; sid:12; rev:1;)
+alert websocket any any -> any any (msg:"data frame of a message"; frame:websocket.data; content:"connected,"; sid:13; rev:1;)

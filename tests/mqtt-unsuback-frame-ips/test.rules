@@ -1,0 +1,2 @@
+alert mqtt any any -> any any (msg:"unsuback 3 pdu"; flow:to_client; frame:mqtt.pdu; content:"|b0 04 00 03|"; startswith; sid:11; rev:1;)
+alert mqtt any any -> any any (msg:"unsuback 2 pdu"; flow:to_client; frame:mqtt.pdu; content:"|b0 04 00 02|"; startswith; sid:12; rev:1;)

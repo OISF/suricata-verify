@@ -1,0 +1,51 @@
+pcap: ../enip-keywords/enip_cip_example.pcap
+
+requires:
+  min-version: 9
+
+checks:
+# the mixed rule matches in both directions through the tx pass; the alert
+# names the tx (0-based) and carries the message's own PDU frame.
+- filter:
+    count: 1
+    match:
+      alert.signature_id: 11
+      direction: to_server
+      tx_id: 0
+      frame.type: pdu
+      frame.tx_id: 0
+      frame.length: 24
+- filter:
+    count: 1
+    match:
+      alert.signature_id: 11
+      direction: to_client
+      tx_id: 0
+      frame.type: pdu
+      frame.tx_id: 0
+      frame.length: 75
+# a pure frame rule on an enip.item frame owned by the tx.
+- filter:
+    count: 1
+    match:
+      alert.signature_id: 12
+      tx_id: 0
+      frame.type: enip.item
+      frame.tx_id: 0
+      frame.stream_offset: 26
+# eve-log: the message frames are logged from the tx container with the
+# owning tx id; the generic enip.stream frame is not tx-owned.
+- filter:
+    count: 2
+    match:
+      event_type: frame
+      app_proto: enip
+      frame.tx_id: 0
+      frame.type: pdu
+- filter:
+    count: 2
+    match:
+      event_type: frame
+      app_proto: enip
+      frame.type: stream
+      frame.tx_id: null

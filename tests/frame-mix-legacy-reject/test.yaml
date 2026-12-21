@@ -1,0 +1,12 @@
+%YAML 1.1
+---
+requires:
+  min-version: 9
+pcap: ../smb-named-pipe-ascii/input.pcap
+args:
+  - -k none
+exit-code: 1
+checks:
+  - shell:
+      args: grep -o "can't mix app-layer buffer and frame inspection" suricata.log | wc -l | xargs
+      expect: 3

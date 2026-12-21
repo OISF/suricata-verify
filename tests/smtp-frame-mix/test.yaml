@@ -1,0 +1,65 @@
+requires:
+  min-version: 9
+
+pcap: ../bug-3616-smtp/input.pcap
+
+# disables checksum verification
+args:
+- -k none
+
+checks:
+  # Mixed rule, same direction (toserver): an envelope keyword
+  # (smtp.mail_from) combined with a frame keyword on the SMTP DATA body
+  # frame (frame:smtp.data). In the tx-child frame model the frame part is
+  # evaluated in the transaction pass against the frames owned by the
+  # transaction, so the mail and the body must belong to the same tx.
+  # Expected: 1 (the DATA tx; the body contains the MIME headers).
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        tx_id: 0
+
+  # Frame-only rule on a response_line frame (tx-child): the 235 reply of
+  # the AUTH LOGIN exchange. Expected: 1.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        tx_id: 0
+
+  # Frame-only rule on the data frame. Expected: 2: the mail body contains
+  # "Content-Type" in more than one place (the MIME headers and a part of
+  # the nested multipart), and the frame content engine alerts once per
+  # scan visit that contains a new occurrence (the frame data is pinned by
+  # the tx containers, so every occurrence is scanned). The legacy frame
+  # pass has the same semantics on this flow.
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 3
+
+  # Negative: value mismatch. The envelope keyword matches the tx, and
+  # "250 Accepted" appears in the flow (in a response_line frame of the
+  # same tx), but not in the data frame the rule targets. The frame part
+  # must only look at frames of the targeted type owned by the tx.
+  # Expected: 0.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 4
+
+  # Negative: frame type mismatch. "Content-Type" exists in the flow, in
+  # the data frame (a tx-child frame, see sid 3), but the rule targets
+  # command_line frames, and no command line contains the string - the
+  # frame part only sees the command lines of the transaction the envelope
+  # keyword matched. Expected: 0.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 5

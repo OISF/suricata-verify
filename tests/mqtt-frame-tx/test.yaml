@@ -1,0 +1,151 @@
+pcap: ../mqtt5-unsub-userpass/input.pcap
+
+requires:
+  min-version: 9
+
+args:
+ - -k none
+ - --set outputs.1.eve-log.types.1.frame.enabled=yes
+
+checks:
+  # Every frame the MQTT parser cuts from a message belongs to a transaction:
+  # the five transactions of this session own 27 frames between them, and the
+  # only frames left in the flow container are the two generic stream frames.
+  # 6 + 6 + 6 + 6 + 3 = 27, and 27 + 2 = 29, so the arithmetic below pins that
+  # no message frame stayed behind in the flow container.
+  - filter:
+      count: 29
+      match:
+        event_type: frame
+  - filter:
+      count: 6
+      match:
+        event_type: frame
+        frame.tx_id: 0
+  - filter:
+      count: 6
+      match:
+        event_type: frame
+        frame.tx_id: 1
+  - filter:
+      count: 6
+      match:
+        event_type: frame
+        frame.tx_id: 2
+  - filter:
+      count: 6
+      match:
+        event_type: frame
+        frame.tx_id: 3
+  - filter:
+      count: 3
+      match:
+        event_type: frame
+        frame.tx_id: 4
+  - filter:
+      count: 2
+      match:
+        event_type: frame
+        frame.type: stream
+        frame.tx_id: null
+  # Two UNSUBSCRIBE messages are pipelined into packet 12. They are two
+  # transactions, and each of its three frames is cut from the message's own
+  # bytes: tx 2 at stream offsets 63/65, tx 3 at 76/78. Before this model the
+  # header and data frames of every message after the first were cut from the
+  # start of the stream slice, so both messages pointed at the same bytes.
+  - filter:
+      count: 3
+      match:
+        pcap_cnt: 12
+        event_type: frame
+        frame.tx_id: 2
+  - filter:
+      count: 3
+      match:
+        pcap_cnt: 12
+        event_type: frame
+        frame.tx_id: 3
+  - filter:
+      count: 1
+      match:
+        pcap_cnt: 12
+        event_type: frame
+        frame.type: pdu
+        frame.tx_id: 3
+        frame.stream_offset: 76
+  - filter:
+      count: 1
+      match:
+        pcap_cnt: 12
+        event_type: frame
+        frame.type: data
+        frame.tx_id: 3
+        frame.stream_offset: 78
+  # The responses name the transaction of the request they complete, in their
+  # own direction container: the UNSUBACK of packet 13 belongs to tx 2, the one
+  # of packet 17 to tx 3.
+  - filter:
+      count: 3
+      match:
+        pcap_cnt: 13
+        event_type: frame
+        frame.direction: toclient
+        frame.tx_id: 2
+  - filter:
+      count: 3
+      match:
+        pcap_cnt: 17
+        event_type: frame
+        frame.direction: toclient
+        frame.tx_id: 3
+  # frame-only rules: the alert names the tx and the frame of the same message
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 10
+        pcap_cnt: 12
+        tx_id: 3
+        frame.type: pdu
+        frame.tx_id: 3
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 11
+        pcap_cnt: 17
+        tx_id: 3
+        frame.type: pdu
+        frame.tx_id: 3
+  # mixed rules: the app-layer keyword and the frame content resolve to the
+  # same transaction, which is the point of putting the frames in the tx
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 12
+        tx_id: 3
+        frame.type: data
+        frame.tx_id: 3
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 14
+        tx_id: 2
+        frame.type: header
+        frame.tx_id: 2
+  # negative controls: one part matches in one transaction, the other part in
+  # a different transaction. Both match somewhere on the flow, so a flow level
+  # frame container would have allowed the alert; with the frames in the tx
+  # there is no transaction in which both parts match.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 13
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 15

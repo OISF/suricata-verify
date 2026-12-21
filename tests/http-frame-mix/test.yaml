@@ -1,0 +1,120 @@
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+# disables checksum verification
+args:
+- -k none
+
+checks:
+
+  # three http transactions, one per flow
+  - filter:
+      count: 3
+      match:
+        event_type: http
+
+  - filter:
+      count: 1
+      match:
+        event_type: http
+        http.url: "/1"
+  - filter:
+      count: 1
+      match:
+        event_type: http
+        http.url: "/2"
+  - filter:
+      count: 1
+      match:
+        event_type: http
+        http.url: "/3"
+
+  # mixed rules (regular http keywords + frame keywords): both parts must
+  # match for an alert
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 100
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 101
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 102
+
+  # explicit fast_pattern on the frame content: the rule is not dead
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 105
+
+  # negated-only regular content + frame content: no load-time crash, and
+  # the rule is not dead (no MPM, tx non-prefilter candidate)
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 111
+
+  # the alert is attributed to the tx and carries the response frame
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 100
+        tx_id: 0
+        frame.type: "response"
+        frame.tx_id: 0
+
+  # negative: frame part matches, regular part can't -> no alert
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 103
+
+  # negative: regular part matches, frame part can't -> no alert
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 104
+
+  # cross-direction mixing: regular part in the request, frame part in the
+  # response frame (flow 1). The alert is attributed to the tx and its frame
+  # field must carry the matched (response) frame, looked up in the frame's
+  # own direction, not the packet's: the regular part is a request keyword,
+  # so the alert is emitted on a to-server packet while the matched frame is
+  # to-client (frame ids are per-direction, so without the direction the
+  # lookup would resolve the to-server frame with the same id)
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 112
+        tx_id: 0
+        frame.type: "response"
+        frame.tx_id: 0
+
+  # negative: cross-direction, frame content absent -> no alert
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 113
+
+  # non-prefilter builder: frame buffer before the app buffer is still a
+  # live rule (flow 1)
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 114

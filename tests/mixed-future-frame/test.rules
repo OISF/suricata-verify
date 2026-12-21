@@ -1,0 +1,1 @@
+alert smtp any any -> any any (msg:"later SMTP body frame"; flow:to_server; smtp.mail_from; content:"alice@example.org"; fast_pattern; frame:smtp.data; content:"Subject: test"; sid:1; rev:1;)

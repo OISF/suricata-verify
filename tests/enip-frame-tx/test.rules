@@ -1,0 +1,6 @@
+# POC: tx-child frame model, ENIP (a tx-known parser). The hdr/data/pdu/item
+# frames of a message are created in the frames container of the tx the message
+# belongs to, so a rule mixing an enip keyword with a frame part is evaluated by
+# the tx pass, and the frame events carry the (0-based) tx id.
+alert enip any any -> any any (msg:"mixed product name and pdu frame"; enip.product_name; content:"1756-ENBT"; frame:enip.pdu; content:"|63 00|"; depth:2; sid:11; rev:1;)
+alert enip any any -> any any (msg:"enip item frame"; frame:enip.enip.item; content:"|0c 00 2d 00|"; sid:12; rev:1;)

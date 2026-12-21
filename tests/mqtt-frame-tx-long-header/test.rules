@@ -1,0 +1,18 @@
+# The long PUBLISH has a remaining length of 203, so its fixed header is 3
+# bytes (control byte plus a 2-byte varint). sids 1, 3 and 5 describe that
+# message's frames as they should be; sids 2 and 4 describe what a parser that
+# assumed a 2-byte fixed header would cut instead, and must stay quiet.
+alert mqtt any any -> any any (msg:"MQTT long message header frame is the 3-byte fixed header"; flow:to_server; frame:mqtt.header; content:"|30 cb 01|"; startswith; endswith; sid:1; rev:1;)
+alert mqtt any any -> any any (msg:"MQTT header frame cut 2 bytes short"; flow:to_server; frame:mqtt.header; content:"|30 cb|"; startswith; endswith; sid:2; rev:1;)
+alert mqtt any any -> any any (msg:"MQTT long message data frame starts at the topic length"; flow:to_server; frame:mqtt.data; content:"|00 01 74|"; startswith; sid:3; rev:1;)
+alert mqtt any any -> any any (msg:"MQTT data frame starting at the last length byte"; flow:to_server; frame:mqtt.data; content:"|01 00 01 74|"; startswith; sid:4; rev:1;)
+alert mqtt any any -> any any (msg:"MQTT long message data frame holds its last byte"; flow:to_server; frame:mqtt.data; content:"AZ"; endswith; sid:5; rev:1;)
+# the short PUBLISH that follows in the same packet: 2-byte header, its own
+# data frame, no overlap with the long message
+alert mqtt any any -> any any (msg:"MQTT short message after a long one keeps its own data frame"; flow:to_server; frame:mqtt.data; content:"|00 01 75 42 43|"; startswith; endswith; sid:6; rev:1;)
+# a rule that needs the transaction (topic t) and its frame (the 3-byte header)
+# to be the same object
+alert mqtt any any -> any any (msg:"MQTT topic of the long message with its own header frame"; flow:to_server; mqtt.publish.topic; content:"t"; frame:mqtt.header; content:"|30 cb 01|"; startswith; endswith; sid:7; rev:1;)
+# negative controls: the topic of one message with a frame of the other
+alert mqtt any any -> any any (msg:"MQTT topic u with the long header frame"; flow:to_server; mqtt.publish.topic; content:"u"; frame:mqtt.header; content:"|30 cb 01|"; startswith; endswith; sid:8; rev:1;)
+alert mqtt any any -> any any (msg:"MQTT topic u with the long data frame"; flow:to_server; mqtt.publish.topic; content:"u"; frame:mqtt.data; content:"AZ"; endswith; sid:9; rev:1;)

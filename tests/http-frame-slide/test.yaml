@@ -1,0 +1,31 @@
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+# disables checksum verification
+args:
+- -k none
+
+checks:
+
+  # one http transaction
+  - filter:
+      count: 1
+      match:
+        event_type: http
+        http.url: "/s"
+
+  # frame-only mid marker: detected at the mid-point of the long body
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 201
+
+  # frame-only end marker: detected at the very end of the long body
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 200

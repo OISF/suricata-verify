@@ -1,0 +1,19 @@
+# frame-only, to server: the second UNSUBSCRIBE of the pair pipelined into
+# packet 12. Its own transaction, and its own bytes.
+alert mqtt any any -> any any (msg:"unsub topicY pdu"; flow:to_server; frame:mqtt.pdu; content:"|a2 0b 00 03|"; startswith; sid:10; rev:1;)
+# frame-only, to client: the response to that unsubscribe, which must name the
+# transaction of the request it completes
+alert mqtt any any -> any any (msg:"unsuback 3 pdu"; flow:to_client; frame:mqtt.pdu; content:"|b0 04 00 03|"; startswith; sid:11; rev:1;)
+# mixed rule: the topic filter keyword runs in the transaction, the content
+# lives in that transaction's data frame, and both name tx 3
+alert mqtt any any -> any any (msg:"topicY in its own data frame"; mqtt.unsubscribe.topic; content:"topicY"; frame:mqtt.data; content:"topicY"; sid:12; rev:1;)
+# negative control: the topicY keyword and the data frame of the *other*
+# unsubscribe. Both parts match somewhere on the flow, but never inside the
+# same transaction, so with the frames in the transaction this cannot alert.
+alert mqtt any any -> any any (msg:"topicY with the other tx frame"; mqtt.unsubscribe.topic; content:"topicY"; frame:mqtt.data; content:"topicX"; sid:13; rev:1;)
+# mixed rule on the header frame of the first of the pair, to pin that the two
+# messages of one packet are told apart rather than aliased onto one frame
+alert mqtt any any -> any any (msg:"topicX in its own header frame"; mqtt.unsubscribe.topic; content:"topicX"; frame:mqtt.header; content:"|a2 0b|"; startswith; sid:14; rev:1;)
+# negative control across message kinds: the topicX keyword (an unsubscribe
+# transaction) with the header bytes of the SUBSCRIBE transaction
+alert mqtt any any -> any any (msg:"topicX with the subscribe header"; mqtt.unsubscribe.topic; content:"topicX"; frame:mqtt.header; content:"|82 0c|"; startswith; sid:15; rev:1;)

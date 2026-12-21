@@ -1,0 +1,59 @@
+pcap: ../ldap-search/ldap.pcap
+
+requires:
+  min-version: 9
+
+args:
+- -k none
+
+checks:
+# a pure frame rule on the request PDU frame: the alert names the tx (0-based)
+# and carries the frame the content matched in.
+- filter:
+    count: 1
+    match:
+      alert.signature_id: 11
+      direction: to_server
+      tx_id: 0
+      frame.type: pdu
+      frame.tx_id: 0
+      frame.length: 88
+      frame.complete: true
+# the mixed rule matches: the ldap keyword part and the frame part are
+# evaluated in the same transaction pass.
+- filter:
+    count: 1
+    match:
+      alert.signature_id: 12
+      tx_id: 0
+      frame.type: pdu
+      frame.tx_id: 0
+      frame.stream_offset: 0
+# the response of the same tx is two frames (the search entry, then the done);
+# both are owned by the tx, and the second starts at offset 75.
+- filter:
+    count: 1
+    match:
+      alert.signature_id: 13
+      direction: to_client
+      tx_id: 0
+      frame.type: pdu
+      frame.tx_id: 0
+      frame.stream_offset: 75
+      frame.length: 14
+# eve-log: the 3 message frames are logged from the tx container.
+- filter:
+    count: 3
+    match:
+      event_type: frame
+      app_proto: ldap
+      frame.type: pdu
+      frame.tx_id: 0
+# the generic ldap.stream frame is not created from a tx, so it has none.
+- filter:
+    count: 2
+    match:
+      event_type: frame
+      app_proto: ldap
+      frame.type: stream
+      frame.tx_id: null
