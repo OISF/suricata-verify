@@ -1,0 +1,2 @@
+alert ip any any -> any any (msg:"issue 9362 flow timeout marker"; content:"SVTESTMARKER9362"; sid:9100101; rev:1;)
+alert tcp any any -> any any (msg:"issue 9362 flow timeout GET"; content:"GET"; sid:9100102; rev:1;)
