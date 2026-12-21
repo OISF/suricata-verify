@@ -1,0 +1,9 @@
+# Payload: 05 10 05 11. Correct values are k = 0x05 and r = 0x11.
+# SIDs 1, 2, 4 and 5 alert; SIDs 3 and 6 do not.
+alert udp any any -> any any (byte_extract:1,0,k; byte_test:1,=,k,2; sid:1;)
+alert udp any any -> any any (byte_extract:1,0,k; byte_math:bytes 1,offset 1,oper +,rvalue 1,result r; byte_test:1,=,k,2; sid:2;)
+alert udp any any -> any any (byte_extract:1,0,k; byte_math:bytes 1,offset 1,oper +,rvalue 1,result r; byte_test:1,=,k,3; sid:3;)
+alert udp any any -> any any (byte_extract:1,0,k; byte_extract:1,1,j; byte_test:1,=,k,2; sid:4;)
+# Reverse order: byte_math must not share a slot with the later byte_extract.
+alert udp any any -> any any (byte_math:bytes 1,offset 1,oper +,rvalue 1,result r; byte_extract:1,0,k; byte_test:1,=,r,3; sid:5;)
+alert udp any any -> any any (byte_math:bytes 1,offset 1,oper +,rvalue 1,result r; byte_extract:1,0,k; byte_test:1,=,r,2; sid:6;)
