@@ -1,0 +1,37 @@
+environment: tap
+shutdown: client
+requires:
+  min-version: 9
+  features: [UNIX_SOCKET]
+  command: [jq]
+
+args:
+  - --unix-socket
+  - -S ${TESTDIR}/test.rules
+
+client: |
+  set -o pipefail
+  socket="${OUTDIR}/suricata.socket"
+  pcap="${TESTDIR}/../../../tests/eve-metadata/testmyids.pcap"
+  "${SURICATASC}" -c "pcap-file ${pcap} ${OUTDIR}" "${socket}" | jq -e '.return == "OK"'
+  # Check the queue first so a job starting between polls cannot look finished.
+  for _ in {1..100}; do
+      if "${SURICATASC}" -c pcap-file-number "${socket}" | jq -e '.message == 0' &&
+         "${SURICATASC}" -c pcap-current "${socket}" | jq -e '.message == "None"'; then
+          "${SURICATASC}" -c shutdown "${socket}" | jq -e '.return == "OK"'
+          exit 0
+      fi
+      sleep 0.1
+  done
+  echo "Timed out waiting for PCAP processing to finish" >&2
+  exit 1
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        alert.metadata.tag[0]: first_pcap
+        has-key: http
+        not-has-key: flow

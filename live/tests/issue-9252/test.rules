@@ -1,0 +1,1 @@
+alert http any any -> any any (msg:"HTTP request with rule metadata"; http.user_agent; content:"curl"; metadata:tag first_pcap; sid:1; rev:1;)
