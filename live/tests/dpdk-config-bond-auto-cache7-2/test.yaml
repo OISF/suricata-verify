@@ -1,7 +1,6 @@
 # Port of qa/live/dpdk/dpdk-testsuite.sh: Bond: auto mempool, static cache=7 (2 threads)
 environment: tap
 requires:
-  min-version: 9
   features:
     - DPDK
   command:
@@ -26,7 +25,14 @@ before: python3 "${TESTDIR}/../dpdk-config/prepare.py" bond 2
 client: ip netns exec client0 ping -c 3 -i 0.2 -W 2 10.200.0.1
 checks:
   - shell:
+      requires:
+        min-version: 9
       args: grep -F -- '2 packet mempools of size 127, cache size 7' suricata.log
+  - shell:
+      requires:
+        min-version: 8.0.9
+        lt-version: 9
+      args: grep -F -- '2 packet mempools of size 63, cache size 7' suricata.log
   - stats:
       capture.packets.__gt: 0
   - shell:
