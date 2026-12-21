@@ -6,7 +6,20 @@ args:
 
 checks:
   - filter:
+      requires:
+        lt-version: 9
       count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1234
+  # Accepted trade-off: content + stream_size is a pkt-stream rule, so the
+  # EICAR content matches on the packet payload (pkt 20). The SMB parser now
+  # triggers raw stream inspection when the request is complete, so the
+  # same data also matches on the stream (pkt 25).
+  - filter:
+      requires:
+        min-version: 9
+      count: 2
       match:
         event_type: alert
         alert.signature_id: 1234
