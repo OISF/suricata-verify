@@ -1,0 +1,2 @@
+alert http1:response_complete any any -> any any (msg:"hook with pkt buffer match"; ip.dst; bsize:4; sid:1; rev:1;)
+alert http1:response_complete any any -> any any (msg:"hook with pkt buffer no match"; ip.dst; bsize:5; sid:2; rev:1;)
