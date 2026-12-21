@@ -1,0 +1,1 @@
+alert udp any any -> any 514 (msg:"issue 9362 tunnel delete non-alerts"; content:"SVTESTMARKER9362"; sid:9100121; rev:1;)

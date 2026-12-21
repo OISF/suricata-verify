@@ -1,0 +1,35 @@
+requires:
+  min-version: 9
+
+pcap: false
+
+# Run on copies, as the run deletes a file. Directory mode reads files in
+# order of modification time.
+setup:
+  - script: mkdir -p $OUTPUT_DIR/pcaps && cp -f $TEST_DIR/pcaps/1.pcap $TEST_DIR/pcaps/2.pcap $OUTPUT_DIR/pcaps/
+  - script: touch -t 202401010000 $OUTPUT_DIR/pcaps/1.pcap && touch -t 202401010001 $OUTPUT_DIR/pcaps/2.pcap
+
+args:
+  - -r $OUTPUT_DIR/pcaps
+  - --runmode autofp
+  - -k none
+  - --set pcap-file.delete-when-done=non-alerts
+
+checks:
+  - filter:
+      count: 32
+      match:
+        event_type: alert
+        alert.signature_id: 9100121
+        tunnel.depth: 1
+  - filter:
+      count: 32
+      match:
+        event_type: alert
+
+  - shell:
+      args: test -f $OUTPUT_DIR/pcaps/1.pcap && echo exists || echo missing
+      expect: exists
+  - shell:
+      args: test -f $OUTPUT_DIR/pcaps/2.pcap && echo exists || echo missing
+      expect: missing
