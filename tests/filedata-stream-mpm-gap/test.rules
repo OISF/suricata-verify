@@ -1,0 +1,5 @@
+alert tcp any any -> any 25 (msg:"FDSTREAM start"; flow:to_server,established; file_data; content:"NEEDLE-START-0123456789"; sid:41; rev:1;)
+alert tcp any any -> any 25 (msg:"FDSTREAM mid"; flow:to_server,established; file_data; content:"NEEDLE-MID-0123456789"; sid:42; rev:1;)
+alert tcp any any -> any 25 (msg:"FDSTREAM end"; flow:to_server,established; file_data; content:"NEEDLE-END-0123456789"; sid:43; rev:1;)
+alert tcp any any -> any 25 (msg:"FDSTREAM common"; flow:to_server,established; file_data; content:"QQQQ"; sid:44; rev:1;)
+alert tcp any any -> any 25 (msg:"FDSTREAM absent"; flow:to_server,established; file_data; content:"NEEDLE-NOT-HERE-9999"; sid:45; rev:1;)
