@@ -1,0 +1,30 @@
+requires:
+  min-version: 9
+  os: linux
+  features:
+    - EBPF
+  files:
+    - ebpf/xdp_filter.bpf
+
+args:
+  - --set af-packet.0.xdp-filter-file=${SRCDIR}/ebpf/xdp_filter.bpf
+
+timeout: 2
+
+checks:
+  # 3 packets dropped by the XDP filter, read when the flow was switched to
+  # local bypass, and 8 seen by Suricata: the plain packets after the switch
+  # reached it, as the XDP map entries were deleted.
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        src_port: 12345
+        dest_port: 5555
+        flow.state: bypassed
+        flow.bypass: local
+        flow.pkts_toserver: 11
+        flow.bypassed.pkts_toserver: 3
+
+  - stats:
+      flow_bypassed.downgraded: 1
