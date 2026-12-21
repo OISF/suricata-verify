@@ -12,15 +12,19 @@ args:
   - --set security.lua.allow-rules=true
 
 checks:
-  # rules 1, 5, 7, 10, 11, 12, 14, 15 and 16 read a byte variable in a
-  # buffer inspected before the one that sets it, and get one warning each;
-  # 6, 8, 9, 13 and 17 get none
+  # rules 1, 5, 7, 10, 11, 12, 14, 15, 16, 18 and 20 read a byte variable
+  # in a buffer inspected before the one that sets it, and get one warning
+  # each; 6, 8, 9, 13, 17 and 19 get none
   - shell:
-      args: grep -E 'rule (1|5|7|10|11|14|15|16). .* reads byte variable "val"' suricata.log | wc -l | xargs
-      expect: 8
+      args: grep -E 'rule (1|5|7|10|11|14|15|16|18|20). .* reads byte variable "val"' suricata.log | wc -l | xargs
+      expect: 10
   - shell:
       args: grep 'reads byte variable' suricata.log | wc -l | xargs
-      expect: 9
+      expect: 11
+  # an xor key is read when its buffer is built
+  - shell:
+      args: grep -c 'rule 18. xor in http_uri reads byte variable "val" before byte_extract sets it in file_data' suricata.log
+      expect: 1
   # the payload and the packet matches, where lua runs, have no buffer name
   - shell:
       args: grep -c 'rule 14. byte_test in payload reads byte variable "val" before byte_extract sets it in file_data' suricata.log
@@ -69,3 +73,11 @@ checks:
       match:
         event_type: alert
         alert.signature_id: 17
+  # rule 20 reads the xor key in http.stat_msg before file.data sets it,
+  # so the key is 0 and "OK" matches undecoded on all four transactions;
+  # with the body's third byte as the key it would not match
+  - filter:
+      count: 4
+      match:
+        event_type: alert
+        alert.signature_id: 20
