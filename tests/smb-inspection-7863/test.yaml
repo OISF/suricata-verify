@@ -4,6 +4,7 @@ requires:
 args:
   - -k none
   - --set stream.reassembly.toserver-chunk-size=15560
+  - --set stream.reassembly.toclient-chunk-size=15560
 
 checks:
   - filter:
@@ -18,4 +19,13 @@ checks:
       count: 2
       match:
         alert.signature_id: 3
-
+  # response side: dcerpc bind_ack and response in the to_client stream
+  # are inspected when the response completes
+  - filter:
+      count: 2
+      match:
+        alert.signature_id: 4
+  - filter:
+      count: 4
+      match:
+        alert.signature_id: 5
