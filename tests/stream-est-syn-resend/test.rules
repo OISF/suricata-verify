@@ -1,0 +1,2 @@
+alert tcp any any -> any any (msg:"SYN resend"; stream-event:est_syn_resend; sid:1;)
+alert tcp any any -> any any (msg:"SYN resend with different seq"; stream-event:est_syn_resend_diff_seq; sid:2;)
