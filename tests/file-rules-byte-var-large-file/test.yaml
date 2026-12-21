@@ -1,0 +1,40 @@
+requires:
+  min-version: 9.0
+
+pcap: ../file-data-filesize-large-file/input.pcap
+
+args:
+- -k none --runmode=single
+
+# Rules 1, 2, 3 and 5 set "code" (200) from http.stat_code and use it as
+# the xor key for file.data. In rules 1 and 2 the file keyword comes
+# first, waits for the file to close, and file.data is inspected on a
+# later packet: the key set on the first packet has to be kept with the
+# transaction. Rule 4 uses the same key as a literal. Rule 5 looks for
+# bytes xored with c9 instead of c8, so it must not alert.
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 4
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 5
