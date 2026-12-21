@@ -1,0 +1,180 @@
+%YAML 1.1
+---
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+pcap: input.pcap
+
+checks:
+  # Flow 1: multi-stage GSS-SPNEGO bind followed by SASL-wrapped PDUs
+  - filter:
+      count: 1
+      match:
+        event_type: ldap
+        src_ip: 10.0.0.1
+        ldap.request.message_id: 1
+        ldap.request.operation: bind_request
+        ldap.request.bind_request.sasl.mechanism: GSS-SPNEGO
+        ldap.responses[0].operation: bind_response
+        ldap.responses[0].bind_response.result_code: sasl_bind_in_progress
+  - filter:
+      count: 1
+      match:
+        event_type: ldap
+        src_ip: 10.0.0.1
+        ldap.request.message_id: 2
+        ldap.request.operation: bind_request
+        ldap.request.bind_request.sasl.mechanism: GSS-SPNEGO
+        ldap.responses[0].operation: bind_response
+        ldap.responses[0].bind_response.result_code: success
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        src_ip: 10.0.0.1
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        dest_ip: 10.0.0.1
+  - filter:
+      count: 2
+      match:
+        event_type: frame
+        src_ip: 10.0.0.1
+        frame.type: pdu
+        frame.complete: true
+  - filter:
+      count: 2
+      match:
+        event_type: frame
+        src_ip: 10.0.0.2
+        frame.type: pdu
+        frame.complete: true
+  - filter:
+      count: 0
+      match:
+        event_type: frame
+        src_ip: 10.0.0.1
+        frame.type: pdu
+        frame.complete: false
+  - filter:
+      count: 0
+      match:
+        event_type: frame
+        src_ip: 10.0.0.2
+        frame.type: pdu
+        frame.complete: false
+
+  # Flow 2: auth-only SASL bind keeps parsing subsequent plaintext PDUs
+  - filter:
+      count: 1
+      match:
+        event_type: ldap
+        src_ip: 10.0.0.3
+        ldap.request.message_id: 1
+        ldap.request.operation: bind_request
+        ldap.request.bind_request.sasl.mechanism: GSS-SPNEGO
+        ldap.responses[0].operation: bind_response
+        ldap.responses[0].bind_response.result_code: success
+  - filter:
+      count: 1
+      match:
+        event_type: ldap
+        src_ip: 10.0.0.3
+        ldap.request.message_id: 2
+        ldap.request.operation: search_request
+        ldap.request.search_request.base_object: dc=example,dc=com
+        ldap.responses[0].operation: search_result_done
+        ldap.responses[0].search_result_done.result_code: success
+  - filter:
+      count: 1
+      match:
+        event_type: ldap
+        src_ip: 10.0.0.3
+        ldap.request.message_id: 3
+        ldap.request.operation: unbind_request
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        src_ip: 10.0.0.3
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        dest_ip: 10.0.0.3
+
+  # Flow 3: failed SASL bind still triggers a parser error on non-LDAP bytes
+  - filter:
+      count: 1
+      match:
+        event_type: ldap
+        src_ip: 10.0.0.5
+        ldap.request.message_id: 1
+        ldap.request.operation: bind_request
+        ldap.responses[0].operation: bind_response
+        ldap.responses[0].bind_response.result_code: invalid_credentials
+
+  # Flow 4: invalid data after a plaintext PDU post-SASL bind raises invalid_data
+  - filter:
+      count: 1
+      match:
+        event_type: ldap
+        src_ip: 10.0.0.7
+        ldap.request.message_id: 1
+        ldap.request.operation: bind_request
+        ldap.responses[0].operation: bind_response
+        ldap.responses[0].bind_response.result_code: success
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        dest_ip: 10.0.0.7
+        anomaly.app_proto: ldap
+        anomaly.event: invalid_data
+
+  # Flow 5: malformed 0x30 LDAP PDU right after SASL bind is not swallowed
+  - filter:
+      count: 1
+      match:
+        event_type: ldap
+        src_ip: 10.0.0.9
+        ldap.request.message_id: 1
+        ldap.request.operation: bind_request
+        ldap.responses[0].operation: bind_response
+        ldap.responses[0].bind_response.result_code: success
+
+  # Flow 6: rogue server BindResponse(success) + malformed 0x30 PDU raises invalid_data
+  - filter:
+      count: 1
+      match:
+        event_type: ldap
+        src_ip: 10.0.0.11
+        ldap.request.message_id: 1
+        ldap.request.operation: bind_request
+        ldap.responses[0].operation: bind_response
+        ldap.responses[0].bind_response.result_code: success
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        src_ip: 10.0.0.11
+        anomaly.app_proto: ldap
+        anomaly.event: invalid_data
+
+  # Total anomalies across all 6 flows: only Flow 4 and Flow 6
+  - filter:
+      count: 2
+      match:
+        event_type: anomaly
+
+  # Flows 3, 4, 5, and 6 trigger LDAP TCP parser errors (Flows 1 and 2 do not)
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.app_layer.error.ldap_tcp.parser: 4
