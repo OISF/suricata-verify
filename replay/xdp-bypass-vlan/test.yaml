@@ -1,8 +1,8 @@
 requires:
-  min-version: 9
+  min-version: 8.0.9
   os: linux
   features:
-    - EBPF
+    - XDP
   files:
     - ebpf/xdp_filter.bpf
 
@@ -15,11 +15,20 @@ args:
 timeout: 1
 
 checks:
+  # Bypassed packet counters are filled in at shutdown from 9 on.
   - filter:
+      requires:
+        min-version: 9
       count: 0
       match:
         event_type: flow
         flow.bypassed.pkts_toserver: 0
+  # Few packets of the bypassed 100 packet flow still reached Suricata.
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.flow_bypassed.local_capture_pkts.__lt: 10
   - filter:
       count: 1
       match:
