@@ -222,6 +222,28 @@ def main():
     f4.client_send(gss_wrap_req_1)
     f4.close()
 
+    # Malformed LDAP PDU starting with a 0x30 SEQUENCE header (invalid op 0xff)
+    malformed_ldap_seq = bytes.fromhex("3005020102ff00")
+
+    # Flow 5: Successful SASL bind immediately followed by a malformed LDAP PDU
+    # starting with 0x30 (SEQUENCE) from the client. Must not be swallowed as a
+    # SASL security layer.
+    f5 = FlowBuilder(packets, "10.0.0.9", "10.0.0.10", 40005, 5000, 9000)
+    f5.handshake()
+    f5.client_send(sasl_bind_request(1, b"GSS-SPNEGO", b"\x60\x04\x01\x02\x03\x04"))
+    f5.server_send(bind_response(1, 0))
+    f5.client_send(malformed_ldap_seq)
+    f5.close()
+
+    # Flow 6: Rogue server replies BindResponse(success) immediately followed by
+    # a malformed 0x30 LDAP PDU in the same segment. Must raise invalid_data and
+    # a parser error instead of being swallowed.
+    f6 = FlowBuilder(packets, "10.0.0.11", "10.0.0.12", 40006, 6000, 10000)
+    f6.handshake()
+    f6.client_send(sasl_bind_request(1, b"GSS-SPNEGO", b"\x60\x04\x01\x02\x03\x04"))
+    f6.server_send(bind_response(1, 0) + malformed_ldap_seq)
+    f6.close()
+
     wrpcap("input.pcap", packets)
 
 

@@ -17,4 +17,18 @@ Verify LDAP parser handling after a SASL bind completes:
    by a plaintext `SearchRequest` and then invalid bytes. Parsing the plaintext
    PDU clears the pending SASL security layer state, so the later invalid bytes
    raise `invalid_data` and a parser error instead of being swallowed.
+5. Flow `10.0.0.9 -> 10.0.0.10`: a successful `GSS-SPNEGO` SASL bind
+   immediately followed by a malformed LDAP PDU starting with a `0x30`
+   `SEQUENCE` header from the client. Because it does not have SASL 4-octet
+   length framing, it must not be swallowed and triggers a parser error.
+6. Flow `10.0.0.11 -> 10.0.0.12`: a rogue server returning
+   `BindResponse(success)` immediately followed by a malformed `0x30` LDAP PDU
+   in the same segment. Must raise `invalid_data` and a parser error rather
+   than being swallowed.
+
+Regenerate `input.pcap` with:
+
+```sh
+./make-pcap.py
+```
 

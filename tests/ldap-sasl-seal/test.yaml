@@ -136,14 +136,45 @@ checks:
         dest_ip: 10.0.0.7
         anomaly.app_proto: ldap
         anomaly.event: invalid_data
+
+  # Flow 5: malformed 0x30 LDAP PDU right after SASL bind is not swallowed
+  - filter:
+      count: 1
+      match:
+        event_type: ldap
+        src_ip: 10.0.0.9
+        ldap.request.message_id: 1
+        ldap.request.operation: bind_request
+        ldap.responses[0].operation: bind_response
+        ldap.responses[0].bind_response.result_code: success
+
+  # Flow 6: rogue server BindResponse(success) + malformed 0x30 PDU raises invalid_data
+  - filter:
+      count: 1
+      match:
+        event_type: ldap
+        src_ip: 10.0.0.11
+        ldap.request.message_id: 1
+        ldap.request.operation: bind_request
+        ldap.responses[0].operation: bind_response
+        ldap.responses[0].bind_response.result_code: success
   - filter:
       count: 1
       match:
         event_type: anomaly
+        src_ip: 10.0.0.11
+        anomaly.app_proto: ldap
+        anomaly.event: invalid_data
 
-  # Only Flow 3 and Flow 4 trigger LDAP TCP parser errors
+  # Total anomalies across all 6 flows: only Flow 4 and Flow 6
+  - filter:
+      count: 2
+      match:
+        event_type: anomaly
+
+  # Flows 3, 4, 5, and 6 trigger LDAP TCP parser errors (Flows 1 and 2 do not)
   - filter:
       count: 1
       match:
         event_type: stats
-        stats.app_layer.error.ldap_tcp.parser: 2
+        stats.app_layer.error.ldap_tcp.parser: 4
