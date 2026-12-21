@@ -1,0 +1,4 @@
+alert dcerpc any any -> any any (msg:"frame:dcerpc.hdr first fragment header"; flow:established,to_server; frame:dcerpc.hdr; content:"|05 00 00 01|"; startswith; sid:1;)
+alert dcerpc any any -> any any (msg:"frame:dcerpc.hdr middle fragment header"; flow:established,to_server; frame:dcerpc.hdr; content:"|05 00 00 00|"; startswith; sid:2;)
+alert dcerpc any any -> any any (msg:"dcerpc.header latest fragment header"; flow:established,to_server; dcerpc.header; content:"|05 00 00 02|"; startswith; sid:3;)
+alert dcerpc any any -> any any (msg:"dcerpc.header does not see the first fragment header"; flow:established,to_server; dcerpc.header; content:"|05 00 00 01|"; startswith; sid:4;)
