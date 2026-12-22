@@ -1,0 +1,25 @@
+%YAML 1.1
+---
+
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - alert
+        - drop
+        - flow
+
+multi-detect:
+  enabled: yes
+  selector: vlan
+  loaders: 1
+  tenants:
+  - tenant:
+    id: 1
+    yaml: a.yaml
+  mappings:
+  - vlan:
+    vlan-id: 1000
+    tenant-id: 1
