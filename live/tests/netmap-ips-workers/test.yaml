@@ -1,0 +1,57 @@
+environment: inline
+
+requires:
+  min-version: 9
+  features:
+    - NETMAP
+  # the netmap kernel module has to be loaded
+  files:
+    - /dev/netmap
+  command:
+    - cmp
+    - curl
+    - ping
+    - python3
+
+args:
+  - --netmap
+  - --runmode workers
+  - -vv
+
+before: |
+  mkdir ${OUTDIR}/www
+  head -c 16M /dev/urandom > ${OUTDIR}/www/data
+
+server: |
+  exec ip netns exec server0 python3 -m http.server 8000 \
+      --bind 10.200.0.1 --directory ${OUTDIR}/www
+
+client: |
+  errors=no
+
+  # Traffic that is not dropped must arrive unchanged.
+  if ! ip netns exec client0 curl --retry 10 --retry-connrefused --retry-delay 1 \
+      --max-time 30 -fsS http://10.200.0.1:8000/data -o ${OUTDIR}/data; then
+    echo "error: curl should have succeeded"
+    errors=yes
+  elif ! cmp ${OUTDIR}/data ${OUTDIR}/www/data; then
+    echo "error: the file was changed"
+    errors=yes
+  fi
+
+  if ip netns exec client0 ping -c 10 -i 0.2 -W 1 10.200.0.1; then
+    echo "error: ping should have failed"
+    errors=yes
+  fi
+
+  test "${errors}" = no
+
+checks:
+  - stats:
+      capture.kernel_packets.__gt: 0
+      ips.accepted.__gt: 0
+      ips.blocked: 10
+  # The interfaces share netmap memory, so packets are forwarded without a copy.
+  - shell:
+      args: grep -c "zero copy forwarding to" suricata.log
+      expect: 2
