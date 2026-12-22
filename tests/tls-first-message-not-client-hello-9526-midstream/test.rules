@@ -1,0 +1,1 @@
+alert tls any any -> any any (msg:"first client message is not a ClientHello"; app-layer-event:tls.first_message_not_client_hello; sid:1; rev:1;)
