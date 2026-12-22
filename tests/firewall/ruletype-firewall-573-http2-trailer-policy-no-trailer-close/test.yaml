@@ -1,0 +1,36 @@
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  # checksums are not computed in the pcap
+  - --simulate-ips
+  - -k none
+
+checks:
+  # The trailer states are phases: a stream that closes with DATA passes the
+  # trailer state just like a bodyless stream passes the data state, and the
+  # policies hooked there decide it (ruling on MR 234 note 54742). The drop
+  # lands on the DATA/end-stream packet that moves the direction past the
+  # state, packet 5.
+  - filter:
+      count: 1
+      match:
+        event_type: drop
+        pcap_cnt: 5
+        drop.reason: firewall default app policy
+  - filter:
+      count: 5
+      match:
+        event_type: drop
+        drop.reason: firewall flow drop
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        flow.action: drop
+  # The mixed header+trailer guard moved to an IDS-only test,
+  # http2-trailer-mixed-buffer-guard (54818 nit): the policy drop here lands
+  # on the same packet the buggy build alerted on, so a guard sharing this
+  # run could be masked by the drop.

@@ -1,0 +1,20 @@
+requires:
+  min-version: 9
+
+pcap: ../../http2-trailer/input.pcap
+
+args:
+  # checksums are not computed in the pcap
+  - --simulate-ips
+  - -k none
+
+# the rule is refused while the ruleset loads, so the engine exits before the
+# pcap is read
+exit-code: 1
+
+checks:
+  - shell:
+      # the refusal names the buffer engine's progress against the hook state;
+      # pin the wording, the numbers follow the states
+      args: grep -cE 'engine progress value [0-9]+ doesn.t match hook' stderr
+      expect: 1
