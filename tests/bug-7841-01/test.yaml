@@ -1,0 +1,41 @@
+requires:
+  min-version: 9
+
+checks:
+  - filter:
+      count: 5
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        proto: ICMP
+        pkt_src: gre tunnel
+        src_ip: 10.0.0.1
+        dest_ip: 10.0.0.2
+        tunnel.src_ip: 10.170.28.200
+        tunnel.dest_ip: 10.170.17.157
+        tunnel.proto: GRE
+  - filter:
+      count: 2
+      match:
+        event_type: flow
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        proto: GRE
+        src_ip: 10.170.28.200
+        dest_ip: 10.170.17.157
+        flow.alerted: false
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        proto: ICMP
+        src_ip: 10.0.0.1
+        dest_ip: 10.0.0.2
+        flow.alerted: true
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.decoder.gre: 10
