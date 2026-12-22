@@ -1,0 +1,2 @@
+alert ip any any -> any any (msg:"valid rule"; sid:1;)
+alert ip any any -> any any (msg:"save given twice"; ip.src; dataset:set,dup,type ipv4,save a.lst,save b.lst; sid:2;)

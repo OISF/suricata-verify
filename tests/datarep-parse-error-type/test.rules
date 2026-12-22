@@ -1,0 +1,2 @@
+alert ip any any -> any any (msg:"valid rule"; sid:1;)
+alert ip any any -> any any (msg:"second type is invalid"; ip.src; datarep:rep,>,10,type ipv4,load rep.lst,type bogus; sid:2;)
