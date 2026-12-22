@@ -1,0 +1,21 @@
+requires:
+  min-version: 9
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+# the 4 packets of the server are dropped in pre_stream
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.firewall.accepted: 3
+      stats.firewall.blocked: 4
+# a dropped packet must not accept its flow
+- filter:
+    count: 0
+    match:
+      event_type: flow
+      flow.action: accept

@@ -1,0 +1,15 @@
+requires:
+  min-version: 9
+
+pcap: ../firewall/firewall-pre-stream-drop-no-accept-flow/input.pcap
+
+args:
+  - -k none
+
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      pcap_cnt: 1
+      alert.signature_id: 1

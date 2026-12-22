@@ -1,0 +1,2 @@
+drop:packet tcp:pre_stream any any -> any any (flags:S; sid:1;)
+accept:packet tcp:all any any -> any any (sid:2;)

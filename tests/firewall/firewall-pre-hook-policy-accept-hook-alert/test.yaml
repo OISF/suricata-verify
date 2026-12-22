@@ -1,0 +1,16 @@
+requires:
+  min-version: 9
+
+pcap: ../../flowbit-oring/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.firewall.accepted: 0
+      stats.firewall.blocked: 10

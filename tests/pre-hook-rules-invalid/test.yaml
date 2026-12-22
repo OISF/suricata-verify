@@ -1,0 +1,43 @@
+requires:
+  min-version: 9
+  pcap: false
+
+args:
+  - --engine-analysis
+
+exit-code: 1
+
+checks:
+  - shell:
+      args: grep -c 'uses hook "pre_flow", but keyword "flowbits" doesn.t support this hook' suricata.log
+      expect: 1
+  - shell:
+      args: grep -c 'uses hook "pre_flow", but keyword "flowint" doesn.t support this hook' suricata.log
+      expect: 1
+  - shell:
+      args: grep -c 'uses hook "pre_flow", but keyword "bypass" doesn.t support this hook' suricata.log
+      expect: 1
+  - shell:
+      args: grep -c 'uses hook "pre_flow", but keyword "flow" doesn.t support this hook' suricata.log
+      expect: 1
+  - shell:
+      args: grep -c '"pre_stream" hook is only evaluated for TCP packets' suricata.log
+      expect: 1
+  - shell:
+      args: grep -c 'uses hook "pre_flow", but keyword "stream_size" doesn.t support this hook' suricata.log
+      expect: 1
+  - shell:
+      args: grep -c 'uses hook "pre_flow", but "tag" with "session" doesn.t support this hook' suricata.log
+      expect: 1
+  - shell:
+      args: grep -c 'uses hook "pre_flow", but "threshold" with "track by_flow" doesn.t support this hook' suricata.log
+      expect: 1
+  - shell:
+      args: grep -c 'but keyword "stream-event" doesn.t support this hook' suricata.log
+      expect: 2
+  - shell:
+      args: grep -c 'uses hook "pre_flow", but "flow" with a direction doesn.t support this hook' suricata.log
+      expect: 1
+  - shell:
+      args: grep -c 'error parsing signature' suricata.log
+      expect: 11

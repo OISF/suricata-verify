@@ -1,0 +1,1 @@
+alert tcp any any -> any any (flow:to_client; app-layer-protocol:smtp; sid:50;)

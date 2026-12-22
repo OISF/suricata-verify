@@ -1,0 +1,3 @@
+pass ip:pre_flow 192.168.1.1 any -> any any (sid:1;)
+alert arp any any -> any any (sid:2;)
+alert pkthdr any any -> any any (decode-event:vlan.too_many_layers; sid:3;)

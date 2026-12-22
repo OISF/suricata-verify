@@ -1,0 +1,1 @@
+drop tcp any any -> any any (flags:PA; sid:1;)

@@ -1,0 +1,1 @@
+drop:packet tcp:pre_flow any any -> any 1 (sid:1;)

@@ -1,0 +1,23 @@
+requires:
+  min-version: 9
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: drop
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      pcap_cnt: 7
+      drop.reason: firewall default packet policy
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 50

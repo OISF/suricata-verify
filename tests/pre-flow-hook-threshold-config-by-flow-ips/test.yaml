@@ -1,0 +1,18 @@
+requires:
+  min-version: 9
+
+args:
+  - --simulate-ips
+  - -k none
+  - --set threshold-file=${TEST_DIR}/threshold.config
+
+checks:
+- filter:
+    count: 2
+    match:
+      event_type: alert
+      alert.signature_id: 1
+      alert.action: blocked
+- shell:
+    args: grep -c 'threshold config with "track by_flow" not applied to sid 1' suricata.log
+    expect: 1

@@ -1,0 +1,27 @@
+requires:
+  min-version: 9
+
+pcap: ../firewall-pre-flow-accept-packet-accepted-flow-td/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 11
+      pcap_cnt: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 12
+      pcap_cnt: 4
+- filter:
+    count: 1
+    match:
+      event_type: flow
+      flow.action: accept

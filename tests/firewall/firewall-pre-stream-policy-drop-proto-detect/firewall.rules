@@ -1,0 +1,3 @@
+accept:packet tcp:pre_stream any any -> any any (flow:to_server; sid:1;)
+accept:packet tcp:pre_stream any any -> any any (flow:to_client; flags:SA; sid:2;)
+accept:packet tcp:pre_stream any any -> any any (flow:to_client; dsize:>0; sid:3;)

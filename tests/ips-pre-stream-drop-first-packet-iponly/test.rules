@@ -1,0 +1,2 @@
+drop tcp:pre_stream any any -> any any (flags:0; sid:1;)
+drop ip 10.0.0.2 any -> any any (sid:2;)
