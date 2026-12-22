@@ -1,0 +1,24 @@
+requires:
+  min-version: 9
+
+pcap: ../firewall-pre-flow-proto/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+# packet 6 is the TCP segment with "foobar"
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      pcap_cnt: 6
+      proto: TCP
+      drop.reason: firewall pre flow hook
+
+# the UDP datagram (1) has the same ports and payload, and is not dropped
+- filter:
+    count: 1
+    match:
+      event_type: drop

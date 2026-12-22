@@ -1,0 +1,11 @@
+# Rules under test: payload keywords on the flow_start hook. They are only
+# evaluated on the first packet of each direction of a flow.
+accept:hook,alert udp:flow_start any any -> any any (content:"udp first ts"; sid:1;)
+accept:hook,alert icmp:flow_start any any -> any any (content:"ping one"; sid:2;)
+accept:hook,alert ip:flow_start any any -> any any (content:"udp first tc"; sid:3;)
+# No match: the payload is in the second packet of each direction.
+accept:hook,alert udp:flow_start any any -> any any (content:"udp second"; sid:4;)
+accept:hook,alert icmp:flow_start any any -> any any (content:"ping two"; sid:5;)
+accept:hook,alert ip:flow_start any any -> any any (content:"udp second"; sid:6;)
+
+accept:hook ip:all any any -> any any (sid:100;)

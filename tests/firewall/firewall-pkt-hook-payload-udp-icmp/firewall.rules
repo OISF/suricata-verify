@@ -1,0 +1,11 @@
+# Rules under test: payload keywords on the "all" packet hook for protocols
+# other than tcp. They inspect the payload of the packet. Must precede the
+# accept:hook below, as packet:filter rules are evaluated in file order.
+drop:packet,alert udp:all any any -> any any (content:"udp second tc"; sid:1;)
+drop:packet,alert icmp:all any any -> any any (content:"ping two"; sid:2;)
+drop:packet,alert ip:all any any -> any any (content:"udp second ts"; sid:3;)
+# No match: the payload is only seen in the other protocol.
+drop:packet,alert udp:all any any -> any any (content:"ping one"; sid:4;)
+drop:packet,alert icmp:all any any -> any any (content:"udp first"; sid:5;)
+
+accept:hook ip:all any any -> any any (sid:100;)

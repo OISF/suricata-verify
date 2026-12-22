@@ -1,0 +1,99 @@
+requires:
+  min-version: 9
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+# udp: the second packet to the client.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 1
+      pcap_cnt: 4
+      verdict.action: drop
+
+# icmp: the second echo request and its reply.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 2
+      pcap_cnt: 7
+      verdict.action: drop
+
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 2
+      pcap_cnt: 8
+      verdict.action: drop
+
+# ip: the second udp packet to the server.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 3
+      pcap_cnt: 3
+      verdict.action: drop
+
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 4
+
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 5
+
+- filter:
+    count: 4
+    match:
+      event_type: alert
+
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      pcap_cnt: 3
+      drop.reason: firewall rules
+
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      pcap_cnt: 4
+      drop.reason: firewall rules
+
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      pcap_cnt: 7
+      drop.reason: firewall rules
+
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      pcap_cnt: 8
+      drop.reason: firewall rules
+
+- filter:
+    count: 4
+    match:
+      event_type: drop
+
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.firewall.accepted: 16
+      stats.firewall.blocked: 4

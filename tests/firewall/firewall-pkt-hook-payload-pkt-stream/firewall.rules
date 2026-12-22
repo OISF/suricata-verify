@@ -1,0 +1,12 @@
+# Rules under test: tcp payload keywords with depth/offset on a packet hook.
+# They inspect the payload of the packet and the reassembled stream. Must
+# precede the accept:hook below, as packet:filter rules are evaluated in file
+# order.
+# No match: "data" is not at the start of a packet or of the stream.
+accept:hook,alert tcp:all any any -> any any (content:"data"; depth:4; sid:1;)
+# At the start of the second data segment, not at the start of the stream.
+accept:hook,alert tcp:all any any -> any any (content:"bar and"; depth:7; sid:2;)
+# At offset 13 of the stream, split over the second and third data segment.
+drop:flow,alert tcp:all any any -> any any (content:"and more"; offset:13; depth:8; sid:3;)
+
+accept:hook ip:all any any -> any any (sid:100;)

@@ -1,0 +1,6 @@
+# Rule under test: payload keyword on a packet hook. For tcp it inspects the
+# reassembled stream. Must precede the accept:hook below, as packet:filter
+# rules are evaluated in file order.
+drop:flow,alert tcp:all any any -> any any (content:"foobar"; sid:1;)
+
+accept:hook tcp:all any any -> any any (sid:2;)
