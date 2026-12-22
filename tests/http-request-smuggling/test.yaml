@@ -1,0 +1,117 @@
+%YAML 1.1
+---
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+checks:
+  # Alerts pin each condition to one flow and one transaction. The anomaly
+  # records are flushed with the ports of whichever packet completed the
+  # transaction, so they are counted per event rather than per flow.
+  # Transfer-Encoding with Content-Length in a request
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 11001
+        tx_id: 0
+  # the same conflict in a response
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        dest_port: 11002
+        tx_id: 0
+  # repeated Content-Length with values that disagree, folded
+  # Content-Length, and Transfer-Encoding below HTTP/1.1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 11003
+        tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 11004
+        tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 11005
+        tx_id: 0
+  # pipelined: the event belongs to the request that carries the framing
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 11006
+        tx_id: 0
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 11006
+        tx_id: 1
+  # Requests that never complete. The sender decides whether a request finishes,
+  # and in a TE.CL desync the chunk that never arrives is the attack, so the
+  # event must not wait for completion.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 11007
+        tx_id: 0
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 11008
+        tx_id: 0
+  # A body that cannot be a chunk size fails the parse, so no body data and no
+  # completion callback runs. The event has to survive that.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 11009
+        tx_id: 0
+  # The same Content-Length twice is not ambiguous, so it must stay silent even
+  # though it is a duplicate header.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 11010
+        tx_id: 0
+  # anomaly output behind them, once per ambiguous message
+  - filter:
+      count: 8
+      match:
+        event_type: anomaly
+        anomaly.type: applayer
+        anomaly.app_proto: http
+        anomaly.event: REQUEST_SMUGGLING
+        anomaly.layer: proto_parser
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.type: applayer
+        anomaly.app_proto: http
+        anomaly.event: RESPONSE_SMUGGLING
+        anomaly.layer: proto_parser
