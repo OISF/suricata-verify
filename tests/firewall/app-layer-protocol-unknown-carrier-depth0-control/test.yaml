@@ -1,0 +1,47 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+  # a split request is still classified when reassembly caps nothing
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        dest_port: 80
+        app_proto: http
+        flow.pkts_toserver: 6
+        flow.pkts_toclient: 5
+
+  # and an upload below the floor stays undecided without being failed
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        dest_port: 8080
+        not-has-key: app_proto
+        flow.pkts_toserver: 44
+        flow.pkts_toclient: 43
+
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.firewall.accepted: 92
+        stats.firewall.blocked: 6
+        stats.firewall.drop_reason.default_packet_policy: 6
+
+  # the undecided upload is carried whole, so nothing is dropped early
+  - filter:
+      count: 0
+      match:
+        event_type: drop
+        dest_port: 8080
