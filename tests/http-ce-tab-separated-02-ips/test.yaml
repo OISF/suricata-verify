@@ -1,0 +1,34 @@
+requires:
+  min-version: 9
+
+args:
+- -k none
+- --simulate-ips
+
+checks:
+  # "gzip,<TAB>br": the tab separates the values like a space
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        dest_port: 40001
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        dest_port: 40001
+  # "gzip,<TAB>zstd": the tab separates the values like a space
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        dest_port: 40002
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        dest_port: 40002

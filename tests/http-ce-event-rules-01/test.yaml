@@ -1,0 +1,26 @@
+requires:
+  min-version: 9
+
+# the shipped rules file is the subject of this test
+command: |
+  ${SRCDIR}/src/suricata -c ${SRCDIR}/suricata.yaml -l ${OUTPUT_DIR} -k none \
+  --set classification-file=${SRCDIR}/etc/classification.config \
+  --set reference-config-file=${SRCDIR}/etc/reference.config \
+  -r ${TEST_DIR}/input.pcap -S ${SRCDIR}/rules/http-events.rules
+
+checks:
+  # events raised on the response alert on the response
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2221032
+        direction: to_client
+        dest_port: 40001
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2221033
+        direction: to_client
+        dest_port: 40002

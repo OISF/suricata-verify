@@ -1,0 +1,2 @@
+alert http any any -> any any (msg:"marker in decoded response body"; flow:to_client; http.response_body; content:"EVIL marker"; sid:1;)
+alert http any any -> any any (msg:"marker in decoded file data"; flow:to_client; file.data; content:"EVIL marker"; sid:2;)
