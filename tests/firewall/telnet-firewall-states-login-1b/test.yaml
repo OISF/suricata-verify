@@ -81,7 +81,7 @@ checks:
       match:
         event_type: alert
         alert.signature_id: 6
-        pcap_cnt: 140
+        pcap_cnt: 138
         firewall.hook: telnet:login:response_result
   - filter:
       count: 1
@@ -104,7 +104,7 @@ checks:
       match:
         event_type: alert
         alert.signature_id: 1
-        pcap_cnt: 28
+        pcap_cnt: 26
         firewall.hook: telnet:login:request_login
   - filter:
       count: 2
@@ -117,12 +117,12 @@ checks:
       match:
         event_type: alert
         alert.signature_id: 2
-        pcap_cnt: 64
+        pcap_cnt: 62
         firewall.hook: telnet:login:request_password
   - filter:
       count: 1
       match:
         event_type: alert
         alert.signature_id: 3
-        pcap_cnt: 64
+        pcap_cnt: 62
         firewall.hook: telnet:login:request_complete

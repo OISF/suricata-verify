@@ -1,0 +1,20 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+pcap: telnet.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.login: root
+        telnet.auth_result: pending
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.auth_result: failure
