@@ -1,0 +1,16 @@
+requires:
+  min-version: 9
+  pcap: false
+
+args:
+  - --engine-analysis
+
+exit-code: 1
+
+checks:
+  - shell:
+      args: grep -c '"pre_stream" hook is only evaluated for TCP packets' suricata.log
+      expect: 2
+  - shell:
+      args: grep -c 'error parsing signature' suricata.log
+      expect: 2

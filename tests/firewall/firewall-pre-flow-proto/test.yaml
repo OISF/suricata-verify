@@ -1,0 +1,42 @@
+requires:
+  min-version: 9
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+# sid:1 matches the 5 TCP packets to port 8080, not the UDP datagram
+- filter:
+    count: 5
+    match:
+      event_type: alert
+      alert.signature_id: 1
+      proto: TCP
+
+- filter:
+    count: 5
+    match:
+      event_type: alert
+
+# sid:2 drops packet 1, the UDP datagram
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      pcap_cnt: 1
+      proto: UDP
+      drop.reason: firewall pre flow hook
+
+# the ICMP echo (2) and the TCP session (3-10) are not dropped
+- filter:
+    count: 1
+    match:
+      event_type: drop
+
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.firewall.accepted: 9
+      stats.firewall.blocked: 1
