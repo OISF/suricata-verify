@@ -1,0 +1,17 @@
+# Request 1 has URI "/", where the capture group matches nothing.
+# Request 2 has URI "/abc".
+
+# an empty capture leaves an empty buffer
+alert http any any -> any any (msg:"empty capture is empty"; \
+    flow:established,to_server; \
+    http.uri; pcrexform:"^/(.*)$"; bsize:0; sid:1;)
+
+# an empty capture does not keep the original URI
+alert http any any -> any any (msg:"empty capture keeps the URI"; \
+    flow:established,to_server; \
+    http.uri; pcrexform:"^/(.*)$"; content:"/"; startswith; endswith; sid:2;)
+
+# a non-empty capture replaces the URI
+alert http any any -> any any (msg:"capture replaces the URI"; \
+    flow:established,to_server; \
+    http.uri; pcrexform:"^/(.*)$"; content:"abc"; bsize:3; sid:3;)

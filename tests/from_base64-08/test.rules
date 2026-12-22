@@ -1,0 +1,24 @@
+# Request 1 has URI /Zm9vYmFyYmF6cXV4!! : a strict decode after offset 1
+# fails at "!!" after decoding "foobarbazqux".
+# Request 2 has URI /Zm 9v Ym Fy : strip_whitespace leaves /Zm9vYmFy,
+# which decodes to "foobar".
+# strip_whitespace puts the input in the buffer's own memory, so
+# from_base64 decodes data that is in that memory.
+
+# a failed decode leaves the URI as it was
+alert http any any -> any any (msg:"failed decode keeps the input"; \
+    flow:established,to_server; \
+    http.uri; strip_whitespace; from_base64: offset 1, mode strict; \
+    content:"/Zm9vYmFyYmF6cXV4!!"; startswith; endswith; sid:1;)
+
+# no decoded bytes are left over the URI
+alert http any any -> any any (msg:"failed decode leaves no decoded bytes"; \
+    flow:established,to_server; \
+    http.uri; strip_whitespace; from_base64: offset 1, mode strict; \
+    content:"foobarbazqux"; sid:2;)
+
+# a successful decode replaces the URI
+alert http any any -> any any (msg:"decode replaces the input"; \
+    flow:established,to_server; \
+    http.uri; strip_whitespace; from_base64: offset 1, mode strict; \
+    content:"foobar"; startswith; endswith; sid:3;)
