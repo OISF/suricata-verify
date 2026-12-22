@@ -1,0 +1,27 @@
+requires:
+  min-version: 9.0
+
+pcap: ../../http2-bugfixes/input.pcap
+
+# one worker with a pool of 65534 packets. How much memory Suricata uses
+# depends on the build, so check.py compares the two estimates and the
+# limit is too large to matter.
+args:
+  - --runmode=single
+  - --memory-limit=64gb
+  - --set max-pending-packets=65534
+  - --set flow.memcap=16mb
+  - --set stream.memcap=16mb
+  - --set stream.reassembly.memcap=16mb
+  - --set app-layer.protocols.http.memcap=16mb
+  - --set app-layer.protocols.http.byterange.memcap=16mb
+  - --set app-layer.protocols.ftp.memcap=16mb
+  - --set defrag.memcap=16mb
+  - --set host.memcap=16mb
+  - --set ippair.memcap=16mb
+  - --set detect.thresholds.memcap=16mb
+
+checks:
+- shell:
+    args: python3 "$TEST_DIR/check.py"
+    expect: ok
