@@ -1,0 +1,6 @@
+alert smtp any any -> any any (msg:"smtp.helo fast pattern, filesize"; smtp.helo; content:"client.example.com"; filesize:>1000; sid:1;)
+alert smtp any any -> any any (msg:"file.data fast pattern, filesize"; file.data; content:"MZ"; startswith; filesize:>1000; sid:2;)
+alert smtp any any -> any any (msg:"file.name fast pattern, filesize"; file.name; content:".bin"; endswith; filesize:>1000; sid:3;)
+alert http any any -> any any (msg:"http.uri fast pattern, filesize"; http.uri; content:"/upload"; filesize:>1000; sid:4;)
+alert http any any -> any any (msg:"file.data fast pattern, filesize"; file.data; content:"MZ"; startswith; filesize:>1000; sid:5;)
+alert http any any -> any any (msg:"file.name fast pattern, filesize"; file.name; content:".bin"; endswith; filesize:>1000; sid:6;)

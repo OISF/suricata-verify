@@ -1,0 +1,81 @@
+requires:
+  min-version: 9.0
+
+args:
+- -k none
+
+checks:
+# SID 1: imports.exe's import count is unknown, so it does not match;
+# exports.dll has no import directory, so its count is known to be 0.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 1
+      files[0].filename: exports.dll
+
+# SID 2: neither file has a known import count above 0.
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 2
+
+# SID 3: imports.exe has no export directory, so its count is known to be 0;
+# exports.dll's count is unknown, so it does not match.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 3
+      files[0].filename: imports.exe
+
+# SID 4: exports.dll's export count is unknown.
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 4
+
+# SID 5: the import list of imports.exe is unknown.
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 5
+
+# SID 6: header fields are still matched on both files.
+- filter:
+    count: 2
+    match:
+      event_type: alert
+      alert.signature_id: 6
+
+# Unknown counts are left out of EVE instead of logged as 0.
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      fileinfo.filename: imports.exe
+      executable.num_exports: 0
+      not-has-key:
+      - executable.num_imports
+      - executable.imports
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      fileinfo.filename: exports.dll
+      not-has-key:
+      - executable.num_exports
+      - executable.export_name

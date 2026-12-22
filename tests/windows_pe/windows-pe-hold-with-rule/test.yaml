@@ -1,0 +1,31 @@
+requires:
+  min-version: 9.0
+
+pcap: ../windows-pe-tables-past-data/input.pcap
+
+args:
+- -k none
+- --set app-layer.protocols.http.libhtp.default-config.response-body-limit=0
+
+# With an exec.windows rule loaded, the start of each PE is kept until the
+# import table and export directory at offset 150000 are parsed.
+checks:
+- filter:
+    count: 2
+    match:
+      event_type: alert
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      fileinfo.filename: imports.exe
+      executable.num_imports: 4
+      executable.imports[3]: advapi32.dll
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      fileinfo.filename: exports.dll
+      executable.num_exports: 5
+      executable.export_name: mylib.dll

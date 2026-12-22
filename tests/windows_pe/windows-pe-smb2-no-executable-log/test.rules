@@ -1,0 +1,2 @@
+alert smb any any -> any any (msg:"exec.windows file.data"; file.data; content:"MZ"; startswith; exec.windows; sid:2;)
+alert smb any any -> any any (msg:"exec.windows import"; exec.windows: kernel32.dll; sid:5;)

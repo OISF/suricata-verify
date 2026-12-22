@@ -1,0 +1,31 @@
+requires:
+  min-version: 9.0
+
+pcap: ../windows-pe-header-only-logging/input.pcap
+
+args:
+- -k none
+
+checks:
+# big.exe: buffer no longer at offset 0 when the fileinfo event is logged
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      fileinfo.filename: big.exe
+      executable.num_imports: 4
+      executable.imports[3]: advapi32.dll
+      has-key: executable.sections_detail
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      fileinfo.filename: small.exe
+      executable.num_imports: 2
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      fileinfo.filename: exports.dll
+      executable.num_exports: 5
+      executable.export_name: mylib.dll

@@ -1,0 +1,3 @@
+# No exec.windows rule, and the eve files output does not log the executable
+# object: only file-store asks for the PE metadata.
+alert http any any -> any any (msg:"TEST HTTP response"; flow:established,to_client; http.stat_code; content:"200"; noalert; sid:1; rev:1;)

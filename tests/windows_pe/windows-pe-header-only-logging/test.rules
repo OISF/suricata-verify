@@ -1,0 +1,4 @@
+# The only rule filters on header fields, and noalert leaves fileinfo as
+# the only EVE event for each file. The logged import and export counts come from
+# the metadata this rule caches.
+alert http any any -> any any (msg:"TEST header-only exec.windows"; flow:established,to_client; file.data; content:"MZ"; startswith; exec.windows: arch x86; noalert; sid:1; rev:1;)

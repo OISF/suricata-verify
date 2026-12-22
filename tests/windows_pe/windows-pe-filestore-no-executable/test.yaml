@@ -1,0 +1,20 @@
+requires:
+  min-version: 9.0
+
+pcap: ../windows-pe-import/input.pcap
+
+args:
+- -k none
+
+checks:
+- filter:
+    count: 2
+    match:
+      event_type: fileinfo
+      has-key: executable.arch
+- shell:
+    args: find filestore -name '*.json' | wc -l | xargs
+    expect: 2
+- shell:
+    args: find filestore -name '*.json' -exec grep -l '"executable"' {} + | wc -l | xargs
+    expect: 0
