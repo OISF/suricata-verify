@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""An answer to a challenge prompt (OTP, PIN) is redacted like a password
-ends at a stream position and the commands from the next line end
-on parse as data. telnet-31 delivers the identical bytes in small segments and
-carries the identical checks: where a discard ends is a function of
-the stream, not of the segmentation.
+"""Answers to challenge prompts (OTP, PIN) are redacted like passwords
+
+A `Verification code:` prompt asks the user, the next client line is
+the answer, and the answer is session payload, not a command: the
+line is redacted the way a password is, while the commands behind it
+stay logged.
 
   python3 craft.py telnet.pcap   # regenerates the capture
 """

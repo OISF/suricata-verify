@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Client-side bare CRs end lines: the server runs each as Enter
-ends at a stream position and the commands from the next line end
-on parse as data. telnet-31 delivers the identical bytes in small segments and
-carries the identical checks: where a discard ends is a function of
-the stream, not of the segmentation.
+
+FreeBSD telnetd passes a bare CR to the pty, and a client in BINARY
+mode sends CR as Enter, so `id` behind a lone CR is a command: it
+must be logged like its CRLF twin.
 
   python3 craft.py telnet.pcap   # regenerates the capture
 """
