@@ -1,0 +1,12 @@
+%YAML 1.1
+---
+
+detect:
+  prefilter:
+    default: auto
+
+outputs:
+  - eve-log:
+      enabled: yes
+      types:
+        - alert
