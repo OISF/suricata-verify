@@ -1,0 +1,18 @@
+requires:
+    min-version: 9
+
+pcap: false
+
+# With strict mode a reported cycle would fail the rule load.
+args:
+  - --engine-analysis
+  - --strict-rule-keywords=flowbits
+
+# Rules in the order 4, 2, 1, 3. X has two setters, sid:2 and sid:4, and only
+# sid:2 is outside the cycle between sid:3 and sid:4. Every signature can
+# match, whatever the order of the rules, so nothing may be reported. The same
+# rules in another order are in flowbits-multi-setter-cycle-01.
+checks:
+  - shell:
+      args: 'grep -c "will never match" suricata.log || true'
+      expect: 0

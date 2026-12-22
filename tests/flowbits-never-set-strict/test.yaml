@@ -1,0 +1,21 @@
+requires:
+    min-version: 9
+
+pcap: false
+
+# With strict mode the rules that can never match fail the rule load.
+args:
+  - --engine-analysis
+  - --strict-rule-keywords=flowbits
+
+exit-code: 1
+
+# Z is never set, so sid:1 can never match, and sid:2 depends on U, which only
+# sid:1 sets. There is no cycle, but both are reported as errors.
+checks:
+  - shell:
+      args: 'grep -cF "Error: flowbits_resolver: rule sid:1 will never match: depends on flowbits that are never set at runtime" suricata.log || true'
+      expect: 1
+  - shell:
+      args: 'grep -cF "Error: flowbits_resolver: rule sid:2 will never match: depends on flowbits that are never set at runtime" suricata.log || true'
+      expect: 1

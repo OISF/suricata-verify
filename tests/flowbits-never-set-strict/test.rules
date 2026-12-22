@@ -1,0 +1,4 @@
+# No rule sets Z, so sid:1 can never match, and sid:2 needs U, which only
+# sid:1 sets. Neither rule is in a cycle.
+alert udp any any -> any any (content:"A"; flowbits:isset,Z; flowbits:set,U; sid:1; rev:1;)
+alert udp any any -> any any (content:"A"; flowbits:isset,U; sid:2; rev:1;)

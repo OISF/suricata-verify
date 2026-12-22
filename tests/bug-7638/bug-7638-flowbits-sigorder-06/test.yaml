@@ -1,0 +1,30 @@
+requires:
+    min-version: 9
+
+pcap: false
+
+args:
+  - --engine-analysis
+
+# Two independent deadlocks in one ruleset:
+#
+#   sid:3 and sid:4 each set the bit the other reads (C and D)
+#   sid:7 and sid:8 each set the bit the other reads (G and F)
+#
+# F is also set by sid:6, outside the sid:7/sid:8 cycle, but sid:6 needs E from
+# sid:5, which needs D from the sid:3/sid:4 cycle. So sid:7 and sid:8 can never
+# match either: all four rules in the two cycles are reported as cyclic, and
+# sid:1, sid:2, sid:5 and sid:6 as depending on flowbits that are never set at
+# runtime.
+#
+# Before the engine starts, a warning is logged for each signature in the
+# cycle saying it will never match. The rest of the resolver's details are
+# only logged at debug level.
+
+checks:
+  - shell:
+      args: 'grep -cF "Warning: flowbits_resolver: rule sid:3 will never match: unsatisfiable cyclic flowbit dependency" suricata.log || true'
+      expect: 1
+  - shell:
+      args: 'grep -cF "Warning: flowbits_resolver: rule sid:4 will never match: unsatisfiable cyclic flowbit dependency" suricata.log || true'
+      expect: 1
