@@ -1,0 +1,21 @@
+%YAML 1.1
+---
+# Redmine #3040 the other way round: a capture file that reads cleanly but holds
+# no packets is an empty run, not a failed one. The fix marks runs that could not
+# be initialized; this pins the case it must not catch.
+
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+exit-code: 0
+
+checks:
+  - shell:
+      args: grep -c "read 1 file, 0 packets" suricata.log | xargs
+      expect: 1
+
+  - shell:
+      args: grep "Failed to init pcap file" suricata.log | wc -l | xargs
+      expect: 0
