@@ -1,0 +1,40 @@
+requires:
+  min-version: 9
+  features:
+    - HAVE_JA4
+
+args:
+  - -k none --set app-layer.protocols.tls.ja4-fingerprints=yes
+
+checks:
+  # The first ClientHello has no SNI, the retried one adds it. RFC 8446
+  # 4.1.2 requires the retry to repeat the first hello, so this is an
+  # anomaly. It also proves the retried hello is parsed after the
+  # middlebox ChangeCipherSpec.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2230016
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.event: MULTIPLE_SNI_EXTENSIONS
+
+  # The first hello's (empty) SNI is kept: nothing is logged, and detection
+  # therefore never sees a value it did not inspect.
+  - filter:
+      count: 0
+      match:
+        event_type: tls
+        tls.sni: steamcloudfrankfurt.blob.core.windows.net
+
+  - filter:
+      count: 1
+      match:
+        event_type: tls
+        tls.version: "TLS 1.3"
+        tls.ja4: t13d3213h1_85d9c3ed342d_e802cdec6a7f
+        tls.client_alpns.__len: 1
+        tls.client_alpns[0]: http/1.1

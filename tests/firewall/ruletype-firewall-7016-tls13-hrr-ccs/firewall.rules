@@ -1,0 +1,11 @@
+# The client enters client_data on its first Application Data record, not on
+# the middlebox-compatibility CCS that precedes the retried ClientHello.
+# The earlier-state accepts keep the app filter walking to client_data.
+accept:hook tls:client_started any any -> any any (sid:90;)
+accept:hook tls:client_hello any any -> any any (sid:91;)
+accept:hook tls:client_cert any any -> any any (sid:92;)
+accept:hook tls:server_started any any -> any any (sid:93;)
+accept:hook tls:server_hello any any -> any any (sid:94;)
+accept:hook tls:server_cert any any -> any any (sid:95;)
+accept:hook tls:server_data any any -> any any (sid:96;)
+accept:hook,alert tls:client_data any any -> any any (sid:100; msg:"client_data entered";)
