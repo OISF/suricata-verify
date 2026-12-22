@@ -46,9 +46,23 @@ checks:
         tcp.psh: true
         tcp.ack: true
         tcp.syn: true
-        tcp.state: established
         tcp.ts_max_regions: 1
         tcp.tc_max_regions: 1
+  # The FIN used to be rejected as out of window (ticket 9547)
+  - filter:
+      requires:
+        lt-version: 9
+      count: 1
+      match:
+        event_type: flow
+        tcp.state: established
+  - filter:
+      requires:
+        min-version: 9
+      count: 1
+      match:
+        event_type: flow
+        tcp.state: close_wait
   - filter:
       requires:
         min-version: 8.0.9
