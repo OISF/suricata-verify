@@ -1,0 +1,7 @@
+alert smb any any -> any any (msg:"dcerpc-smb-flags-multi-integer to_server count 1"; flow:to_server; dcerpc.flags:count 1; sid:1;)
+alert smb any any -> any any (msg:"dcerpc-smb-flags-multi-integer to_client count 1"; flow:to_client; dcerpc.flags:count 1; sid:2;)
+alert smb any any -> any any (msg:"dcerpc-smb-flags-multi-integer to_server count >1"; flow:to_server; dcerpc.flags:count >1; sid:3;)
+alert smb any any -> any any (msg:"dcerpc-smb-flags-multi-integer to_client count >1"; flow:to_client; dcerpc.flags:count >1; sid:4;)
+alert smb any any -> any any (msg:"dcerpc-smb-flags-multi-integer to_server 0x03,all"; flow:to_server; dcerpc.flags:0x03,all; sid:5;)
+alert smb any any -> any any (msg:"dcerpc-smb-flags-multi-integer to_client 0x03,0"; flow:to_client; dcerpc.flags:0x03,0; sid:6;)
+alert smb any any -> any any (msg:"dcerpc-smb-flags-multi-integer to_client 0x03,1"; flow:to_client; dcerpc.flags:0x03,1; sid:7;)

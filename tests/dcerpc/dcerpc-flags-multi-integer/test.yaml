@@ -1,0 +1,75 @@
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+- -k none
+
+checks:
+  # to_server 0x01: first fragment, not overwritten by the last one
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  # to_server 0x02: last fragment
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  # to_server &0x01=0x01,0: first frag bit is set at index 0
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 3
+  # to_server &0x01=0x01,1: first frag bit is not set at index 1
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 4
+  # to_server count 2: two request fragments
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 5
+  # to_server count 1: must wait for the final number of fragments
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 6
+  # to_server <3,all: true for both fragments
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 7
+  # to_server 0x01,all: only true for the first fragment
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 8
+  # to_client count 2: two response fragments
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 9
+  # to_client &0x10=0x10,all: set on both response fragments
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 10
+  # to_client 0x01: request flags are not visible on to_client
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 11

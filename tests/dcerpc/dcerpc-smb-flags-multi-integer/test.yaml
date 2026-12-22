@@ -1,0 +1,51 @@
+requires:
+  min-version: 9
+
+pcap: ../../smb-dce_iface/input.pcap
+
+args:
+- -k none
+
+checks:
+  # to_server count 1: one value per request PDU
+  - filter:
+      count: 4
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  # to_client count 1: one value per response PDU
+  - filter:
+      count: 4
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  # to_server count >1: no request PDU is stored twice
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 3
+  # to_client count >1: no response PDU is stored twice
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 4
+  # to_server 0x03,all: all with a single value
+  - filter:
+      count: 4
+      match:
+        event_type: alert
+        alert.signature_id: 5
+  # to_client 0x03,0: index 0 with a single value
+  - filter:
+      count: 4
+      match:
+        event_type: alert
+        alert.signature_id: 6
+  # to_client 0x03,1: there is no second value
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 7
