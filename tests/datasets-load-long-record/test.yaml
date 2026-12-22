@@ -1,0 +1,17 @@
+pcap: ../flowbit-oring/input.pcap
+
+requires:
+  min-version: 9
+
+args:
+ - -k none
+
+exit-code: 0
+
+checks:
+  - filter:
+      filename: eve.json
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1

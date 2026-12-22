@@ -1,0 +1,25 @@
+pcap: ../flowbit-oring/input.pcap
+
+requires:
+  min-version: 9
+
+args:
+ - -k none
+
+exit-code: 1
+
+checks:
+  - filter:
+      filename: suricata.json
+      count: 1
+      match:
+        log_level: "Error"
+        event_type: "engine"
+        engine.message.__find: "dataset ua-seen load from"
+  - filter:
+      filename: suricata.json
+      count: 1
+      match:
+        log_level: "Error"
+        event_type: "engine"
+        engine.message.__find: "failed: stream did not contain valid UTF-8"
