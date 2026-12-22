@@ -1,0 +1,4 @@
+alert http2 any any -> any any (msg:"HTTP2 RST_STREAM CANCEL"; http2.errorcode:CANCEL; sid:1; rev:1;)
+alert http2 any any -> any any (msg:"HTTP2 RST_STREAM REFUSED_STREAM"; http2.errorcode:REFUSED_STREAM; sid:2; rev:1;)
+alert http2 any any -> any any (msg:"HTTP2 RST_STREAM to server"; flow:to_server; http2.frametype:3; sid:3; rev:1;)
+alert http2 any any -> any any (msg:"HTTP2 response HEADERS"; flow:to_client; http2.frametype:HEADERS; sid:4; rev:1;)
