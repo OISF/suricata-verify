@@ -219,8 +219,35 @@ checks:
         imap.responses[1]: + continue
         imap.responses[2]: A5 NO LOGIN failed
         src_port: 42040
-  - shell:
-      args: 'jq -c ''select(.imap) | .imap'' eve.json > imap.json && ! grep -Fq -e ''login-user-secret'' -e ''login-password-secret'' -e ''literal-login-user-secret'' -e ''literal-login-password-secret'' -e ''AHBsYWluLXVzZXItc2VjcmV0AHBsYWluLXBhc3N3b3JkLXNlY3JldA=='' -e ''dXNlcj1vYXV0aC11c2VyLXNlY3JldAFhdXRoPUJlYXJlciBvYXV0aC10b2tlbi1zZWNyZXQBAQ=='' -e ''Y29udGludWF0aW9uLXVzZXItc2VjcmV0AGNvbnRpbnVhdGlvbi1wYXNzd29yZC1zZWNyZXQ='' imap.json'
+  # No IMAP field should contain LOGIN credentials or encoded AUTHENTICATE data.
+  - filter:
+      count: 0
+      match:
+        imap.__find: "login-user-secret"
+  - filter:
+      count: 0
+      match:
+        imap.__find: "login-password-secret"
+  - filter:
+      count: 0
+      match:
+        imap.__find: "literal-login-user-secret"
+  - filter:
+      count: 0
+      match:
+        imap.__find: "literal-login-password-secret"
+  - filter:
+      count: 0
+      match:
+        imap.__find: "AHBsYWluLXVzZXItc2VjcmV0AHBsYWluLXBhc3N3b3JkLXNlY3JldA=="
+  - filter:
+      count: 0
+      match:
+        imap.__find: "dXNlcj1vYXV0aC11c2VyLXNlY3JldAFhdXRoPUJlYXJlciBvYXV0aC10b2tlbi1zZWNyZXQBAQ=="
+  - filter:
+      count: 0
+      match:
+        imap.__find: "Y29udGludWF0aW9uLXVzZXItc2VjcmV0AGNvbnRpbnVhdGlvbi1wYXNzd29yZC1zZWNyZXQ="
   - filter:
       count: 1
       match:

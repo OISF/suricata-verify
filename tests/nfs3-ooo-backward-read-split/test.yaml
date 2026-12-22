@@ -12,8 +12,11 @@ checks:
   # a SPLIT backward READ reply (offset below the tracked region) must
   # be discarded AND its continuation (payload + XDR padding) consumed,
   # so the following records parse: no desync
-  - shell:
-      args: test "$(grep -Ec 'malformed' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event.__find: malformed
   # the follow-up READ transaction is logged (stream stayed in sync)
   - filter:
       count: 1
@@ -37,5 +40,8 @@ checks:
         event_type: fileinfo
         fileinfo.sha256: "79f5111c048c744fd8eac59ef7a57de53c82f2cb559a092cc7cb95e95b2d49e2"
         fileinfo.stored: true
-  - shell:
-      args: test "$(grep -Ec 'truncated_file_data' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: truncated_file_data

@@ -25,5 +25,8 @@ checks:
         event_type: fileinfo
         fileinfo.sha256: "04ffd92aef8aafe6f4f8388bc9f7c5b0d39eae37128b1ca693647b8569f8e629"
         fileinfo.stored: true
-  - shell:
-      args: test "$(grep -Ec 'malformed' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event.__find: malformed

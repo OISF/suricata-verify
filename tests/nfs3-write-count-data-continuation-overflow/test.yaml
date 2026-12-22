@@ -29,5 +29,8 @@ checks:
       match:
         event_type: fileinfo
         fileinfo.size: 1000
-  - shell:
-      args: test "$(grep -Ec 'malformed' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event.__find: malformed

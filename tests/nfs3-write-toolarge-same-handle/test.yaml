@@ -35,8 +35,11 @@ checks:
         nfs.procedure: WRITE
         nfs.file_tx: true
         rpc.xid: 2
-  - shell:
-      args: test "$(grep -Ec 'malformed' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event.__find: malformed
   # the follow-up file is stored intact
   - filter:
       count: 1

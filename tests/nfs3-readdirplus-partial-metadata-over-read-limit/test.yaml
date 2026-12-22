@@ -37,5 +37,8 @@ checks:
         nfs.type: response
         nfs.status: OK
         rpc.xid: 553648129
-  - shell:
-      args: test "$(grep -Ec 'malformed_data' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: malformed_data

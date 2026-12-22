@@ -23,10 +23,16 @@ args:
 checks:
   - shell:
       args: test "$(grep -Ec 'write_request_too_large' eve.json)" -ge 1
-  - shell:
-      args: test "$(grep -Ec 'malformed_data' eve.json)" -eq 0
-  - shell:
-      args: test "$(grep -Ec 'too_many_transactions' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: malformed_data
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: too_many_transactions
   # the rejected WRITE is logged mid-flow (pcap_cnt present) with the file
   # transaction completed, not left open
   - filter:

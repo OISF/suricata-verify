@@ -41,5 +41,8 @@ checks:
         nfs.write.last_xid: 12289
         nfs.write.chunks: 2
   # no desync
-  - shell:
-      args: test "$(grep -Ec 'malformed' eve.json)" -eq 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event.__find: malformed

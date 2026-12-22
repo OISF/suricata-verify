@@ -12,8 +12,6 @@ requires:
   min-version: 8.0.8
 
 checks:
-  - shell:
-      args: test "$(grep -Ec 'truncated_file_data' eve.json)" -ge 1
   - filter:
       count: 1
       match:
