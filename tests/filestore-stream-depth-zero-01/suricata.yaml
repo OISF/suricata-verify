@@ -1,0 +1,25 @@
+%YAML 1.1
+---
+
+outputs:
+  - eve-log:
+      enabled: yes
+      types:
+        - alert
+        - files
+  - file-store:
+      version: 2
+      enabled: yes
+      stream-depth: 0
+
+stream:
+  reassembly:
+    depth: 20kb
+
+app-layer:
+  protocols:
+    http:
+      enabled: yes
+      libhtp:
+        default-config:
+          request-body-limit: 0

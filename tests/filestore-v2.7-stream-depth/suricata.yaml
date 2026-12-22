@@ -13,4 +13,4 @@ outputs:
       stream-depth: 100000
 stream:
   reassembly:
-    depth: 0
+    depth: 50kb
