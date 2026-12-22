@@ -1,0 +1,43 @@
+requires:
+  min-version: 9
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+rules: test.rules
+checks:
+  # A split ClientHello with 16 one-byte fragments of next-in-line
+  # messages (message_seq 2..17) delivered between its halves. The
+  # queue fills at its limit while the hello waits: the newest entry
+  # dies, never the oldest, and that is the visible symptom.
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.type: client_hello
+        dtls.sni: evil.example
+        pcap_cnt: 18
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1051
+        pcap_cnt: 18
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.event: reassembly_overflow
+        pcap_cnt: 17
+  - filter:
+      count: 1
+      match:
+        app_proto: dtls
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        event_type: flow
+        flow.bytes_toclient: 0
+        flow.bytes_toserver: 1360
+        flow.pkts_toclient: 0
+        flow.pkts_toserver: 18
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444

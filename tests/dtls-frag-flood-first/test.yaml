@@ -1,0 +1,44 @@
+requires:
+  min-version: 9
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+rules: test.rules
+checks:
+  # The eviction flood of dtls-frag-flood, delivered before the split
+  # ClientHello instead of between its halves. Fragment starts of
+  # messages far ahead of anything delivered never enter the queue,
+  # so the hello is never the newest entry and the flood cannot
+  # evict it: one dropped-episode event, then the clean delivery.
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.event: reassembly_overflow
+        pcap_cnt: 17
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.type: client_hello
+        dtls.sni: evil.example
+        pcap_cnt: 18
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1051
+        pcap_cnt: 18
+  - filter:
+      count: 1
+      match:
+        app_proto: dtls
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        event_type: flow
+        flow.bytes_toclient: 0
+        flow.bytes_toserver: 1360
+        flow.pkts_toclient: 0
+        flow.pkts_toserver: 18
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444

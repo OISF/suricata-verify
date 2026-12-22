@@ -1,0 +1,50 @@
+requires:
+  min-version: 9
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+rules: test.rules
+checks:
+  # The eviction flood sent as tail fragments (offset 9 of a 10-byte
+  # message) before the split hello. The fragments queue like any
+  # others; eviction runs by message number, so the pressure eats the
+  # flood's own highest entries, flagged, and the hello at the lowest
+  # number survives and completes.
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.event: reassembly_overflow
+        pcap_cnt: 17
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.type: client_hello
+        dtls.sni: evil.example
+        pcap_cnt: 18
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1051
+        pcap_cnt: 18
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.event: reassembly_overflow
+        pcap_cnt: 17
+  - filter:
+      count: 1
+      match:
+        app_proto: dtls
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        event_type: flow
+        flow.bytes_toclient: 0
+        flow.bytes_toserver: 1360
+        flow.pkts_toclient: 0
+        flow.pkts_toserver: 18
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444

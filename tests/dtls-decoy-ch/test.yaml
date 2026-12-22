@@ -1,0 +1,61 @@
+requires:
+  min-version: 9
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+rules: test.rules
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.type: client_hello
+        dtls.sni: good.example
+        pcap_cnt: 1
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.type: hello_verify_request
+        pcap_cnt: 2
+  # The second ClientHello repeats message_seq 0, the length and the
+  # type with different bytes: not a retransmission. It is delivered
+  # (logged, matchable) and flagged.
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.type: client_hello
+        dtls.sni: evil.example
+        pcap_cnt: 3
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1051
+        pcap_cnt: 3
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1052
+        pcap_cnt: 1
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.event: conflicting_retransmission
+        pcap_cnt: 3
+  - filter:
+      count: 1
+      match:
+        app_proto: dtls
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        event_type: flow
+        flow.bytes_toclient: 86
+        flow.bytes_toserver: 424
+        flow.pkts_toclient: 1
+        flow.pkts_toserver: 2
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444

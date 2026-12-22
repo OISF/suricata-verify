@@ -1,0 +1,40 @@
+requires:
+  min-version: 9
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+
+# A ClientHello carrying extension types that are not in the
+# engine's name table: GREASE (0x0a0a, normalized to 0xfafa by the
+# extension parser) and ECH (0xfe0d). Both are well formed; the
+# extensions object is opened for every extension, listed or not, so
+# the hello is still logged with the types (without names). Before
+# the object was opened unconditionally, the first unlisted type left
+# the dtls EVE object unclosed and the record was dropped.
+checks:
+  # The hello is logged, with the two unlisted extensions listed by
+  # type only (GREASE is normalized to 0xfafa by the parser).
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.version: "DTLS 1.2"
+        dtls.sni: "dtls.example.com"
+        dtls.extensions[8].type: 64250
+        dtls.extensions[9].type: 65037
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        pcap_cnt: 1
+        pkt_src: wire/pcap
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: dtls
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444

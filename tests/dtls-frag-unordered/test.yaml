@@ -1,0 +1,59 @@
+requires:
+  min-version: 9
+  # DTLS support only exists from the branch that adds it, so skip
+  # where the protocol is not there (probe as other tests do).
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+
+checks:
+  # The ClientHello is fragmented over two datagrams, and the second
+  # fragment (the first half of the message) arrives before the first
+  # one. The full message is still reassembled once both arrive.
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.version: "DTLS 1.2"
+        dtls.sni: "dtls.example.com"
+        dtls.alpn[0]: "dtls-example"
+        dtls.extensions[0].name: "server_name"
+        pcap_cnt: 2
+        pkt_src: wire/pcap
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+  - filter:
+      requires:
+        features:
+          - HAVE_JA3
+      count: 1
+      match:
+        event_type: dtls
+        dtls.ja3.hash: "ed1c575f772ee025b8b89903605afd19"
+        pcap_cnt: 2
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: dtls
+        flow.age: 0
+        flow.alerted: false
+        flow.bytes_toserver: 283
+        flow.bytes_toclient: 0
+        flow.pkts_toserver: 2
+        flow.pkts_toclient: 0
+        flow.reason: shutdown
+        flow.state: new
+        flow.tx_cnt: 1
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444
+        dest_ip: 10.0.0.2
+        dest_port: 5060

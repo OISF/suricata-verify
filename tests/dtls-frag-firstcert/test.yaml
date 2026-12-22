@@ -1,0 +1,34 @@
+requires:
+  min-version: 9
+  # DTLS support only exists from the branch that adds it, so skip
+  # where the protocol is not there (probe as other tests do).
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+rules: test.rules
+checks:
+
+  # The first fragment is typed `certificate`, the rest carries the
+  # hello's bytes under a hello type: the endpoints assembling this
+  # sequence know it as a certificate (OpenSSL alerts on it), so the
+  # event logs a certificate, the hello rule does not fire, and the
+  # disagreement is flagged as conflicting_retransmission.
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.type: certificate
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.event: conflicting_retransmission
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1031
+  - filter:
+      count: 0
+      match:
+        event_type: dtls
+        dtls.sni: evil.example

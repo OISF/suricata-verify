@@ -1,0 +1,48 @@
+requires:
+  min-version: 9
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+rules: test.rules
+checks:
+  # A whole ClientHello at message_seq 40000. Complete messages are
+  # delivered whatever their number and change nothing for what
+  # follows: the honest split hello at 0 completes and logs right
+  # after it, with no events.
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.type: client_hello
+        dtls.sni: good.example
+        pcap_cnt: 1
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.type: client_hello
+        dtls.sni: evil.example
+        pcap_cnt: 3
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1051
+        pcap_cnt: 3
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+  - filter:
+      count: 1
+      match:
+        app_proto: dtls
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        event_type: flow
+        flow.bytes_toclient: 0
+        flow.bytes_toserver: 477
+        flow.pkts_toclient: 0
+        flow.pkts_toserver: 3
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444

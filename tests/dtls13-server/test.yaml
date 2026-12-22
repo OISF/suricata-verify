@@ -1,0 +1,63 @@
+requires:
+  min-version: 9
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+
+# DTLS 1.3 server flight: the server's first datagram coalesces the
+# cleartext ServerHello with the first encrypted record, which uses
+# the DTLS 1.3 unified header (RFC 9147 4). Before the unified header
+# was supported, the encrypted record was reported as invalid_record
+# and stopped the parsing of the flow; the ServerHello was never
+# logged. After both hellos, the encrypted records create no
+# transactions: the session runs encrypted for its whole life.
+checks:
+  # The ClientHello, with the DTLS 1.3 version from
+  # supported_versions.
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.version: "DTLS 1.3"
+        dtls.sni: "dtls.example.com"
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        pcap_cnt: 1
+        pkt_src: wire/pcap
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444
+  # The ServerHello is logged: the unified-header record in the same
+  # datagram was framed, not reported, and the parsing of the flow
+  # continued.
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.version: "DTLS 1.3"
+        dest_ip: 10.0.0.1
+        dest_port: 33444
+        pcap_cnt: 2
+        pkt_src: wire/pcap
+        proto: UDP
+        src_ip: 10.0.0.2
+        src_port: 5060
+  # No anomaly on the flow.
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.app_proto: dtls
+  # The flow is established, with the two handshake transactions only:
+  # the unified-header records created no transactions.
+  - filter:
+      count: 1
+      match:
+        app_proto: dtls
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        event_type: flow
+        flow.state: established
+        flow.tx_cnt: 2
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444

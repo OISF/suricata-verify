@@ -1,0 +1,46 @@
+requires:
+  min-version: 9
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+rules: test.rules
+checks:
+
+  # Byte-budget pressure with the hello arriving last: B's last
+  # fragment tips A+B+hello over the 128 KiB budget and the queue
+  # must drop somebody - by number, that is B, the highest, and
+  # the drop is flagged where the old arrival-order trim dropped the
+  # newest entry (possibly the hello) in silence. A finishes honestly
+  # and the hello completes.
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.event: reassembly_overflow
+        pcap_cnt: 11
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.type: client_hello
+        dtls.sni: evil.example
+        pcap_cnt: 13
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1051
+        pcap_cnt: 13
+  - filter:
+      count: 1
+      match:
+        app_proto: dtls
+        dest_ip: 10.0.0.2
+        dest_port: 5060
+        event_type: flow
+        flow.bytes_toclient: 0
+        flow.bytes_toserver: 132080
+        flow.pkts_toclient: 0
+        flow.pkts_toserver: 13
+        proto: UDP
+        src_ip: 10.0.0.1
+        src_port: 33444

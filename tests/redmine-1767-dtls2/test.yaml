@@ -1,0 +1,87 @@
+requires:
+  min-version: 9
+  # DTLS support only exists from the branch that adds it, so skip
+  # where the protocol is not there (probe as other tests do).
+  script:
+    - grep -q ALPROTO_DTLS src/app-layer-protos.h > /dev/null
+
+# Real-world DTLS 1.2 capture (Redmine 1767). The client (192.168.2.90)
+# performs several DTLS handshakes against the server (192.168.1.61:12346).
+# Each handshake starts with a ClientHello that is fragmented over two
+# datagrams and must be reassembled before it can be parsed and logged.
+# This capture validates DTLS detection on a non-default port, fragmented
+# handshake reassembly, version detection, JA3/JA3S extraction, and
+# handling of retransmissions and alerts.
+checks:
+  # The first flow's ClientHello, reassembled from two fragments, is
+  # logged with the DTLS version.
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.version: "DTLS 1.2"
+        dtls.extensions[0].name: "ec_point_formats"
+        dtls.extensions[0].type: 11
+        dest_ip: 192.168.1.61
+        dest_port: 12346
+        pcap_cnt: 4
+        pkt_src: wire/pcap
+        proto: UDP
+        src_ip: 192.168.2.90
+        src_port: 49124
+  - filter:
+      requires:
+        features:
+          - HAVE_JA3
+      count: 1
+      match:
+        event_type: dtls
+        dtls.ja3.hash: "ac59511158fbd8fcbff0c15424e12887"
+        dest_ip: 192.168.1.61
+        dest_port: 12346
+        pcap_cnt: 4
+        proto: UDP
+        src_ip: 192.168.2.90
+        src_port: 49124
+  # The ServerHello is logged with the JA3S fingerprint.
+  - filter:
+      count: 1
+      match:
+        event_type: dtls
+        dtls.type: "server_hello"
+        dtls.version: "DTLS 1.2"
+        dest_ip: 192.168.2.90
+        dest_port: 49124
+        pcap_cnt: 5
+        pkt_src: wire/pcap
+        proto: UDP
+        src_ip: 192.168.1.61
+        src_port: 12346
+  - filter:
+      requires:
+        features:
+          - HAVE_JA3
+      count: 1
+      match:
+        event_type: dtls
+        dtls.ja3s.hash: "bc10d7f027e925d0b3a6309e29d8620b"
+        dest_ip: 192.168.2.90
+        dest_port: 49124
+        pcap_cnt: 5
+        proto: UDP
+        src_ip: 192.168.1.61
+        src_port: 12346
+  # The flow is detected as DTLS and reaches the established state.
+  - filter:
+      count: 1
+      match:
+        app_proto: dtls
+        dest_ip: 192.168.1.61
+        dest_port: 12346
+        event_type: flow
+        flow.reason: shutdown
+        flow.state: established
+        flow.tx_cnt: 7
+        proto: UDP
+        src_ip: 192.168.2.90
+        src_port: 49124
