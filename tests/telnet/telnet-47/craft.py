@@ -1,8 +1,10 @@
-"""An empty password is still an answer
+"""A su prompt after typed commands is not a re-login
 
-The client answers the password prompt with a bare Enter: that line
-is the empty password, the exchange moves on to its result, and the
-success marker and the commands behind it all count.
+BusyBox prints no `Last login:`; the result window elapses and the
+record stays pending. The client types commands, then a `login: `
+without a line end appears - `su` asking for a name. It must not
+re-arm the pending exchange: the next name opens no new record and
+completes nothing as a failure.
 
   python3 craft.py telnet.pcap   # regenerates the capture
 """

@@ -1,8 +1,10 @@
-"""An empty password is still an answer
+"""A password that ends at a bare CR closes at the segment end
 
-The client answers the password prompt with a bare Enter: that line
-is the empty password, the exchange moves on to its result, and the
-success marker and the commands behind it all count.
+The BINARY-mode client sends `secret\r` as the last bytes of its
+segment: the CR is Enter, the password line is complete there, the
+success that follows cannot log over a pending password, and the
+LF that arrives at the head of the next segment is the second half
+of that same terminator - it opens no empty line.
 
   python3 craft.py telnet.pcap   # regenerates the capture
 """
