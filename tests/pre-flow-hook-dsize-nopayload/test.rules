@@ -1,0 +1,2 @@
+alert udp any any -> any any (dsize:>400; sid:1;)
+alert ip:pre_flow any any -> 1.2.3.4 any (sid:2;)
