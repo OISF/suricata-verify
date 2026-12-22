@@ -1,0 +1,20 @@
+# Rules under test: flow_start rules that have a prefilter of their own, a fast
+# pattern (sid:1) and the prefilter keyword (sid:2). They are only evaluated on
+# the first packet of each direction.
+accept:hook,alert tcp-pkt:flow_start any any -> any any (content:"HTTP/1.1"; sid:1;)
+accept:hook,alert tcp:flow_start any any -> any any (ttl:>1; prefilter; sid:2;)
+
+accept:hook tcp:all any any -> any any (sid:3;)
+
+accept:hook http1:request_started any any -> any any (sid:101;)
+accept:hook http1:request_line any any -> any any (sid:102;)
+accept:hook http1:request_headers any any -> any any (sid:103;)
+accept:hook http1:request_body any any -> any any (sid:104;)
+accept:hook http1:request_trailer any any -> any any (sid:105;)
+accept:hook http1:request_complete any any -> any any (sid:106;)
+accept:hook http1:response_started any any -> any any (sid:201;)
+accept:hook http1:response_line any any -> any any (sid:202;)
+accept:hook http1:response_headers any any -> any any (sid:203;)
+accept:hook http1:response_body any any -> any any (sid:204;)
+accept:hook http1:response_trailer any any -> any any (sid:205;)
+accept:hook http1:response_complete any any -> any any (sid:206;)

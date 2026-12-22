@@ -1,0 +1,30 @@
+requires:
+  min-version: 9
+
+pcap: ../firewall-pkt-hook-payload-stream/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+# "foobar" is split over packets 4 and 6, sid:1 does not match. sid:2 drops
+# packet 8, which carries "more data".
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      pcap_cnt: 8
+      drop.reason: firewall pre stream hook
+
+- filter:
+    count: 1
+    match:
+      event_type: drop
+
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.firewall.accepted: 11
+      stats.firewall.blocked: 1

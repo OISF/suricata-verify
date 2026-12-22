@@ -1,0 +1,8 @@
+# gives the ttl keyword a prefilter engine, used by sid:1 with prefilter default auto
+alert tcp any any -> any any (ttl:>250; prefilter; sid:10;)
+alert tcp:flow_start any any -> any any (ttl:>1; sid:1;)
+alert tcp-pkt:flow_start any any -> any any (ipv4.hdr; content:"|45|"; startswith; sid:2;)
+alert tcp:flow_start any any -> any any (ttl:>1; prefilter; sid:3;)
+alert tcp-pkt:flow_start any any -> any any (content:"HTTP/1.1"; sid:4;)
+# app-layer keyword with a fast pattern, next to a packet buffer: not a packet rule
+alert tcp:flow_start any any -> any any (ip.dst; bsize:4; http.method; content:"GET"; sid:5;)

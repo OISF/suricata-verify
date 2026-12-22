@@ -1,0 +1,1 @@
+accept:hook tcp-stream:pre_stream any any -> any any (content:"foobar"; sid:1;)

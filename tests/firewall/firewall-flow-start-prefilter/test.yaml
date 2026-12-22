@@ -1,0 +1,43 @@
+requires:
+  min-version: 9
+
+pcap: ../../flowbit-oring/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+# "HTTP/1.1" is in packets 4 and 6, which are not at the start of the flow.
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 1
+
+# The SYN and the SYN/ACK.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 2
+      pcap_cnt: 1
+
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 2
+      pcap_cnt: 2
+
+- filter:
+    count: 2
+    match:
+      event_type: alert
+
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.firewall.accepted: 10
+      stats.firewall.blocked: 0
