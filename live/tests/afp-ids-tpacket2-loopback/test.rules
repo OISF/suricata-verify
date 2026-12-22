@@ -1,0 +1,1 @@
+alert udp any any -> any 4444 (msg:"loopback datagram"; content:"HELLO"; sid:1;)

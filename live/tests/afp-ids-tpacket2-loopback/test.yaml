@@ -1,0 +1,25 @@
+environment: tap
+
+requires:
+  min-version: 9
+
+args:
+  - --af-packet=lo
+  - --runmode autofp
+  - -k none
+  - --set af-packet.1.threads=1
+  - --set af-packet.1.tpacket-v3=false
+
+before: |
+  cp ${TESTDIR}/test.rules ${OUTDIR}/suricata.rules
+
+client: |
+  ip netns exec dut python3 ${TESTDIR}/client.py
+  sleep 2
+
+checks:
+  - filter:
+      count: 5000
+      match:
+        event_type: alert
+        alert.signature_id: 1
