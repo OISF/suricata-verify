@@ -1,0 +1,2 @@
+alert dns any any -> any any (msg:"inspect every query name"; dns.queries.rrname; content:"zzzz"; sid:1;)
+alert ip any any -> any any (msg:"SURICATA Detect too many buffers"; detect-event:TOO_MANY_BUFFERS; classtype:protocol-command-decode; sid:2260019; rev:1;)

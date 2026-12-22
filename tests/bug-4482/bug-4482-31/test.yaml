@@ -1,0 +1,11 @@
+requires:
+  min-version: 9
+
+pcap: ../bug-4482-01/input.pcap
+
+args:
+- --init-errors-fatal
+
+# The rule combines a request keyword with an event that only responses
+# raise, so it fails to load.
+exit-code: 1

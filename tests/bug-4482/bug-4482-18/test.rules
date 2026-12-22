@@ -1,0 +1,1 @@
+alert tcp any any -> any any (msg:"file decoder event under detect-event"; detect-event:Z_DATA_ERROR; sid:1;)
