@@ -1,0 +1,2 @@
+alert tls any any -> any any (msg:"SNI evil.example"; tls.sni; content:"evil.example"; sid:1; rev:1;)
+alert tls any any -> any any (msg:"ALPN evil/1"; tls.alpn; content:"evil/1"; sid:2; rev:1;)
