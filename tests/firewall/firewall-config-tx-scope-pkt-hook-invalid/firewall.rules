@@ -1,0 +1,8 @@
+# Rules under test: the config keyword with scope tx on a packet hook, in rules
+# without app-layer buffers. These have no matching transaction, so each rule
+# is rejected.
+config:packet udp:all any any -> any any (config: logging disable, type tx, scope tx; sid:1;)
+config:packet udp:all any any -> any any (content:"x"; config: logging disable, type tx, scope tx; sid:2;)
+config:packet udp:all any any -> any any (dsize:>0; config: logging disable, type tx, scope tx; sid:3;)
+config:packet udp:pre_flow any any -> any any (content:"x"; config: logging disable, type tx, scope tx; sid:4;)
+config:packet tcp:pre_stream any any -> any any (content:"x"; config: logging disable, type tx, scope tx; sid:5;)

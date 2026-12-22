@@ -1,0 +1,16 @@
+requires:
+  min-version: 9
+args:
+  - -k none
+checks:
+  # the rule matches the second transaction: only that one is not logged
+  - filter:
+      count: 1
+      match:
+        event_type: http
+        http.url: /a
+  - filter:
+      count: 0
+      match:
+        event_type: http
+        http.url: /b
