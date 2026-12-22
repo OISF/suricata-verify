@@ -1,0 +1,1 @@
+alert ip any any -> any any (msg:"BadHosts"; iprep:src,BadHosts,>,50; sid:1;)

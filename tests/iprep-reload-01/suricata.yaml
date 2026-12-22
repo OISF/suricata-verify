@@ -1,0 +1,18 @@
+%YAML 1.1
+---
+
+# The settings a rule reload reads. Those used at startup are set on the
+# command line in test.yaml.
+reputation-categories-file: categories2.txt
+reputation-files:
+  - iprep2.list
+
+rule-files:
+  - test.rules
+
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      types:
+        - alert

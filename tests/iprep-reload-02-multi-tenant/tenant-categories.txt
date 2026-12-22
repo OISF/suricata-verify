@@ -1,0 +1,2 @@
+1,Other,Not the same category
+2,BadHosts,Known bad hosts

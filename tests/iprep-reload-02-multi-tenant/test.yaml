@@ -1,0 +1,81 @@
+requires:
+  min-version: 9
+
+setup:
+  - script: mkdir start-1 start-2 reload-1 reload-2
+
+command: |
+  exec ${SRCDIR}/src/suricata -c ${TEST_DIR}/suricata.yaml -l ${OUTPUT_DIR} \
+      --unix-socket=${OUTPUT_DIR}/socket \
+      --set classification-file=${SRCDIR}/etc/classification.config \
+      --set reference-config-file=${SRCDIR}/etc/reference.config \
+      --set default-rule-path=${TEST_DIR} \
+      --set default-reputation-path=${TEST_DIR} \
+      --set multi-detect.config-path=${TEST_DIR}
+
+unix-commands:
+  - pcap-file ${TEST_DIR}/input.pcap ${OUTPUT_DIR}/start-1 1
+  - pcap-file ${TEST_DIR}/input.pcap ${OUTPUT_DIR}/start-2 2
+  - reload-tenant 1 ${TEST_DIR}/tenant1.yaml
+  - reload-tenant 2 ${TEST_DIR}/tenant2.yaml
+  - pcap-file ${TEST_DIR}/input.pcap ${OUTPUT_DIR}/reload-1 1
+  - pcap-file ${TEST_DIR}/input.pcap ${OUTPUT_DIR}/reload-2 2
+
+checks:
+  - filter:
+      filename: sc.json
+      count: 6
+      match:
+        return: OK
+
+  - filter:
+      filename: start-1/eve.json
+      count: 1
+      match:
+        event_type: alert
+  - filter:
+      filename: start-1/eve.json
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_ip: 10.0.0.1
+
+  - filter:
+      filename: start-2/eve.json
+      count: 1
+      match:
+        event_type: alert
+  - filter:
+      filename: start-2/eve.json
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_ip: 10.0.0.1
+
+  - filter:
+      filename: reload-1/eve.json
+      count: 1
+      match:
+        event_type: alert
+  - filter:
+      filename: reload-1/eve.json
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_ip: 10.0.0.1
+
+  - filter:
+      filename: reload-2/eve.json
+      count: 1
+      match:
+        event_type: alert
+  - filter:
+      filename: reload-2/eve.json
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_ip: 10.0.0.1
