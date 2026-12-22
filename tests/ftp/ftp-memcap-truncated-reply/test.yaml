@@ -1,0 +1,52 @@
+requires:
+  min-version: 9.0
+
+args:
+  - -k none
+  - --set app-layer.protocols.ftp.memcap=2048
+  - --set app-layer.protocols.ftp.max-line-length=2500
+
+checks:
+  # The banner, USER, PASS and QUIT. The discarded tail of the USER reply
+  # does not become a transaction of its own.
+  - filter:
+      count: 4
+      match:
+        event_type: ftp
+
+  # The reply to USER is truncated to 2500 bytes, which is more than the
+  # whole memcap, so it is refused and counted as a memcap hit. Its tail
+  # arrives in the next segment and is discarded.
+  - stats:
+      ftp.memuse: 0
+      ftp.memcap: 1
+
+  - filter:
+      count: 1
+      match:
+        event_type: ftp
+        ftp.command: USER
+        not-has-key:
+          - ftp.completion_code
+          - ftp.reply
+
+  # The replies after the refused one are stored on their own transactions.
+  - filter:
+      count: 1
+      match:
+        event_type: ftp
+        ftp.command: PASS
+        ftp.completion_code[0]: "230"
+
+  - filter:
+      count: 1
+      match:
+        event_type: ftp
+        ftp.command: QUIT
+        ftp.completion_code[0]: "221"
+
+  - filter:
+      count: 0
+      match:
+        event_type: ftp
+        ftp.reply_truncated: true

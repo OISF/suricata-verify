@@ -1,0 +1,38 @@
+requires:
+  min-version: 9.0
+
+args:
+  - -k none
+  - --set app-layer.protocols.ftp.memcap=2048
+
+checks:
+  # The reply to USER is about 3000 bytes, more than the whole memcap, so it
+  # is refused and counted as a memcap hit rather than charged to memuse.
+  - stats:
+      ftp.memuse: 0
+      ftp.memcap: 1
+
+  - filter:
+      count: 1
+      match:
+        event_type: ftp
+        ftp.command: USER
+        not-has-key:
+          - ftp.completion_code
+          - ftp.reply
+
+  # Replies that fit are still stored, so the refusal costs one line and not
+  # the rest of the session.
+  - filter:
+      count: 1
+      match:
+        event_type: ftp
+        ftp.command: PASS
+        ftp.completion_code[0]: "230"
+
+  - filter:
+      count: 1
+      match:
+        event_type: ftp
+        ftp.command: QUIT
+        ftp.completion_code[0]: "221"
