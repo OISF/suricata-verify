@@ -1,0 +1,39 @@
+requires:
+  min-version: 9.0
+
+pcap: ../file-rules-decide-each-file/input.pcap
+
+args:
+- -k none --runmode=single
+
+# The byte in the body is the one of the first file. That file does not fit the
+# rest of the rule. The second file does, but it has another byte.
+checks:
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 44110
+      alert.signature_id: 1
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 44120
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 44110
+      fileinfo.filename: b.bin
+      fileinfo.size: 1390
+      fileinfo.stored: false
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 44120
+      fileinfo.filename: b.bin
+      fileinfo.size: 1390
+      fileinfo.stored: false

@@ -1,0 +1,30 @@
+requires:
+  min-version: 9.0
+
+pcap: ../../file-rules-decide-each-file/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+# a.bin is small enough. b.txt has 20000 bytes and ends in the packet that is
+# checked. The body goes on for another 20000 bytes.
+checks:
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 44200
+      alert.signature_id: 200
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      src_port: 44200
+      pcap_cnt: 1239
+- filter:
+    count: 0
+    match:
+      event_type: drop
+      src_port: 44200
+      pcap_cnt: 1237

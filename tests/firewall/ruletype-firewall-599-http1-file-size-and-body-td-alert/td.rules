@@ -1,0 +1,2 @@
+alert http any any -> any any (msg:"small .bin file"; http.uri; content:"/upload"; fast_pattern; filesize:<600; file.name; content:".bin"; endswith; sid:901;)
+alert http any any -> any any (msg:"file extension"; http.uri; content:"/upload"; fast_pattern; fileext:bin; sid:902;)

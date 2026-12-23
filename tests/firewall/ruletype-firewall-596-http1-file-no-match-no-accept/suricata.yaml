@@ -1,0 +1,30 @@
+%YAML 1.1
+---
+
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - files
+        - alert
+        - flow
+        - http
+        - drop:
+            alerts: yes
+            flows: all
+
+firewall:
+  policies:
+    app:
+      http1:
+        # drop requests that no firewall rule accepts
+        request-body: ["drop:flow", "alert"]
+
+app-layer:
+  protocols:
+    http:
+      libhtp:
+        default-config:
+          request-body-limit: 0

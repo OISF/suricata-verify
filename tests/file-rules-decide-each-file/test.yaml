@@ -1,0 +1,258 @@
+requires:
+  min-version: 9.0
+
+args:
+- -k none --runmode=single
+
+checks:
+# The second file matches.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 44010
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 44010
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 44010
+      alert.signature_id: 3
+# The text in the body comes long before the file that matches.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 44020
+      alert.signature_id: 4
+# The content is at the end of a.bin, where b.txt starts.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 44030
+      alert.signature_id: 5
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 44030
+      fileinfo.filename: a.bin
+      fileinfo.size: 60000
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 44030
+      fileinfo.filename: b.txt
+      fileinfo.size: 300
+      fileinfo.stored: false
+# b.txt does not have the content, so no rule is logged for it.
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 44030
+      fileinfo.filename: b.txt
+      not-has-key: fileinfo.sid
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 44030
+      alert.signature_id: 15
+# Only rule 7 matches, so a.bin is not stored.
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 44040
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 44040
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 44040
+      fileinfo.filename: a.bin
+      fileinfo.size: 400
+      fileinfo.stored: false
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 44040
+      fileinfo.filename: b.txt
+      fileinfo.size: 3
+      fileinfo.stored: true
+# The body matches before the size of the file is known.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 44050
+      alert.signature_id: 8
+# b.bin is too small, so the byte has to come from a.bin.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 44060
+      alert.signature_id: 9
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 44060
+      fileinfo.filename: a.bin
+      fileinfo.size: 60500
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 44061
+      alert.signature_id: 9
+# The packet that matches comes after the file.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 44070
+      alert.signature_id: 10
+# The other file is too small.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 44080
+      alert.signature_id: 11
+      metadata.flowvars[0].id: AAA
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 44081
+      alert.signature_id: 11
+      metadata.flowvars[0].id: BBB
+# Only c.bin is small enough and has the byte that is in the body.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 44090
+      alert.signature_id: 12
+# Both files match. The first one sets the variable.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 44100
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 44101
+      alert.signature_id: 13
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 44100
+      alert.signature_id: 14
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 44101
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 44130
+      alert.signature_id: 16
+# The body matches before the files, and does not use the byte variable.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 44140
+      alert.signature_id: 17
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 44140
+      fileinfo.filename: s.bin
+      fileinfo.size: 400
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 44140
+      fileinfo.filename: a.bin
+      fileinfo.size: 60000
+      fileinfo.stored: false
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 44150
+      fileinfo.filename: s2.bin
+      fileinfo.size: 500
+      fileinfo.stored: true
+# The .bin file is too large.
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 44160
+      alert.signature_id: 18
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 44160
+      alert.signature_id: 18
+# The response comes before the end of the file.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 44170
+      alert.signature_id: 19
+# The status code is 200, also when another file opens after the response.
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 44180
+      alert.signature_id: 20
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 44180
+      alert.signature_id: 20
+# c.bin is too small, so there is no second alert when it opens.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 44220
+      alert.signature_id: 21

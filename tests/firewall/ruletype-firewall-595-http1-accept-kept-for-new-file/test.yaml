@@ -1,0 +1,194 @@
+requires:
+  min-version: 9.0
+
+pcap: ../../file-rules-several-files-pending/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+# The uploads on these ports start with a 3000-byte .bin file. It is followed by
+# a text file (43011), a .bin file that is too large (43031), two text files
+# (43051) or a .bin file of 4000 bytes (43111). On ports 43120 and 43121 both
+# .bin files are smaller than a segment. On port 43041 the only .bin file is too
+# large.
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43011
+      alert.signature_id: 200
+- filter:
+    count: 0
+    match:
+      event_type: drop
+      src_port: 43011
+- filter:
+    count: 0
+    match:
+      event_type: drop
+      dest_port: 43011
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 43011
+      fileinfo.filename: a.bin
+      fileinfo.size: 3000
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43031
+      alert.signature_id: 200
+- filter:
+    count: 0
+    match:
+      event_type: drop
+      src_port: 43031
+- filter:
+    count: 0
+    match:
+      event_type: drop
+      dest_port: 43031
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 43031
+      fileinfo.filename: a.bin
+      fileinfo.size: 3000
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43051
+      alert.signature_id: 200
+- filter:
+    count: 0
+    match:
+      event_type: drop
+      src_port: 43051
+- filter:
+    count: 0
+    match:
+      event_type: drop
+      dest_port: 43051
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 43051
+      fileinfo.filename: a.bin
+      fileinfo.size: 3000
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 43011
+      fileinfo.filename: b.txt
+      fileinfo.size: 4000
+      fileinfo.stored: false
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 43031
+      fileinfo.filename: b.bin
+      fileinfo.size: 7000
+      fileinfo.stored: false
+# every file that matches is stored
+- filter:
+    count: 0
+    match:
+      event_type: drop
+      src_port: 43111
+- filter:
+    count: 0
+    match:
+      event_type: drop
+      dest_port: 43111
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 43111
+      fileinfo.filename: a.bin
+      fileinfo.size: 3000
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 43111
+      fileinfo.filename: b.bin
+      fileinfo.size: 4000
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: drop
+      src_port: 43120
+- filter:
+    count: 0
+    match:
+      event_type: drop
+      dest_port: 43120
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 43120
+      fileinfo.filename: a.bin
+      fileinfo.size: 100
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 43120
+      fileinfo.filename: b.bin
+      fileinfo.size: 200
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: drop
+      src_port: 43121
+- filter:
+    count: 0
+    match:
+      event_type: drop
+      dest_port: 43121
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 43121
+      fileinfo.filename: a.bin
+      fileinfo.size: 100
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 43121
+      fileinfo.filename: b.bin
+      fileinfo.size: 200
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43041
+      alert.signature_id: 200
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43041
+      alert.signature_id: 2201001

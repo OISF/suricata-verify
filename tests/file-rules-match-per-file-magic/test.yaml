@@ -1,0 +1,111 @@
+requires:
+  min-version: 9.0
+  features:
+    - MAGIC
+
+pcap: ../file-rules-match-per-file/input.pcap
+
+args:
+- -k none --runmode=single
+
+# Only the large file is a PE32, so the filesize:>1000 rules (2 and 12) alert
+# and the filesize:<1000 rules (1 and 11) do not. The large file comes first,
+# before a small text file (ports ending in 0 and 1) or a small file that
+# starts with MZ (4 and 5).
+checks:
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 51000
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51000
+      alert.signature_id: 2
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 51001
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51001
+      alert.signature_id: 2
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 51004
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51004
+      alert.signature_id: 2
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 51005
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51005
+      alert.signature_id: 2
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52001
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52001
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52004
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52004
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52005
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52005
+      alert.signature_id: 12

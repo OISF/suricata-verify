@@ -1,0 +1,10 @@
+# Accept the TCP handshake and keep established flows alive at the
+# packet level.
+accept:hook tcp:all any any -> any any (flow:not_established; sid:1000;)
+accept:hook tcp:all any any <> any any (flow:established; sid:1001;)
+
+# Accept an upload with a file that starts with "MZ", and "LASTMARK" in the body.
+accept:hook,alert http1:<request_body any any -> any any (file.data; content:"MZ"; startswith; filesize:>1; http.request_body; pcre:"/LASTMARK/"; sid:200;)
+accept:hook http1:request_trailer any any -> any any (sid:105;)
+accept:hook http1:request_complete any any -> any any (sid:106;)
+accept:tx http1:response_started any any -> any any (sid:201;)

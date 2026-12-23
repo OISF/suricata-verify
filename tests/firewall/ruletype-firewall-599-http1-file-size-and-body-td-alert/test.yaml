@@ -1,0 +1,31 @@
+requires:
+  min-version: 9.0
+
+pcap: ../../file-rules-decide-each-file/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+# A .bin and a .txt file of 400 bytes each, in packets of their own. The .bin file
+# comes first on port 44190 and second on port 44191. There the size of the .bin
+# file is known when the firewall rule matches on it, so rule 901 is not checked.
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 44190
+      alert.signature_id: 901
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 44190
+      alert.signature_id: 902
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 44191
+      alert.signature_id: 902

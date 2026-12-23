@@ -1,0 +1,47 @@
+requires:
+  min-version: 9.0
+
+pcap: ../../file-rules-decide-each-file/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+# The uploads on these ports have .bin files only. The packet that is checked is
+# the first one of a.bin.
+checks:
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 44050
+      alert.signature_id: 200
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      src_port: 44050
+      pcap_cnt: 246
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 44060
+      alert.signature_id: 200
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      src_port: 44060
+      pcap_cnt: 401
+# a.txt is small enough
+- filter:
+    count: 0
+    match:
+      event_type: drop
+      src_port: 44081
+- filter:
+    count: 0
+    match:
+      event_type: drop
+      dest_port: 44081
