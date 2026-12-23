@@ -1,0 +1,197 @@
+requires:
+  min-version: 9
+
+checks:
+  # All connections are identified as DNS before the intervening messages.
+  - filter:
+      count: 5
+      match:
+        event_type: dns
+        dns.type: request
+        dns.queries[0].rrname: before.example
+  - filter:
+      count: 5
+      match:
+        event_type: dns
+        dns.type: response
+        dns.answers[0].rrname: before.example
+
+  # Log all follow-up lookups and no extra DNS records.
+  - filter:
+      count: 5
+      match:
+        event_type: dns
+        dns.type: request
+        dns.queries[0].rrname: after.example
+  - filter:
+      count: 5
+      match:
+        event_type: dns
+        dns.type: response
+        dns.answers[0].rrname: after.example
+  - filter:
+      count: 20
+      match:
+        event_type: dns
+
+  # Query and answer rules match in every session.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 40000
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        dest_port: 40000
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 40001
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        dest_port: 40001
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 40002
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        dest_port: 40002
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 40003
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        dest_port: 40003
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 40004
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        dest_port: 40004
+
+  # Separate DSO transactions retain the opcode and carry their own event.
+  # In IDS mode anomalies are logged on the ACK from the peer.
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.app_proto: dns
+        anomaly.event: malformed_data
+        dest_port: 40001
+        tx_id: 2
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.app_proto: dns
+        anomaly.event: malformed_data
+        src_port: 40001
+        tx_id: 3
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 3
+        direction: to_server
+        tx_id: 2
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 4
+        direction: to_client
+        tx_id: 3
+
+  # Only the cookie-only query is required to raise an event.
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.app_proto: dns
+        anomaly.event: malformed_data
+        dest_port: 40002
+        tx_id: 2
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 5
+        direction: to_server
+        src_port: 40002
+        tx_id: 2
+
+  # A response presented to the request parser gets its own not_request event.
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.app_proto: dns
+        anomaly.event: not_request
+        dest_port: 40003
+        tx_id: 2
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 6
+        direction: to_server
+        src_port: 40003
+        tx_id: 2
+
+  # A message without a readable header gets an empty transaction. The valid
+  # query before it in the same segment must not have the event.
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.app_proto: dns
+        anomaly.event: malformed_data
+        dest_port: 40004
+        tx_id: 3
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 8
+        src_port: 40004
+        tx_id: 3
+        not-has-key: dns
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 7
+
+  # A rejected message is not a fatal TCP parser error.
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.app_layer.error.dns_tcp.parser: 0
