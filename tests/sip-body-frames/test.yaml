@@ -3,9 +3,24 @@ requires:
 
 checks:
  - filter:
+    requires:
+      lt-version: 9
     count: 8
     match:
       event_type: sip
+ - filter:
+    requires:
+      min-version: 9
+    count: 10
+    match:
+      event_type: sip
+ - filter:
+    requires:
+      min-version: 9
+    count: 1
+    match:
+      event_type: sip
+      sip.method: REGISTER
  - filter:
     count: 2
     match:
