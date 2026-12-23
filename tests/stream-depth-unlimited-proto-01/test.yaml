@@ -1,0 +1,21 @@
+requires:
+  min-version: 9
+
+args:
+- -k none
+- --set stream.reassembly.depth=0
+- --set app-layer.protocols.imap.stream-depth=20kb
+
+checks:
+  # the IMAP depth is below the unlimited global depth: it is not used, so the
+  # marker at 30 KB is reassembled
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: imap

@@ -1,0 +1,1 @@
+alert tcp any any -> any 143 (msg:"raw marker to the server"; flow:established,to_server; content:"EVIL"; sid:1;)

@@ -1,0 +1,20 @@
+requires:
+  min-version: 9
+
+args:
+- -k none
+
+checks:
+  # file-store.stream-depth 0 is unlimited: the whole body is stored
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        fileinfo.state: CLOSED
+        fileinfo.stored: true
+        fileinfo.size: 29933
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 6
