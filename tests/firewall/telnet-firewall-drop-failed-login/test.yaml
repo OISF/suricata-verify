@@ -1,0 +1,40 @@
+requires:
+  min-version: 9
+
+args:
+  - --simulate-ips
+  - -k none
+
+pcap: ../../telnet/telnet-03/telnet.pcap
+
+checks:
+  # the first login succeeds (packet 14) and is left alone: the drop
+  # rule needs the outcome, not just the result phase
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 6
+        pcap_cnt: 14
+  # the failed re-login drops the flow at its failure line, with the
+  # alert attached to the drop record
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 6
+        alert.action: blocked
+        pcap_cnt: 26
+        firewall.hook: telnet:login:response_result
+  - filter:
+      count: 1
+      match:
+        event_type: drop
+        drop.reason: firewall rules
+        alert.signature_id: 6
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
+        flow.action: drop

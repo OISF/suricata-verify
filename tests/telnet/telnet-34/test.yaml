@@ -1,0 +1,27 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+pcap: telnet.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.login: alice
+        telnet.auth_result: success
+  # the CR-terminated `id` and the CRLF-terminated shadow command:
+  # both are lines, both are commands
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "id"
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "cat /etc/shadow"

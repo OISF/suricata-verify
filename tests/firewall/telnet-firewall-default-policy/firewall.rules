@@ -1,0 +1,3 @@
+# scaffolding: the command line state is accepted, the drop comes from
+# the sub-state policy at response-complete
+accept:hook telnet:command:request_command any any -> any any (sid:1;)

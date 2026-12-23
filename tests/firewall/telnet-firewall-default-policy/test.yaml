@@ -1,0 +1,24 @@
+requires:
+  min-version: 9
+
+args:
+  - --simulate-ips
+  - -k none
+  - --set stream.reassembly.urgent.policy=oob
+
+pcap: ../../telnet/telnet-01/telnet.pcap
+
+checks:
+  # the command response spans complete one by one; the policy drops the
+  # flow at the first completed span, with no rule involved
+  - filter:
+      count: 1
+      match:
+        event_type: drop
+        drop.reason: firewall default app policy
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
+        flow.action: drop

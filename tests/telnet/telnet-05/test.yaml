@@ -1,0 +1,28 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+  - --set app-layer.protocols.telnet.max-tx=1
+
+pcap: telnet.pcap
+
+checks:
+  # max-tx counts open transactions and detection frees completed
+  # ones: the 4100-line pasted block allocates and logs every line
+  # with no overflow event, not even with max-tx set to 1 (this is
+  # the fix for the false alert on benign command bursts)
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 2246000
+  - filter:
+      count: 4101
+      match:
+        event_type: telnet
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet

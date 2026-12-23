@@ -1,0 +1,42 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+pcap: telnet.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        src_port: 48002
+        telnet.request[0]: "cat /etc/shadow"
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        src_port: 48003
+        telnet.request[0]: "cat /etc/shadow"
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        src_port: 48005
+        telnet.auth_result: failure
+  # the unsplit control (48001) logs the same command,
+  # and the split login failure control (48004) reads
+  # failure like its unsplit twin
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        src_port: 48001
+        telnet.request[0]: "cat /etc/shadow"
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        src_port: 48004
+        telnet.auth_result: failure

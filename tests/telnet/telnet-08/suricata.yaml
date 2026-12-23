@@ -1,0 +1,17 @@
+%YAML 1.1
+---
+
+outputs:
+  - eve-log:
+      enabled: yes
+      types:
+        - flow
+        - frame
+        - alert
+        - stats
+        - telnet
+app-layer:
+  protocols:
+    telnet:
+      enabled: yes
+      log-command-output: yes

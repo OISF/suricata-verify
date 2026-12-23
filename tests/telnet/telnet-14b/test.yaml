@@ -1,0 +1,42 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+pcap: telnet.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.app_layer.tx.telnet: 1
+  # the same exchange as telnet-14, sent one byte per segment: the login
+  # prompt is split at its colon, and the record must still carry the
+  # password prompt line
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.login: root
+        telnet.auth_result: success
+        telnet.password_redacted: true
+        telnet.request[0]: "root"
+        telnet.request[1]: "******"
+        telnet.response[0]: "login: "
+        telnet.response[1]: "Password: "
+        telnet.response[2]: "Last login: Mon Nov 17 10:00:00 2026"
+  # the login prompt, the password prompt and the result line each
+  # closed a data frame of their own
+  - filter:
+      count: 4
+      match:
+        event_type: frame
+        frame.type: data
+        frame.direction: toclient

@@ -1,0 +1,110 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+pcap: telnet.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - filter:
+      # the first login prompt is a message of its own; the re-login
+      # prompt rides on the command response frame
+      count: 1
+      match:
+        event_type: frame
+        app_proto: telnet
+        frame.type: data
+        frame.payload: bG9naW46IA==
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        app_proto: telnet
+        frame.type: data
+        frame.payload: TG9naW4gaW5jb3JyZWN0DQo=
+  - filter:
+      # post-auth, the command response is one streaming frame per
+      # command instead of one per message
+      count: 13
+      match:
+        event_type: frame
+        app_proto: telnet
+        frame.type: data
+  - filter:
+      count: 6
+      match:
+        event_type: frame
+        app_proto: telnet
+        frame.type: ctl
+  - filter:
+      # two login exchanges and the post-auth command between them
+      count: 1
+      match:
+        event_type: stats
+        stats.app_layer.tx.telnet: 3
+  # one eve record per completed login exchange and per command
+  - filter:
+      count: 3
+      match:
+        event_type: telnet
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.auth_result: success
+        telnet.login: root
+  # the command line between the exchanges; the server held WILL
+  # ECHO since before the login (character mode), so the line is not
+  # redacted; the span closes on the re-login prompt
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "ls"
+        telnet.request.__len: 1
+        telnet.response[0]: "total 0"
+        telnet.response[1]: "logout"
+        telnet.response[2]: "login: "
+        telnet.response_len: 24
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.auth_result: failure
+        telnet.login: bob
+  # the exchange lines: the client lines (login + redacted password)
+  # and the server lines (prompts and the result line); line ends
+  # stripped
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.auth_result: success
+        has-key:
+          - telnet.request
+          - telnet.response
+        telnet.password_redacted: true
+        telnet.request[0]: "root"
+        telnet.request[1]: "******"
+        telnet.request.__len: 2
+        telnet.response[0]: "login: "
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.auth_result: failure
+        telnet.password_redacted: true
+        telnet.request[0]: "bob"
+        telnet.request[1]: "******"
+        telnet.response[2]: "Login incorrect"

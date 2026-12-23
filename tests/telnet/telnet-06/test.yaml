@@ -1,0 +1,55 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+pcap: telnet.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
+  # one tx per password-only exchange
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.app_layer.tx.telnet: 2
+  # the password-only prompt starts no tx: two exchanges, no login field
+  - filter:
+      count: 2
+      match:
+        event_type: telnet
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.auth_result: failure
+  # the password line is redacted by default, like the mqtt/pgsql
+  # passwords convention
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.auth_result: failure
+        telnet.password_redacted: true
+        telnet.request[0]: "******"
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.auth_result: pending
+  # the password lines are never stored as the login name
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.login: WRONG-PASSWORD-1
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.login: RIGHT-PASSWORD-2

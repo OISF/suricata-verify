@@ -1,0 +1,40 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+  - --simulate-ips
+
+pcap: telnet.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.login: alice
+        telnet.auth_result: success
+  # the command after the split IAC SE terminator: the discard
+  # closed at the SE, it did not swallow the line
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "uname -a"
+  # the command after the big open slice: the discard stopped at its
+  # byte budget inside the slice, parsing resumed where it landed
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "ping -c1 host"
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.request[0]: "AAAA"
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet

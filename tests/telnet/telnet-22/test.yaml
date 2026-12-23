@@ -1,0 +1,60 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+pcap: telnet.pcap
+
+checks:
+  # the sudo-style prompt is not the exact `password:` shape but it
+  # asks for a password: the answer is redacted, never logged in
+  # clear
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.login: alice
+        telnet.auth_result: success
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "sudo cat /root/secret.txt"
+  - filter:
+      count: 2
+      match:
+        event_type: telnet
+        telnet.request[0]: "******"
+        telnet.password_redacted: true
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.request[0]: "sudopass"
+  # the localized prompt shape redacts the same way
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "sudo -u bob cat /root/other.txt"
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.request[0]: "geheimnisvoll"
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.request[1]: "geheimnisvoll"
+  - filter:
+      count: 0
+      match:
+        event_type: telnet
+        telnet.request[1]: "sudopass"
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet

@@ -1,0 +1,51 @@
+requires:
+  min-version: 9
+
+args:
+  - --simulate-ips
+  - -k none
+
+pcap: telnet-fail.pcap
+
+checks:
+  # the result phase opens on the failure line: packet 4, the password
+  # prompt, decides nothing
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        pcap_cnt: 4
+  - filter:
+      count: 0
+      match:
+        event_type: drop
+        pcap_cnt: 4
+  # the failed exchange is dropped at its result line, alert attached
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 32
+        alert.action: blocked
+        pcap_cnt: 8
+        firewall.hook: telnet:login:response_result
+  - filter:
+      count: 1
+      match:
+        event_type: drop
+        pcap_cnt: 8
+        drop.reason: firewall rules
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        pcap_cnt: 8
+        telnet.auth_result: failure
+        telnet.password_redacted: true
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
+        flow.action: drop
+        flow.alerted: true
