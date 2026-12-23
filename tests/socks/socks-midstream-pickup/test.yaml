@@ -1,0 +1,38 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9.0.0
+  # the parser is not in main yet, so these are skipped there
+  script:
+    - src/suricata --list-app-layer-protos 2>/dev/null | grep -qx socks
+
+pcap: socks-midstream-pickup.pcap
+
+args:
+  - --set
+  - stream.midstream=yes
+
+checks:
+  # picked up at a CONNECT, so the parser must not assume a greeting came first
+  - filter:
+      count: 1
+      match:
+        event_type: socks
+        socks.connect.domain: www.example.com
+        socks.connect.port: 80
+        socks.connect.response: 0
+  - filter:
+      count: 1
+      match:
+        event_type: http
+        http.url: /index.html
+        http.status: 200
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: http
+        app_proto_orig: socks
+  - stats:
+      app_layer.error.socks.parser: 0

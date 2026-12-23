@@ -1,0 +1,38 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9.0.0
+  # the parser is not in main yet, so these are skipped there
+  script:
+    - src/suricata --list-app-layer-protos 2>/dev/null | grep -qx socks
+
+pcap: socks-udp-associate.pcap
+
+checks:
+  # the handshake is logged; the command is not followed, and that is not an
+  # error, since it is valid SOCKS5 that is simply not implemented
+  - filter:
+      count: 1
+      match:
+        event_type: socks
+        socks.auth_methods.request[0]: 0
+        socks.auth_methods.response: 0
+  # the completed greeting is followed by a carrier for the anomaly
+  - filter:
+      count: 2
+      match:
+        event_type: socks
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.app_proto: socks
+        anomaly.event: unsupported_method
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - stats:
+      app_layer.error.socks.parser: 0

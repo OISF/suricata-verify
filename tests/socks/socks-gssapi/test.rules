@@ -1,0 +1,1 @@
+alert socks any any -> any any (flow:to_server; app-layer-event:socks.unsupported_method; sid:1; rev:1;)

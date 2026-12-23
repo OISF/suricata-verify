@@ -1,0 +1,31 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9.0.0
+  # the parser is not in main yet, so these are skipped there
+  script:
+    - src/suricata --list-app-layer-protos 2>/dev/null | grep -qx socks
+
+pcap: socks-refused.pcap
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: socks
+        socks.auth_methods.request[0]: 0
+        socks.auth_methods.response: 0
+  - filter:
+      count: 1
+      match:
+        event_type: socks
+        socks.connect.ipv4: 203.0.113.9
+        socks.connect.port: 443
+        socks.connect.response: 5
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: socks
+  - stats:
+      app_layer.error.socks.parser: 0

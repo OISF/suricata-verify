@@ -1,0 +1,37 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9.0.0
+  # the parser is not in main yet, so these are skipped there
+  script:
+    - src/suricata --list-app-layer-protos 2>/dev/null | grep -qx socks
+
+pcap: socks-zeek-churn-nocoalesce.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: "socks"
+        socks.auth_methods.request[0]: 0
+        socks.auth_methods.response: 0
+  - filter:
+      count: 1
+      match:
+        event_type: "socks"
+        socks.connect.domain: "www.google.com"
+        socks.connect.port: 443
+        socks.connect.response: 0
+  - filter:
+      count: 2
+      match:
+        event_type: socks
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: tls
+        app_proto_orig: socks
+  - stats:
+      app_layer.error.socks.parser: 0

@@ -1,0 +1,1 @@
+alert tcp any any -> any any (flow:to_server,established; content:"GET /index.html"; sid:1; rev:1;)

@@ -1,0 +1,45 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9.0.0
+  # the parser is not in main yet, so these are skipped there
+  script:
+    - src/suricata --list-app-layer-protos 2>/dev/null | grep -qx socks
+
+pcap: socks-grant-coalesced-server-next.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: "socks"
+        socks.auth_methods.request[0]: 0
+        socks.auth_methods.response: 0
+  - filter:
+      count: 1
+      match:
+        event_type: "socks"
+        socks.connect.ipv4: "10.0.0.22"
+        socks.connect.port: 22
+        socks.connect.response: 0
+  # both banners of the tunnelled exchange, including the one the grant
+  # carried in its own segment, and delivered while the flow ran: without
+  # the fix the bytes reached the SSH parser only at the end-of-session
+  # flush, which logs them with pkt_src "stream (flow timeout)" instead
+  # of the packet they arrived in
+  - filter:
+      count: 1
+      match:
+        event_type: ssh
+        ssh.client.software_version: "coalesced.cli"
+        ssh.server.software_version: "coalesced.srv"
+        pkt_src: "wire/pcap"
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: ssh
+        app_proto_orig: socks
+  - stats:
+      app_layer.error.socks.parser: 0

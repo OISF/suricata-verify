@@ -1,0 +1,32 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9.0.0
+  # the parser is not in main yet, so these are skipped there
+  script:
+    - src/suricata --list-app-layer-protos 2>/dev/null | grep -qx socks
+
+pcap: socks-zeek-nested-depth.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: socks
+        socks.auth_methods.request[0]: 0
+        socks.auth_methods.response: 0
+  - filter:
+      count: 1
+      match:
+        event_type: socks
+        socks.connect.ipv4: "127.0.0.1"
+        socks.connect.port: 80
+        socks.connect.response: 0
+  # first pair only, see README; app_proto is deliberately not pinned here
+  - filter:
+      count: 2
+      match:
+        event_type: socks
+  - stats:
+      app_layer.error.socks.parser: 0

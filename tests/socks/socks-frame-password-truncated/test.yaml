@@ -1,0 +1,24 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9.0.0
+  script:
+    - src/suricata --list-app-layer-protos 2>/dev/null | grep -qx socks
+
+pcap: socks-frame-password-truncated.pcap
+checks:
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  # The incomplete authentication PDU never gets a frame of its own.
+  - filter:
+      count: 0
+      match:
+        event_type: frame
+        frame.type: pdu
+        frame.tx_id: 1
+  - stats:
+      app_layer.error.socks.parser: 0

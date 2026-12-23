@@ -1,0 +1,175 @@
+Third-party material in this repository
+=======================================
+
+Some captures under `tests/socks/` are copied, in part or in full, from the Zeek
+project's test-suite trace library. They are redistributed under the terms of
+Zeek's licence, reproduced verbatim below, as required by BSD-3-Clause condition 1
+for source-form redistribution. Zeek's copyright, conditions and disclaimer are
+retained here; `LICENSE.txt` in this repository is Suricata-Verify's own MIT-style
+licence and does not cover these files.
+
+Upstream source for all of them:
+
+    repository: https://github.com/zeek/zeek
+    commit:     d57e0fed9d4543749da41ac668a11fb8c34ac4f5
+    directory:  testing/btest/Traces/
+
+Origin check: Zeek's `testing/btest/Traces/README` keeps a "Trace Index/Sources"
+section crediting third-party origins for some traces. None of the files listed
+below appear in that index, so they are treated as Zeek-origin with no further
+party to clear. The SOCKS traces have their generator scripts committed beside
+them upstream; those scripts are cited by path and are not vendored here.
+
+Manifest
+--------
+
+- `tests/socks/socks-v4/socks-v4.pcap`
+  upstream: `testing/btest/Traces/tunnels/socks.pcap` at commit `d57e0fed9`
+  sha256: `bf0467585e6bcecb8f18916d4109fcd226d44bb23fd68e502d73c5c1b546824c`
+  SPDX-License-Identifier: BSD-3-Clause
+  provenance: bytes verbatim from that trace
+- `tests/socks/socks-zeek-auth/socks-zeek-auth.pcap`
+  upstream: `testing/btest/Traces/socks-auth.pcap` at commit `d57e0fed9`
+  sha256: `6334b55d92a37a74b33af0ad3a92d9771fcc56b2046a157ab756bd4efe664ab2`
+  SPDX-License-Identifier: BSD-3-Clause
+  provenance: bytes verbatim from that trace
+- `tests/socks/socks-zeek-chosen-03/socks-zeek-chosen-03.pcap`
+  upstream: `testing/btest/Traces/socks-auth.pcap` at commit `d57e0fed9`
+  sha256: `3a71d1e33245b85eeaf36efb329bca4bb795625dfcffbb526bc7670d71da5a45`
+  SPDX-License-Identifier: BSD-3-Clause
+  provenance: `zeek-craft_socks.py` --patch-chosen <src> <dst> 03: the server's method-selection byte becomes 0x03 (IANA-assigned range, unassigned by any published RFC); exactly 2 bytes differ from the trace (that byte and the TCP checksum)
+- `tests/socks/socks-zeek-chosen-private/socks-zeek-chosen-private.pcap`
+  upstream: `testing/btest/Traces/socks-auth.pcap` at commit `d57e0fed9`
+  sha256: `63c9cf0a03e4bb24e95c4b15b96c04ee67e497b01c5661a1d59f1c9f4a121bec`
+  SPDX-License-Identifier: BSD-3-Clause
+  provenance: `zeek-craft_socks.py` --patch-chosen <src> <dst> fe: selection byte 0xFE, from the RFC 1928 "reserved for private methods" range 0x80-0xFE; synthetic, not observed on the wire (curl/libssh use 0x02 for username/password)
+- `tests/socks/socks-zeek-churn/socks-zeek-churn.pcap`
+  upstream: `testing/btest/Traces/socks-with-ssl.pcap` at commit `d57e0fed9`
+  sha256: `46bde90d09c97a86edd37fa177fe02a8ea406040008879cc47505075ee58afdf`
+  SPDX-License-Identifier: BSD-3-Clause
+  provenance: `zeek-craft_socks.py` --case churn <dst> <src> 32: greeting split 1+2, CONNECT split 6+15, grant coalesced with 200 B of tunnel, and one 32 B to-server chunk withheld and redelivered 8 chunks later (a real sequence hole, filled out of order); payload unchanged
+- `tests/socks/socks-zeek-churn-nocoalesce/socks-zeek-churn-nocoalesce.pcap`
+  upstream: `testing/btest/Traces/socks-with-ssl.pcap` at commit `d57e0fed9`
+  sha256: `5c15f492305de3eace53234dd14a3c8014ec8881c5296b25db262d0ec361408e`
+  SPDX-License-Identifier: BSD-3-Clause
+  provenance: `zeek-craft_socks.py` --case churn <dst> <src> 32 6 8 0: as socks-tls-churn but the grant owns its own segment - control for attributing a detection anomaly to the coalesced handover rather than to reassembly
+- `tests/socks/socks-zeek-handover-tc/socks-zeek-handover-tc.pcap`
+  upstream: `testing/btest/Traces/socks-with-ssl.pcap` at commit `d57e0fed9`
+  sha256: `e6808d2426f419804aee8bb31698195bd206e675fa210d04a1486e74c63304b3`
+  SPDX-License-Identifier: BSD-3-Clause
+  provenance: `zeek-craft_socks.py` --case handover-tc <dst> <src> 200: method selection + CONNECT reply + 200 B of tunnel data in one to-client segment; boundaries only
+- `tests/socks/socks-zeek-handover-tc-1b/socks-zeek-handover-tc-1b.pcap`
+  upstream: `testing/btest/Traces/socks-with-ssl.pcap` at commit `d57e0fed9`
+  sha256: `f2d19b17a1c4d4a54f5609df05003e598cb0b74ffb2e8f07c07f4dd1f5f02b00`
+  SPDX-License-Identifier: BSD-3-Clause
+  provenance: `zeek-craft_socks.py` --case handover-tc <dst> <src> 1: grant + exactly one tunnel byte; boundaries only
+- `tests/socks/socks-zeek-handover-ts/socks-zeek-handover-ts.pcap`
+  upstream: `testing/btest/Traces/socks-with-ssl.pcap` at commit `d57e0fed9`
+  sha256: `0ae44e7459f3058880f305c049338c109decf001eb0be40b9649971e66ac2c84`
+  SPDX-License-Identifier: BSD-3-Clause
+  provenance: `zeek-craft_socks.py` --case handover-ts <dst> <src> 200: greeting + CONNECT + 200 B of tunnel in one eager to-server write; boundaries only
+- `tests/socks/socks-zeek-handover-ts-1b/socks-zeek-handover-ts-1b.pcap`
+  upstream: `testing/btest/Traces/socks-with-ssl.pcap` at commit `d57e0fed9`
+  sha256: `65ba75fa1b1c8f732380b1dfd6ef4b51b0e8f0e07b892aa71543d179375bccb3`
+  SPDX-License-Identifier: BSD-3-Clause
+  provenance: `zeek-craft_socks.py` --case handover-ts <dst> <src> 1: complete CONNECT + one tunnel byte; boundaries only
+- `tests/socks/socks-zeek-ipv6-bound/socks-zeek-ipv6-bound.pcap`
+  upstream: `testing/btest/Traces/socks/socks5-ipv6.pcap` at commit `d57e0fed9`
+  sha256: `5db0db32f6d6bb5a4bfa65cf6a578e4727745c4db3eab4f20e6df15e15a41e3f`
+  SPDX-License-Identifier: BSD-3-Clause
+  provenance: bytes verbatim from that trace
+- `tests/socks/socks-zeek-ipv6-tls/socks-zeek-ipv6-tls.pcap`
+  upstream: `testing/btest/Traces/tls/tls1_1.pcap` at commit `d57e0fed9`
+  sha256: `474dd8aef3faf9b3e611b5ad8b30485a7485f28b5b50cb86e41b8ef0af20eb3e`
+  SPDX-License-Identifier: BSD-3-Clause
+  provenance: `zeek-craft_socks.py` --embed-tunnel <src> <dst> 6:2001:db8::1 443 400 8000: locally built ATYP=0x04 IPv6 CONNECT handshake carrying that TLS payload; only the bytes carried into the tunnel or relay leg are redistributed, the upstream file is not copied in full
+- `tests/socks/socks-zeek-nested-depth/socks-zeek-nested-depth.pcap`
+  upstream: `testing/btest/Traces/socks-nested-depth.pcap` at commit `d57e0fed9`
+  sha256: `cec398272da3213647dfbfed52b713e82c0eef1698b63d4befff945002d0e53e`
+  SPDX-License-Identifier: BSD-3-Clause
+  provenance: bytes verbatim from that trace
+- `tests/socks/socks-zeek-onebyte-tc/socks-zeek-onebyte-tc.pcap`
+  upstream: `testing/btest/Traces/socks-with-ssl.pcap` at commit `d57e0fed9`
+  sha256: `95d1746cc99f335bd31fb337c51f8cd1b76840b99012b74a797978b85ee21c55`
+  SPDX-License-Identifier: BSD-3-Clause
+  provenance: `zeek-craft_socks.py` --case onebyte-tc <dst> <src>: complete handshake, then selection + grant + ONE tunnel byte, then close; each direction is a prefix of the trace
+- `tests/socks/socks-zeek-onebyte-ts/socks-zeek-onebyte-ts.pcap`
+  upstream: `testing/btest/Traces/socks-with-ssl.pcap` at commit `d57e0fed9`
+  sha256: `e608cd2af95620e5182d22720144b16d05b1fc6681d73ff2111687b34d9987b3`
+  SPDX-License-Identifier: BSD-3-Clause
+  provenance: `zeek-craft_socks.py` --case onebyte-ts <dst> <src>: mirror of onebyte-tc on the to-server side; each direction is a prefix of the trace
+- `tests/socks/socks-zeek-port/socks-zeek-port.pcap`
+  upstream: `testing/btest/Traces/socks-auth-10080.pcap` at commit `d57e0fed9`
+  sha256: `eb47993fd4cafc3f28914fb0de9745c2abf98867e666de177241424aacb70a88`
+  SPDX-License-Identifier: BSD-3-Clause
+  provenance: bytes verbatim from that trace
+- `tests/socks/socks-zeek-ssh-manyseg/socks-zeek-ssh-manyseg.pcap`
+  upstream: `testing/btest/Traces/ssh/ssh.pcap` at commit `d57e0fed9`
+  sha256: `05cec904d2f320c6416c5c7162a11ead1eaf9c26a297fc385b6c1989c9e08a96`
+  SPDX-License-Identifier: BSD-3-Clause
+  provenance: `zeek-craft_socks.py` --embed-tunnel <src> <dst> d:example.org 22 120 12000: locally built DOMAIN CONNECT handshake carrying 5170 B of that SSH stream in 120 B segments; only the bytes carried into the tunnel or relay leg are redistributed, the upstream file is not copied in full
+- `tests/socks/socks-zeek-tls-manyseg/socks-zeek-tls-manyseg.pcap`
+  upstream: `testing/btest/Traces/socks-with-ssl.pcap` at commit `d57e0fed9`
+  sha256: `515c22781f5517199a1e75a646ef56d3b41129c74802d98d2b50619d9c00ac99`
+  SPDX-License-Identifier: BSD-3-Clause
+  provenance: `zeek-craft_socks.py` --rechunk <src> <dst> 64: tunnel re-segmented to <=64 B; both directions reassemble byte-identical to the trace
+- `tests/socks/socks-zeek-udp-associate/socks-zeek-udp-associate.pcap`
+  upstream: `testing/btest/Traces/dns/dns-binds.pcap` at commit `d57e0fed9`
+  sha256: `4eb6b3487f8852d8efaa364973bd8fa4597494ffcceeb7f1041053d479bbf88e`
+  SPDX-License-Identifier: BSD-3-Clause
+  provenance: `zeek-craft_socks.py` --case udp-associate <dst> <dns-src>: SOCKS handshake is locally built; relay-leg UDP payload is that trace's DNS query and response inside RFC 1928 section 7 UDP-request headers; target 8.8.8.8:53
+- `tests/socks/socks-zeek-udp-associate-frag/socks-zeek-udp-associate-frag.pcap`
+  upstream: `testing/btest/Traces/dns/dns-binds.pcap` at commit `d57e0fed9`
+  sha256: `a1fccf89eb90a382847d3a7b8f7f9c8eababfdc138309a960c457a0c606ac9d6`
+  SPDX-License-Identifier: BSD-3-Clause
+  provenance: `zeek-craft_socks.py` --case udp-associate-frag <dst> <dns-src>: as udp-associate, one 1600 B datagram carried as FRAG=0 (910 B) then FRAG=1 (710 B); SOCKS handshake is locally built
+- `tests/socks/socks-zeek-with-ssl/socks-zeek-with-ssl.pcap`
+  upstream: `testing/btest/Traces/socks-with-ssl.pcap` at commit `d57e0fed9`
+  sha256: `e725717961016eb5cea73c2e0ad2307edc0c18d9026cec067a05aa16f89278ac`
+  SPDX-License-Identifier: BSD-3-Clause
+  provenance: bytes verbatim from that trace
+
+
+Zeek licence, reproduced verbatim
+-----------------------------
+
+Applies to the files listed above. Upstream licence text follows verbatim from
+`zeek/zeek@d57e0fed9:COPYING`, so a reader can check it against the source rather
+than against this file.
+
+```
+Copyright (c) 1995-now, The Regents of the University of California
+through the Lawrence Berkeley National Laboratory and the
+International Computer Science Institute. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+(1) Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+
+(2) Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in the
+    documentation and/or other materials provided with the distribution.
+
+(3) Neither the name of the University of California, Lawrence Berkeley
+    National Laboratory, U.S. Dept. of Energy, International Computer
+    Science Institute, nor the names of contributors may be used to endorse
+    or promote products derived from this software without specific prior
+    written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+Note that some files in the distribution may carry their own copyright
+notices.
+```

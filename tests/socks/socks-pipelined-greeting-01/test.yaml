@@ -1,0 +1,43 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9.0.0
+  script:
+    - src/suricata --list-app-layer-protos 2>/dev/null | grep -qx socks
+
+pcap: socks-pipelined-greeting-01.pcap
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: socks
+        socks.auth_methods.request[0]: 0
+        socks.auth_methods.request[1]: 1
+        socks.auth_methods.response: 0
+  - filter:
+      count: 1
+      match:
+        event_type: socks
+        socks.connect.domain: example.org
+        socks.connect.port: 80
+        socks.connect.response: 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: unsupported_method
+  - filter:
+      count: 1
+      match:
+        event_type: http
+        http.url: /index.html
+        http.status: 200
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: http
+        app_proto_orig: socks
+  - stats:
+      app_layer.error.socks.parser: 0

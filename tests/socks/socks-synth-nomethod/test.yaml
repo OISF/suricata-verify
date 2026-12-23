@@ -1,0 +1,26 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9.0.0
+  # the parser is not in main yet, so these are skipped there
+  script:
+    - src/suricata --list-app-layer-protos 2>/dev/null | grep -qx socks
+
+pcap: socks-synth-nomethod.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: socks
+        socks.auth_methods.request[0]: 1
+        socks.auth_methods.response: 255
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        anomaly.app_proto: socks
+        anomaly.event: unsupported_method
+  - stats:
+      app_layer.error.socks.parser: 0

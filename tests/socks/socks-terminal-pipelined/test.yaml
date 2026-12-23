@@ -1,0 +1,33 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9.0.0
+  script:
+    - src/suricata --list-app-layer-protos 2>/dev/null | grep -qx socks
+
+pcap: socks-terminal-pipelined.pcap
+checks:
+  # Both requests were admitted before the terminal method reply.
+  - filter:
+      count: 2
+      match:
+        event_type: socks
+  - filter:
+      count: 1
+      match:
+        event_type: socks
+        socks.auth_methods.request[0]: 0
+        socks.auth_methods.request[1]: 2
+        socks.auth_methods.response: 3
+  # The pipelined login is closed too, without inventing a reply for it.
+  - filter:
+      count: 1
+      match:
+        event_type: socks
+        pcap_cnt: 6
+        socks.auth_userpass.user: user
+        socks.auth_userpass.password_redacted: true
+        not-has-key: socks.auth_userpass.response
+  - stats:
+      app_layer.error.socks.parser: 0
