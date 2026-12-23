@@ -1,0 +1,60 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+pcap: telnet.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
+        src_port: 40001
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: telnet
+        src_port: 40002
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        src_port: 40002
+        telnet.request[0]: "cat x"
+  - filter:
+      count: 1
+      match:
+        event_type: frame
+        app_proto: telnet
+        src_port: 40002
+        frame.type: data
+        frame.direction: toserver
+        frame.payload: "Y2F0IHgNCg=="
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40001
+        alert.signature_id: 2
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40002
+        alert.signature_id: 2
+  # the command response frame spans the splits: 34 bytes of it,
+  # whole lines or cut at bare CRs, byte for byte identical
+  - filter:
+      count: 2
+      match:
+        event_type: frame
+        app_proto: telnet
+        src_port: 23
+        frame.type: data
+        frame.direction: toclient
+        frame.length: 34
+        frame.payload: "bGluZSBvbmUNCmxpbmUgdHdvDQpsaW5lIHRocmVlDQokIA=="

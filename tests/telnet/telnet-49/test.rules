@@ -1,0 +1,2 @@
+alert telnet any any -> any any (msg:"line"; frame:data; content:"line two|0d 0a|"; endswith; sid:1;)
+alert telnet any any -> any any (msg:"command"; frame:data; content:"cat x|0d 0a|"; endswith; sid:2;)
