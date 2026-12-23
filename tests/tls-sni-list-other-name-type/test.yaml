@@ -1,0 +1,85 @@
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - -k none
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 40001
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        src_port: 40001
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        src_port: 40002
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 40002
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        dest_port: 40001
+        anomaly.event: INVALID_SNI_TYPE
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        dest_port: 40002
+        anomaly.event: INVALID_SNI_LENGTH
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        src_port: 40003
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 40003
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        dest_port: 40003
+        anomaly.event: INVALID_SNI_TYPE
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        src_port: 40004
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 40004
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        dest_port: 40004
+        anomaly.event: HANDSHAKE_INVALID_LENGTH
+  - filter:
+      count: 4
+      match:
+        event_type: anomaly
