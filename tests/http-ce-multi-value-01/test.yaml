@@ -1,0 +1,64 @@
+requires:
+  min-version: 9
+
+args:
+- -k none
+
+checks:
+  # "gzip, br": the body is decoded like a client does
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        dest_port: 40001
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        dest_port: 40001
+  # "identity, br": the body is decoded like a client does
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        dest_port: 40002
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        dest_port: 40002
+  # "gzip, zstd": the body is decoded like a client does
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        dest_port: 40003
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        dest_port: 40003
+  # "gzip, gzip", the control: the body is decoded like a client does
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        dest_port: 40004
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        dest_port: 40004
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        anomaly.event: ABNORMAL_CE_HEADER
