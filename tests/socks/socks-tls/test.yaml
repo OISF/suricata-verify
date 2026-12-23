@@ -1,0 +1,58 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9.0.0
+  # the parser is not in main yet, so these are skipped there
+  script:
+    - src/suricata --list-app-layer-protos 2>/dev/null | grep -qx socks
+
+pcap: socks-tls.pcap
+
+# loopback capture with invalid checksums
+args:
+  - -k none
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: socks
+        socks.auth_methods.request[0]: 0
+        socks.auth_methods.request[1]: 1
+        socks.auth_methods.request[2]: 2
+        socks.auth_methods.response: 2
+  - filter:
+      count: 1
+      match:
+        event_type: socks
+        socks.auth_userpass.user: proxyuser
+        socks.auth_userpass.password_redacted: true
+        socks.auth_userpass.response: 0
+  # passwords are off by default, so the credential must not be in the log
+  - filter:
+      count: 0
+      match:
+        event_type: socks
+        socks.auth_userpass.pass: securepassword
+  - filter:
+      count: 1
+      match:
+        event_type: socks
+        socks.connect.ipv4: 35.212.0.44
+        socks.connect.port: 443
+        socks.connect.response: 0
+  # the tunnel is handed over to protocol detection
+  - filter:
+      count: 1
+      match:
+        event_type: tls
+        tls.sni: suricata.io
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: tls
+        app_proto_orig: socks
+  - stats:
+      app_layer.error.socks.parser: 0

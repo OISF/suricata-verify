@@ -1,0 +1,25 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9.0.0
+  # the parser is not in main yet, so these are skipped there
+  script:
+    - src/suricata --list-app-layer-protos 2>/dev/null | grep -qx socks
+
+pcap: socks-greeting-no-reply.pcap
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: socks
+        socks.auth_methods.request[0]: 0
+  # the server never answers, so the response field is absent, not just zero
+  - filter:
+      count: 1
+      match:
+        event_type: socks
+        socks.auth_methods.request[0]: 0
+        not-has-key: socks.auth_methods.response
+  - stats:
+      app_layer.error.socks.parser: 0

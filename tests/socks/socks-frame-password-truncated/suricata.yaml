@@ -1,0 +1,19 @@
+%YAML 1.1
+---
+
+outputs:
+  - eve-log:
+      enabled: yes
+      types:
+        - stats:
+        - alert:
+        - flow:
+        - frame:
+            enabled: yes
+        - socks:
+            passwords: no
+
+app-layer:
+  protocols:
+    socks:
+      enabled: yes

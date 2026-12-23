@@ -1,0 +1,28 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9.0.0
+  script:
+    - src/suricata --list-app-layer-protos 2>/dev/null | grep -qx socks
+
+pcap: ../socks-userpass/socks-userpass.pcap
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        tx_id: 1
+        frame.payload_printable: "..jo."
+        frame.payload_printable.__len: 5
+        socks.auth_userpass.password_redacted: true
+        socks.auth_userpass.user: jo
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        frame.payload_printable: s3cret
+  - stats:
+      app_layer.error.socks.parser: 0

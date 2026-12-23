@@ -1,0 +1,39 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9.0.0
+  # the parser is not in main yet, so these are skipped there
+  script:
+    - src/suricata --list-app-layer-protos 2>/dev/null | grep -qx socks
+
+pcap: socks-zeek-ipv6-bound.pcap
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: socks
+        socks.auth_methods.request[0]: 0
+        socks.auth_methods.response: 0
+  # the reply's bound address uses ATYP 4 as well, so a 16-byte address has to be
+  # stepped over before the port
+  - filter:
+      count: 1
+      match:
+        event_type: socks
+        socks.connect.ipv6: "1111:2222:3333:4444:5555:6666:7777:8888"
+        socks.connect.port: 80
+        socks.connect.response: 0
+  - filter:
+      count: 2
+      match:
+        event_type: socks
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: failed
+        app_proto_orig: socks
+  - stats:
+      app_layer.error.socks.parser: 0

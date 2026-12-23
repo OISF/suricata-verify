@@ -1,0 +1,1 @@
+alert socks any any -> any any (flow:to_server; app-layer-event:socks.request_not_found; sid:1; rev:1;)

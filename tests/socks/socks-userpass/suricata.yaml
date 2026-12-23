@@ -1,0 +1,20 @@
+%YAML 1.1
+---
+
+# only the SOCKS records matter here, so a minimal config
+
+outputs:
+  - eve-log:
+      enabled: yes
+      types:
+        # the stats check pins the parser error counter
+        - stats:
+        - flow
+        - socks:
+            # the point of this test: credentials on the wire are logged
+            passwords: yes
+
+app-layer:
+  protocols:
+    socks:
+      enabled: yes

@@ -1,0 +1,58 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9.0.0
+  # the parser is not in main yet, so these are skipped there
+  script:
+    - src/suricata --list-app-layer-protos 2>/dev/null | grep -qx socks
+
+pcap: socks-offport-http.pcap
+
+# the proxy in this capture is not on the default port
+args:
+  - --set
+  - app-layer.protocols.socks.detection-ports.dp=9200
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: socks
+        socks.auth_methods.request[0]: 0
+        socks.auth_methods.response: 0
+  - filter:
+      count: 1
+      match:
+        event_type: socks
+        socks.connect.domain: "example.net"
+        socks.connect.port: 80
+        socks.connect.response: 0
+  # http.* keyword rules match through the tunnel (requirement 1 of #4965)
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  # the tunnel is handed over to protocol detection
+  - filter:
+      count: 1
+      match:
+        event_type: http
+        http.hostname: "example.net"
+        http.url: "/submit"
+        http.http_method: "POST"
+        http.status: 200
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: http
+        app_proto_orig: socks
+  - stats:
+      app_layer.error.socks.parser: 0

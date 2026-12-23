@@ -1,0 +1,49 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9.0.0
+  # the parser is not in main yet, so these are skipped there
+  script:
+    - src/suricata --list-app-layer-protos 2>/dev/null | grep -qx socks
+
+pcap: socks-split.pcap
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: socks
+        socks.auth_methods.request[0]: 0
+        socks.auth_methods.response: 0
+  - filter:
+      count: 1
+      match:
+        event_type: socks
+        socks.connect.domain: example.org
+        socks.connect.port: 80
+        socks.connect.response: 0
+  # the tunnel is handed over to protocol detection
+  - filter:
+      count: 1
+      match:
+        event_type: http
+        http.url: /index.html
+        http.status: 200
+  # one frame per PDU, whatever the segment boundaries are
+  - filter:
+      count: 2
+      match:
+        event_type: frame
+        frame.type: pdu
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: flow
+        app_proto: http
+  - stats:
+      app_layer.error.socks.parser: 0

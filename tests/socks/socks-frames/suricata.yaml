@@ -1,0 +1,23 @@
+%YAML 1.1
+---
+
+outputs:
+  - eve-log:
+      enabled: yes
+      types:
+        # the stats check pins the parser error counter
+        - stats:
+        - alert
+        - flow
+        # app layer frames
+        - frame:
+            enabled: yes
+        - http:
+            extended: yes
+        - socks
+
+app-layer:
+  protocols:
+    socks:
+      detection-ports:
+        dp: 9200
