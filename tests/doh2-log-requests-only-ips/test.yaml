@@ -1,0 +1,32 @@
+requires:
+  min-version: 9
+
+pcap: ../dns-over-http2/dns_over_https.pcap
+
+args:
+  - -k none
+  - --simulate-ips
+
+checks:
+  # each query logged once, though the stream is logged with its response
+  - filter:
+      count: 4
+      match:
+        event_type: dns
+        dns.type: request
+  - filter:
+      count: 2
+      match:
+        event_type: dns
+        dns.type: request
+        dns.queries[0].rrname: www.gstatic.com
+  - filter:
+      count: 2
+      match:
+        event_type: dns
+        dns.type: request
+        dns.queries[0].rrname: nav-edge.smartscreen.microsoft.com
+  - filter:
+      count: 4
+      match:
+        event_type: dns
