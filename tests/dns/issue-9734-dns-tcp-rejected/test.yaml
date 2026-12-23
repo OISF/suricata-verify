@@ -4,13 +4,13 @@ requires:
 checks:
   # All connections are identified as DNS before the intervening messages.
   - filter:
-      count: 5
+      count: 6
       match:
         event_type: dns
         dns.type: request
         dns.queries[0].rrname: before.example
   - filter:
-      count: 5
+      count: 6
       match:
         event_type: dns
         dns.type: response
@@ -18,19 +18,19 @@ checks:
 
   # Log all follow-up lookups and no extra DNS records.
   - filter:
-      count: 5
+      count: 6
       match:
         event_type: dns
         dns.type: request
         dns.queries[0].rrname: after.example
   - filter:
-      count: 5
+      count: 6
       match:
         event_type: dns
         dns.type: response
         dns.answers[0].rrname: after.example
   - filter:
-      count: 20
+      count: 24
       match:
         event_type: dns
 
@@ -95,8 +95,21 @@ checks:
         event_type: alert
         alert.signature_id: 2
         dest_port: 40004
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 40005
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        dest_port: 40005
 
-  # Separate DSO transactions retain the opcode and carry their own event.
+  # Malformed DSO messages get their own transactions, with the opcode and
+  # the event.
   # In IDS mode anomalies are logged on the ACK from the peer.
   - filter:
       count: 1
@@ -104,7 +117,7 @@ checks:
         event_type: anomaly
         anomaly.app_proto: dns
         anomaly.event: malformed_data
-        dest_port: 40001
+        dest_port: 40005
         tx_id: 2
   - filter:
       count: 1
@@ -112,7 +125,7 @@ checks:
         event_type: anomaly
         anomaly.app_proto: dns
         anomaly.event: malformed_data
-        src_port: 40001
+        src_port: 40005
         tx_id: 3
   - filter:
       count: 1
@@ -129,23 +142,36 @@ checks:
         direction: to_client
         tx_id: 3
 
-  # Only the cookie-only query is required to raise an event.
+  # Valid DSO messages get their own transactions with the opcode, but no event.
   - filter:
       count: 1
       match:
-        event_type: anomaly
-        anomaly.app_proto: dns
-        anomaly.event: malformed_data
-        dest_port: 40002
+        event_type: alert
+        alert.signature_id: 9
+        direction: to_server
+        src_port: 40001
         tx_id: 2
   - filter:
       count: 1
       match:
         event_type: alert
+        alert.signature_id: 9
+        direction: to_client
+        dest_port: 40001
+        tx_id: 3
+
+  # The same goes for the cookie-only query.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
         alert.signature_id: 5
-        direction: to_server
-        src_port: 40002
-        tx_id: 2
+
+  # No other anomalies: 2 on 40005, 1 on 40003 and 1 on 40004.
+  - filter:
+      count: 4
+      match:
+        event_type: anomaly
 
   # A response presented to the request parser gets its own not_request event.
   - filter:

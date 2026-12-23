@@ -17,12 +17,12 @@ def lookup(msg_id, name):
     yield bytes(DNS(id=msg_id, qr=1, ra=1, qd=question, an=answer))
 
 
-def keepalive():
+def keepalive(length=None):
     # RFC 8490: DSO opcode, empty DNS sections, primary Keepalive TLV.
     # Inactivity timeout and keepalive interval are in milliseconds.
     tlv = pack("!HHII", 1, 8, 120000, 30000)
     for qr in (0, 1):
-        yield bytes(DNS(id=2, opcode=6, qr=qr, rd=0, qd=[])) + tlv
+        yield bytes(DNS(id=2, opcode=6, qr=qr, rd=0, qd=[])) + tlv[:length]
 
 
 def cookie_only():
@@ -77,6 +77,8 @@ _, response = lookup(2, "response.example")
 packets += session(40003, (response, None))
 # A message too short for a DNS header, in the same segment as a valid query.
 packets += session(40004, trailer=frame(b"\0\0\0"))
+# DSO messages with a TLV that is longer than the message.
+packets += session(40005, keepalive(length=8))
 for i, packet in enumerate(packets):
     packet.time = 1700000000 + i / 1000
 wrpcap(str(Path(__file__).with_name("input.pcap")), packets)

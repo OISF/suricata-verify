@@ -6,3 +6,4 @@ alert dns any any -> any any (msg:"DNS rejected standard query"; flow:to_server;
 alert dns any any -> any any (msg:"DNS not a request"; flow:to_server; app-layer-event:dns.not_request; sid:6; rev:1;)
 alert dns any any -> any any (msg:"DNS event on a valid query"; flow:to_server; dns.query; content:"after.example"; app-layer-event:dns.malformed_data; sid:7; rev:1;)
 alert dns any any -> any any (msg:"DNS malformed data"; flow:to_server; app-layer-event:dns.malformed_data; sid:8; rev:1;)
+alert dns any any -> any any (msg:"DNS DSO message"; dns.opcode:6; sid:9; rev:1;)
