@@ -1,0 +1,1 @@
+alert ip any any -> any any (msg:"cidr admin"; ip.src; dataset:isset,admin-cidr,type cidr,load preload.lst; sid:1;)

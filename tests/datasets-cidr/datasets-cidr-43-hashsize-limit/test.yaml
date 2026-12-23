@@ -1,0 +1,20 @@
+requires:
+  min-version: 9
+  pcap: false
+
+# A cidr set has no hash table, so the hashsize limits do not apply to it.
+# The ipv4 rule shows that the limits are in effect.
+exit-code: 1
+
+args:
+  - --engine-analysis
+  - --set datasets.limits.single-hashsize=1024
+  - --set datasets.limits.total-hashsizes=1024
+
+checks:
+  - shell:
+      args: grep -c "1 rule files processed. 1 rules successfully loaded, 1 rules failed" suricata.log
+      expect: 1
+  - shell:
+      args: grep -c "in dataset 'v4' exceeds configured 'single-hashsize' limit" suricata.log
+      expect: 1

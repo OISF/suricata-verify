@@ -1,0 +1,1 @@
+alert http any any -> any any (msg:"CIDR on http.host"; http.host; dataset:isset,my-cidr,type cidr,load cidr.lst; sid:1;)

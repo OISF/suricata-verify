@@ -1,0 +1,81 @@
+requires:
+  min-version: 9
+  pcap: false
+
+# Three IPv4 and three IPv6 ranges with the same prefix length are
+# loaded. Removing one must not affect the other two.
+unix-commands:
+  # remove the first one: the other two still match
+  - "dataset-remove neigh cidr 10.0.0.0/24"
+  - "dataset-lookup neigh cidr 10.0.0.5"
+  - "dataset-lookup neigh cidr 10.0.1.5"
+  - "dataset-lookup neigh cidr 10.0.2.5"
+  # add it back
+  - "dataset-add neigh cidr 10.0.0.0/24"
+  - "dataset-lookup neigh cidr 10.0.0.5"
+  # remove the middle one: the other two still match
+  - "dataset-remove neigh cidr 10.0.1.0/24"
+  - "dataset-lookup neigh cidr 10.0.0.5"
+  - "dataset-lookup neigh cidr 10.0.1.5"
+  - "dataset-lookup neigh cidr 10.0.2.5"
+  # add it back
+  - "dataset-add neigh cidr 10.0.1.0/24"
+  - "dataset-lookup neigh cidr 10.0.1.5"
+  # remove the last one: the other two still match
+  - "dataset-remove neigh cidr 10.0.2.0/24"
+  - "dataset-lookup neigh cidr 10.0.0.5"
+  - "dataset-lookup neigh cidr 10.0.1.5"
+  - "dataset-lookup neigh cidr 10.0.2.5"
+  # add it back
+  - "dataset-add neigh cidr 10.0.2.0/24"
+  - "dataset-lookup neigh cidr 10.0.2.5"
+  # remove the first one: the other two still match
+  - "dataset-remove neigh cidr 2001:db8::/48"
+  - "dataset-lookup neigh cidr 2001:db8::5"
+  - "dataset-lookup neigh cidr 2001:db8:1::5"
+  - "dataset-lookup neigh cidr 2001:db8:2::5"
+  # add it back
+  - "dataset-add neigh cidr 2001:db8::/48"
+  - "dataset-lookup neigh cidr 2001:db8::5"
+  # remove the middle one: the other two still match
+  - "dataset-remove neigh cidr 2001:db8:1::/48"
+  - "dataset-lookup neigh cidr 2001:db8::5"
+  - "dataset-lookup neigh cidr 2001:db8:1::5"
+  - "dataset-lookup neigh cidr 2001:db8:2::5"
+  # add it back
+  - "dataset-add neigh cidr 2001:db8:1::/48"
+  - "dataset-lookup neigh cidr 2001:db8:1::5"
+  # remove the last one: the other two still match
+  - "dataset-remove neigh cidr 2001:db8:2::/48"
+  - "dataset-lookup neigh cidr 2001:db8::5"
+  - "dataset-lookup neigh cidr 2001:db8:1::5"
+  - "dataset-lookup neigh cidr 2001:db8:2::5"
+  # add it back
+  - "dataset-add neigh cidr 2001:db8:2::/48"
+  - "dataset-lookup neigh cidr 2001:db8:2::5"
+
+checks:
+  - filter:
+      filename: sc.json
+      count: 6
+      match:
+        message: "data removed"
+  - filter:
+      filename: sc.json
+      count: 6
+      match:
+        message: "item not found in set"
+  - filter:
+      filename: sc.json
+      count: 18
+      match:
+        message: "item found in set"
+  - filter:
+      filename: sc.json
+      count: 6
+      match:
+        message: "data added"
+  # the replies, in order
+  - shell:
+      args: jq -r .message sc.json | diff - ${TEST_DIR}/expected.txt && echo same
+      expect: same

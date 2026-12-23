@@ -1,0 +1,2 @@
+alert ip any any -> any any (msg:"typed isset"; ip.src; dataset:isset,s,type cidr,load cidr.lst; sid:1;)
+alert ip any any -> any any (msg:"untyped datarep on cidr set"; ip.src; datarep:s,>,10; sid:2;)

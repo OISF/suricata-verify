@@ -1,0 +1,66 @@
+requires:
+  min-version: 9
+  pcap: false
+
+# dataset-clear empties both address families, and the set can be used
+# again afterwards.
+unix-commands:
+  - "dataset-lookup clr cidr 10.0.0.5"
+  - "dataset-lookup clr cidr 2001:db8::5"
+  - "dataset-clear clr cidr"
+  - "dataset-lookup clr cidr 10.0.0.5"
+  - "dataset-lookup clr cidr 2001:db8::5"
+  - "dataset-clear clr cidr"
+  # the memcap holds two IPv4 entries or one IPv6 entry; clear made room
+  - "dataset-add clr cidr 10.0.0.0/24"
+  - "dataset-add clr cidr 10.0.1.0/24"
+  - "dataset-add clr cidr 10.0.2.0/24"
+  - "dataset-add clr cidr 2001:db8::/48"
+  - "dataset-lookup clr cidr 10.0.0.5"
+  - "dataset-lookup clr cidr 2001:db8::5"
+  # remove every entry, then add one again
+  - "dataset-remove clr cidr 10.0.0.0/24"
+  - "dataset-remove clr cidr 10.0.1.0/24"
+  - "dataset-remove clr cidr 2001:db8::/48"
+  - "dataset-lookup clr cidr 10.0.0.5"
+  - "dataset-lookup clr cidr 2001:db8::5"
+  - "dataset-add clr cidr 10.0.0.0/24"
+  - "dataset-add clr cidr 2001:db8::/48"
+  - "dataset-lookup clr cidr 10.0.0.5"
+  - "dataset-lookup clr cidr 2001:db8::5"
+
+checks:
+  - filter:
+      filename: sc.json
+      count: 6
+      match:
+        message: "item found in set"
+  - filter:
+      filename: sc.json
+      count: 2
+      match:
+        message: "dataset cleared"
+  - filter:
+      filename: sc.json
+      count: 4
+      match:
+        message: "item not found in set"
+  - filter:
+      filename: sc.json
+      count: 5
+      match:
+        message: "data added"
+  - filter:
+      filename: sc.json
+      count: 1
+      match:
+        message: "failed to add data"
+  - filter:
+      filename: sc.json
+      count: 3
+      match:
+        message: "data removed"
+  # the replies, in order
+  - shell:
+      args: jq -r .message sc.json | diff - ${TEST_DIR}/expected.txt && echo same
+      expect: same

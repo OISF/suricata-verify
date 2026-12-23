@@ -1,0 +1,22 @@
+requires:
+  min-version: 9
+  pcap: false
+
+# a rule fails to load, so engine analysis exits 1
+exit-code: 1
+
+args:
+  - --engine-analysis
+
+checks:
+  # only the set that fits loads; a set loads only if every entry fit
+  - shell:
+      args: grep -c "1 rule files processed. 1 rules successfully loaded, 2 rules failed" suricata.log
+      expect: 1
+  - shell:
+      args: grep -c "dataset too large for set memcap" suricata.log
+      expect: 2
+  # the lines that did not fit are not reported one by one
+  - shell:
+      args: grep -cE "Failed to add CIDR|invalid CIDR value" suricata.log || true
+      expect: 0

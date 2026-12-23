@@ -1,0 +1,83 @@
+requires:
+  min-version: 9
+  pcap: false
+
+# The set starts with 10.0.0.0/24 and 2001:db8::/48 and has a memcap of
+# 384 bytes per family: three IPv4 entries (128 bytes each) or two IPv6
+# entries (192 bytes each).
+unix-commands:
+  # a shorter prefix at the same address as a stored one
+  - "dataset-add nest cidr 10.0.0.0/16"
+  - "dataset-add nest cidr 10.0.0.0/16"
+  - "dataset-lookup nest cidr 10.0.5.1"
+  # the third IPv4 entry fits only if the duplicate add was not counted
+  - "dataset-add nest cidr 192.168.0.0/16"
+  - "dataset-add nest cidr 172.16.0.0/12"
+  # a duplicate add with the memcap full is still reported as present
+  - "dataset-add nest cidr 192.168.0.0/16"
+  - "dataset-remove nest cidr 10.0.0.0/16"
+  - "dataset-lookup nest cidr 10.0.5.1"
+  - "dataset-lookup nest cidr 10.0.0.5"
+  - "dataset-remove nest cidr 10.0.0.0/16"
+  - "dataset-remove nest cidr 172.16.0.0/12"
+  # same for IPv6
+  - "dataset-add nest cidr 2001:db8::/32"
+  - "dataset-add nest cidr 2001:db8::/32"
+  - "dataset-remove nest cidr 2001:db8::/32"
+  - "dataset-remove nest cidr 2001:db8::/32"
+  - "dataset-lookup nest cidr 2001:db8:1::1"
+  - "dataset-lookup nest cidr 2001:db8::1"
+
+checks:
+  # 10.0.0.0/16, 192.168.0.0/16, 2001:db8::/32
+  - filter:
+      filename: sc.json
+      count: 3
+      match:
+        message: "data added"
+  # the second add of 10.0.0.0/16, 192.168.0.0/16 and 2001:db8::/32
+  - filter:
+      filename: sc.json
+      count: 3
+      match:
+        message: "data already in set"
+  # 172.16.0.0/12 is over the memcap
+  - filter:
+      filename: sc.json
+      count: 1
+      match:
+        message: "failed to add data"
+  # 10.0.0.0/16 and 2001:db8::/32
+  - filter:
+      filename: sc.json
+      count: 2
+      match:
+        message: "data removed"
+  # 10.0.0.0/16 and 2001:db8::/32 a second time, and 172.16.0.0/12,
+  # which was never added
+  - filter:
+      filename: sc.json
+      count: 3
+      match:
+        message: "failed to remove data"
+  # 10.0.5.1 before the remove, 10.0.0.5 (in the /24), 2001:db8::1 (in the /48)
+  - filter:
+      filename: sc.json
+      count: 3
+      match:
+        message: "item found in set"
+  # 10.0.5.1 after the remove, 2001:db8:1::1 after the remove
+  - filter:
+      filename: sc.json
+      count: 2
+      match:
+        message: "item not found in set"
+  - filter:
+      filename: sc.json
+      count: 0
+      match:
+        message: "data is busy, try again"
+  # removals do not log a notice
+  - shell:
+      args: grep "removing with netmask" suricata.log | wc -l | xargs
+      expect: 0

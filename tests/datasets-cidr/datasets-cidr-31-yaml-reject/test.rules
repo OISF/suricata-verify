@@ -1,0 +1,3 @@
+alert ip any any -> any any (msg:"untyped isset on yaml set"; ip.src; dataset:isset,ycidr; sid:1;)
+alert ip any any -> any any (msg:"untyped set on yaml set"; ip.src; dataset:set,ycidr; sid:2;)
+alert dns any any -> any any (msg:"untyped other buffer on yaml set"; dns.query; dataset:isnotset,ycidr; sid:3;)
