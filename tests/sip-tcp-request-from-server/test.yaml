@@ -1,0 +1,219 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+  - --set app-layer.protocols.sip.enabled=yes
+
+checks:
+  - filter:
+      count: 7
+      match:
+        event_type: sip
+  - filter:
+      count: 2
+      match:
+        event_type: sip
+        sip.method: "INVITE"
+  - filter:
+      count: 1
+      match:
+        event_type: sip
+        sip.method: "ACK"
+  - filter:
+      count: 1
+      match:
+        event_type: sip
+        sip.method: "BYE"
+        sip.request_line: "BYE sip:alice@192.168.1.10:40001;transport=tcp SIP/2.0"
+  - filter:
+      count: 3
+      match:
+        event_type: sip
+        sip.code: "200"
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.app_layer.tx.sip_tcp: 7
+        stats.app_layer.error.sip_tcp.parser: 0
+  - filter:
+      count: 17
+      match:
+        event_type: alert
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        direction: to_client
+        tx_id: 3
+        src_ip: 192.168.1.20
+        src_port: 5060
+        dest_ip: 192.168.1.10
+        dest_port: 40001
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 3
+        direction: to_client
+        tx_id: 1
+        src_ip: 192.168.1.20
+        src_port: 5060
+        dest_ip: 192.168.1.10
+        dest_port: 40001
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 3
+        direction: to_server
+        tx_id: 4
+        src_ip: 192.168.1.10
+        src_port: 40001
+        dest_ip: 192.168.1.20
+        dest_port: 5060
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 4
+        direction: to_client
+        tx_id: 3
+        src_ip: 192.168.1.20
+        src_port: 5060
+        dest_ip: 192.168.1.10
+        dest_port: 40001
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 5
+        direction: to_client
+        tx_id: 3
+        src_ip: 192.168.1.20
+        src_port: 5060
+        dest_ip: 192.168.1.10
+        dest_port: 40001
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 6
+        direction: to_server
+        tx_id: 4
+        src_ip: 192.168.1.10
+        src_port: 40001
+        dest_ip: 192.168.1.20
+        dest_port: 5060
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 7
+        direction: to_server
+        tx_id: 4
+        src_ip: 192.168.1.10
+        src_port: 40001
+        dest_ip: 192.168.1.20
+        dest_port: 5060
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 8
+        direction: to_client
+        tx_id: 3
+        src_ip: 192.168.1.20
+        src_port: 5060
+        dest_ip: 192.168.1.10
+        dest_port: 40001
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 9
+        direction: to_server
+        tx_id: 4
+        src_ip: 192.168.1.10
+        src_port: 40001
+        dest_ip: 192.168.1.20
+        dest_port: 5060
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 10
+        direction: to_client
+        tx_id: 3
+        src_ip: 192.168.1.20
+        src_port: 5060
+        dest_ip: 192.168.1.10
+        dest_port: 40001
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 11
+        direction: to_server
+        tx_id: 4
+        src_ip: 192.168.1.10
+        src_port: 40001
+        dest_ip: 192.168.1.20
+        dest_port: 5060
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 12
+        direction: to_server
+        tx_id: 0
+        src_ip: 192.168.1.10
+        src_port: 40001
+        dest_ip: 192.168.1.20
+        dest_port: 5060
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 13
+  - filter:
+      count: 1
+      match:
+        event_type: sip
+        sip.method: "INVITE"
+        sip.sdp.session_name: "offer"
+  - filter:
+      count: 1
+      match:
+        event_type: sip
+        sip.code: "200"
+        sip.sdp.session_name: "answer"
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 14
+        direction: to_client
+        tx_id: 5
+        src_ip: 192.168.1.20
+        src_port: 5060
+        dest_ip: 192.168.1.10
+        dest_port: 40001
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 15
+        direction: to_server
+        tx_id: 6
+        src_ip: 192.168.1.10
+        src_port: 40001
+        dest_ip: 192.168.1.20
+        dest_port: 5060
