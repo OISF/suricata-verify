@@ -1,0 +1,73 @@
+requires:
+  min-version: 9
+
+pcap: ../firewall-pkt-hook-payload-udp-icmp/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+# The first packet of each direction of the udp and icmp flows.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 1
+      pcap_cnt: 1
+      verdict.action: accept
+
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 2
+      pcap_cnt: 5
+      verdict.action: accept
+
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 2
+      pcap_cnt: 6
+      verdict.action: accept
+
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 3
+      pcap_cnt: 2
+      verdict.action: accept
+
+# Packets 3, 4, 7 and 8 are not at the start of a flow.
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 4
+
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 5
+
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 6
+
+- filter:
+    count: 4
+    match:
+      event_type: alert
+
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.firewall.accepted: 20
+      stats.firewall.blocked: 0

@@ -1,0 +1,51 @@
+requires:
+  min-version: 9
+
+pcap: ../firewall-pkt-hook-payload-udp-icmp/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 1
+
+# Match on the payload of packet 14.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 2
+      pcap_cnt: 14
+      verdict.action: accept
+
+# Match on the stream: "and " ends packet 14, "more" starts packet 16.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 3
+      pcap_cnt: 16
+      verdict.action: drop
+
+- filter:
+    count: 2
+    match:
+      event_type: alert
+
+# drop:flow: packet 16 and the rest of the flow.
+- filter:
+    count: 5
+    match:
+      event_type: drop
+
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.firewall.accepted: 15
+      stats.firewall.blocked: 5

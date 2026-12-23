@@ -1,0 +1,20 @@
+requires:
+  min-version: 9
+
+pcap: ../../ips-pre-stream-drop-first-packet-iponly/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 50
+- filter:
+    count: 1
+    match:
+      event_type: flow
+      flow.action: drop

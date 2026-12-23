@@ -1,0 +1,2 @@
+pass:flow tcp:pre_flow any any -> any any (flags:S; threshold:type limit, track by_src, count 1, seconds 60; sid:1;)
+drop http any any -> any any (http.uri; content:"/"; sid:2;)

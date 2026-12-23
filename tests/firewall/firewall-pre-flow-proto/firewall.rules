@@ -1,0 +1,9 @@
+# packet:filter accepts every packet, so a drop can only come from pre_flow.
+accept:packet tcp:all any any -> any any (sid:101;)
+accept:packet udp:all any any -> any any (sid:102;)
+accept:packet icmp:all any any -> any any (sid:103;)
+
+# Rules under test: a rule on the pre_flow hook only applies to packets of its
+# protocol. The UDP datagram and the TCP session use the same ports.
+accept:hook tcp:pre_flow any any -> any 8080 (alert; sid:1;)
+drop:packet udp:pre_flow any any -> any any (sid:2;)

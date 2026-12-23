@@ -1,0 +1,28 @@
+requires:
+  min-version: 9
+
+args:
+  - --simulate-ips
+  - -k none
+  - --set multi-detect.config-path=${TEST_DIR}
+  - --set multi-detect.1.default-rule-path=${TEST_DIR}
+
+checks:
+# every packet is dropped by the tenant's rule
+- filter:
+    count: 10
+    match:
+      event_type: alert
+      alert.signature_id: 1
+      alert.action: blocked
+# in the pre_flow hook: no flow is created
+- filter:
+    count: 0
+    match:
+      event_type: flow
+# the drop events name the tenant
+- filter:
+    count: 10
+    match:
+      event_type: drop
+      tenant_id: 1

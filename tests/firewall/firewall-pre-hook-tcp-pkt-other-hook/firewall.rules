@@ -1,0 +1,7 @@
+accept:packet tcp:all any any -> any any (sid:9;)
+
+# Gives the pre_flow hook a payload prefilter. The pattern is not in the pcap.
+accept:hook tcp-pkt:pre_flow any any -> any any (content:"NEVER-PRESENT-PATTERN"; sid:1;)
+
+# Rule under test: evaluated in pre_stream, where the flow is known.
+drop:flow tcp-pkt:pre_stream any any -> any any (content:"PRESTREAM-MARKER"; alert; sid:2;)

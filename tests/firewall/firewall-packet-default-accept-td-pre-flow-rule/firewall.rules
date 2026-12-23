@@ -1,0 +1,1 @@
+drop:packet tcp:all any any -> any 80 (flags:PA; sid:2;)

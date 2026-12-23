@@ -1,0 +1,24 @@
+requires:
+  min-version: 9
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.firewall.accepted: 6
+      stats.firewall.blocked: 0
+- filter:
+    count: 0
+    match:
+      event_type: flow
+      flow.action: drop
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      fileinfo.state: CLOSED

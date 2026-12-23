@@ -1,0 +1,5 @@
+drop:packet udp:pre_stream any any -> any any (sid:1;)
+drop:packet icmp:pre_stream any any -> any any (sid:2;)
+# ether and ip rules match TCP packets: not rejected
+drop:packet ether:pre_stream any any -> any any (sid:3;)
+drop:packet ip:pre_stream any any -> any any (sid:4;)

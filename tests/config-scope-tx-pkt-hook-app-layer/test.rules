@@ -1,0 +1,1 @@
+config tcp:all any any -> any any (http.uri; content:"/b"; config: logging disable, type tx, scope tx; sid:1;)

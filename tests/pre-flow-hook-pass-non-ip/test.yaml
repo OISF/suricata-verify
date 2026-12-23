@@ -1,0 +1,19 @@
+requires:
+  min-version: 9
+
+pcap: ../firewall/firewall-pre-flow-accept-packet-non-ip/input.pcap
+
+args:
+  - -k none
+
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 3

@@ -1,0 +1,12 @@
+requires:
+  min-version: 9
+  pcap: false
+
+args:
+  - --engine-analysis
+
+checks:
+  # all rules of firewall.rules are loaded
+  - shell:
+      args: grep -c '"raw"' rules.json
+      expect: 22

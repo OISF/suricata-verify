@@ -1,0 +1,23 @@
+requires:
+  min-version: 9
+
+pcap: ../firewall-pre-hook-tcp-pkt-other-hook/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+# One alert for each of the 7 packets of the client, from packet:filter.
+- filter:
+    count: 7
+    match:
+      event_type: alert
+      alert.signature_id: 2
+
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.firewall.accepted: 12
+      stats.firewall.blocked: 0

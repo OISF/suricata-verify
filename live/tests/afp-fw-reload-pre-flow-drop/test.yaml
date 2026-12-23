@@ -1,0 +1,20 @@
+environment: inline
+
+args:
+  - --af-packet
+  - --runmode workers
+
+before: |
+  cp ${TESTDIR}/firewall.rules ${OUTDIR}/firewall.rules
+
+client: |
+  # blocks until every thread uses the reloaded ruleset
+  if ! timeout --kill-after=1 30 ${SURICATASC} -c reload-rules ${OUTDIR}/suricata.socket; then
+    echo "error: the rule reload did not complete"
+    exit 1
+  fi
+
+checks:
+  - shell:
+      args: grep -c 'rule reload complete' suricata.log
+      expect: 1

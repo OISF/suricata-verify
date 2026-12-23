@@ -1,0 +1,6 @@
+# Gives the pre_flow hook a tcp.hdr prefilter. The pattern is not in the pcap.
+accept:hook tcp:pre_flow any any -> any any (tcp.hdr; content:"|de ad be ef de ad be ef|"; sid:1;)
+
+# Rule under test: a packet:filter rule, matches the client ports of the flow.
+accept:packet tcp:all any any -> any any (tcp.hdr; content:"|9c 40 1f 90|"; startswith; alert; sid:2;)
+accept:packet tcp:all any any -> any any (sid:9;)

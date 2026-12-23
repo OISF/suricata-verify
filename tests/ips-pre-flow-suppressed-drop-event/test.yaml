@@ -1,0 +1,25 @@
+requires:
+  min-version: 9
+
+pcap: ../flowbit-oring/input.pcap
+
+args:
+  - -k none
+
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      drop.reason: rules
+      alert.signature_id: 3
+- filter:
+    count: 6
+    match:
+      event_type: drop
+      drop.reason: flow drop
+- filter:
+    count: 0
+    match:
+      event_type: drop
+      alert.signature_id: 1

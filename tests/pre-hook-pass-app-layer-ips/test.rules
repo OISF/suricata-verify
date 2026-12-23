@@ -1,0 +1,2 @@
+pass tcp:pre_flow any any -> any 80 (flags:PA; sid:1;)
+drop http any any -> any any (http.method; content:"GET"; sid:2;)

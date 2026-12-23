@@ -1,0 +1,2 @@
+pass tcp:pre_flow any any -> any any (sid:1;)
+alert http any any -> any any (http.uri; content:"/none"; sid:2;)

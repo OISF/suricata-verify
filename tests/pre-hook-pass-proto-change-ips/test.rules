@@ -1,0 +1,2 @@
+pass tcp:pre_flow any any -> any 25 (sid:1;)
+drop smtp any any -> any any (flow:to_server; sid:2;)

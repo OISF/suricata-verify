@@ -1,0 +1,1 @@
+drop ip:pre_flow any any -> any any (decode-event:ipv4.trunc_pkt; sid:1;)

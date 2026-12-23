@@ -1,0 +1,2 @@
+drop:packet udp:pre_flow any any -> any 53 (sid:1;)
+drop:packet tcp:all any any -> any 80 (flags:PA; sid:2;)

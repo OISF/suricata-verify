@@ -1,0 +1,19 @@
+requires:
+  min-version: 9
+
+pcap: ../../smtp-rset-starttls/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: flow
+- filter:
+    count: 0
+    match:
+      event_type: flow
+      flow.action: accept

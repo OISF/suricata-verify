@@ -1,0 +1,16 @@
+requires:
+  min-version: 9
+
+pcap: ../firewall-pre-stream-drop-no-accept-flow/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      drop.reason: "firewall pre stream hook"
+      alert.signature_id: 1

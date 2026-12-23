@@ -1,0 +1,8 @@
+# packet:filter accepts every packet, so a drop can only come from pre_flow.
+accept:packet tcp:all any any -> any any (sid:101;)
+accept:packet udp:all any any -> any any (sid:102;)
+accept:packet icmp:all any any -> any any (sid:103;)
+
+# Rule under test: a tcp rule with a payload keyword on the pre_flow hook only
+# applies to TCP packets.
+drop:packet tcp:pre_flow any any -> any 8080 (content:"foobar"; sid:1;)

@@ -1,0 +1,14 @@
+requires:
+  min-version: 9
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.firewall.accepted: 1
+      stats.firewall.blocked: 3

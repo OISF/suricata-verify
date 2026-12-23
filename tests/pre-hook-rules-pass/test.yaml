@@ -1,0 +1,25 @@
+requires:
+  min-version: 9
+
+pcap: ../flowbit-oring/input.pcap
+
+args:
+  - -k none
+
+checks:
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 2
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 3
+# the SYN/ACK is not passed
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 4

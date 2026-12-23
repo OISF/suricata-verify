@@ -1,0 +1,17 @@
+requires:
+  min-version: 9
+
+pcap: ../ruletype-firewall-203-bypass-keyword-gre-stats/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+  - --runmode single
+
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.ips.accepted: 6
+      stats.ips.blocked: 4

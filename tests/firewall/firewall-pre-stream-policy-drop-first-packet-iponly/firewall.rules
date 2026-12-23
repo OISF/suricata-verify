@@ -1,0 +1,3 @@
+accept:hook tcp:pre_stream any any -> any any (flags:S+; sid:1;)
+accept:hook tcp:pre_stream any any -> any any (flags:A+; sid:2;)
+accept:hook tcp:all any any -> any any (sid:3;)

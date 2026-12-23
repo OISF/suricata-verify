@@ -1,0 +1,7 @@
+# Rules under test: accept:hook with a payload keyword on the pre_flow hook
+# does not skip the pre_stream rules.
+# Packet 8 is accepted in pre_flow by sid:1 and dropped in pre_stream by sid:2.
+accept:hook tcp:pre_flow any any -> any any (content:"PREFLOW-MARKER"; alert; sid:1;)
+drop:packet tcp:pre_stream any any -> any any (content:"EVIL-PAYLOAD"; alert; sid:2;)
+
+accept:packet tcp:all any any <> any any (sid:9;)

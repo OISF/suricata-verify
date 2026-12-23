@@ -1,0 +1,3 @@
+drop tcp:pre_flow any any -> any any (threshold:type threshold, track by_src, count 1000, seconds 60; sid:1;)
+alert tcp:pre_stream any any -> any any (flags:S; sid:2;)
+drop:flow http any any -> any any (http.method; content:"GET"; sid:3;)

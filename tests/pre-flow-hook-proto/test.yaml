@@ -1,0 +1,40 @@
+requires:
+  min-version: 9
+
+pcap: ../firewall/firewall-pre-flow-proto/input.pcap
+
+args:
+  - -k none
+
+checks:
+# sid:1 (tcp) does not match the UDP datagram (1) or the ICMP echo (2)
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 1
+      proto: UDP
+
+# sid:2 (udp) does not match the TCP session (3-10) or the ICMP echo
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 2
+      proto: TCP
+
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      proto: ICMP
+
+# each rule matches the packets of its protocol: the 8 TCP packets, the UDP
+# datagram
+- shell:
+    args: jq -c 'select(.event_type == "alert" and .alert.signature_id == 1 and .proto == "TCP") | .pcap_cnt' eve.json | sort -u | wc -l
+    expect: 8
+
+- shell:
+    args: jq -c 'select(.event_type == "alert" and .alert.signature_id == 2 and .proto == "UDP") | .pcap_cnt' eve.json | sort -u | wc -l
+    expect: 1

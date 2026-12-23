@@ -1,0 +1,2 @@
+accept:flow tcp:pre_stream any any -> any 80 (content:"GET"; startswith; sid:1;)
+accept:hook tcp:all any any -> any any (sid:2;)

@@ -1,0 +1,3 @@
+pass ip 10.16.1.11 any -> any any (sid:1;)
+pass tcp:pre_flow any any -> any any (flags:S; sid:2;)
+drop tcp any any -> any any (flags:PA; sid:3;)

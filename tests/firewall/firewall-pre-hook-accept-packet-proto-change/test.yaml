@@ -1,0 +1,16 @@
+requires:
+  min-version: 9
+
+pcap: ../../smtp-rset-starttls/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.firewall.accepted: 10
+      stats.firewall.blocked: 0

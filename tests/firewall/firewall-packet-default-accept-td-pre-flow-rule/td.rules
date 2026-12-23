@@ -1,0 +1,1 @@
+alert tcp:pre_flow any any -> any 1 (sid:50;)

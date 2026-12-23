@@ -1,0 +1,8 @@
+# packet:filter accepts every packet. It is the first rule, so the drop rules
+# below can only take effect in their own hook.
+accept:packet tcp:all any any -> any any (sid:3;)
+
+# Rules under test: payload keywords on the pre_stream hook inspect the payload
+# of the packet, not the stream.
+drop:packet tcp:pre_stream any any -> any any (content:"foobar"; sid:1;)
+drop:packet tcp:pre_stream any any -> any any (content:"more data"; sid:2;)

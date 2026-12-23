@@ -1,0 +1,114 @@
+requires:
+  min-version: 9
+
+pcap: ../firewall-pkt-hook-payload-udp-icmp/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 1
+      pcap_cnt: 4
+      verdict.action: drop
+
+# The second echo request and its reply.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 2
+      pcap_cnt: 7
+      verdict.action: drop
+
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 2
+      pcap_cnt: 8
+      verdict.action: drop
+
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 3
+      pcap_cnt: 16
+      verdict.action: drop
+
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      alert.signature_id: 4
+      pcap_cnt: 1
+      verdict.action: drop
+
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 5
+
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 6
+
+- filter:
+    count: 5
+    match:
+      event_type: alert
+
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      pcap_cnt: 1
+      drop.reason: firewall pre flow hook
+
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      pcap_cnt: 4
+      drop.reason: firewall pre flow hook
+
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      pcap_cnt: 7
+      drop.reason: firewall pre flow hook
+
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      pcap_cnt: 8
+      drop.reason: firewall pre flow hook
+
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      pcap_cnt: 16
+      drop.reason: firewall pre flow hook
+
+- filter:
+    count: 5
+    match:
+      event_type: drop
+
+- filter:
+    count: 1
+    match:
+      event_type: stats
+      stats.firewall.accepted: 15
+      stats.firewall.blocked: 5

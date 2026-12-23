@@ -1,0 +1,2 @@
+accept:hook tcp:pre_stream any any -> any any (sid:100;)
+accept:hook tcp:all any any -> any any (sid:101;)
