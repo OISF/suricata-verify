@@ -31,14 +31,14 @@ sudo ../suricata-verify/live/run.py --skip-tests=nfq,dpdk
 
 - inline: Creates an inline topology in which Suricata forwards all traffic
   between the client and server. This is useful for IPS testing with capture
-  mechanisms such as AF_PACKET or DPDK.
+  mechanisms such as AF_PACKET, DPDK or netmap.
 
 - nfq: Creates a routed topology in which NFQUEUE intercepts traffic between
   the client and server.
 
 Each test's `environment` selects its network topology. Its `args` select the
 Suricata capture mechanism and run mode, using arguments such as `--pcap=br0`,
-`--af-packet`, `--dpdk`, or `-q 0`.
+`--af-packet`, `--dpdk`, `--netmap`, or `-q 0`.
 
 ## Linux Network Namespaces
 
