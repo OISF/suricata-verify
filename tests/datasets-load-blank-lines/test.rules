@@ -1,0 +1,5 @@
+alert http any any -> any any (msg:"string"; http.uri; dataset:isset,s,type string,load string.lst; sid:1;)
+alert http any any -> any any (msg:"md5"; http.uri; to_md5; dataset:isset,m,type md5,load md5.lst; sid:2;)
+alert http any any -> any any (msg:"sha256"; http.uri; to_sha256; dataset:isset,h,type sha256,load sha256.lst; sid:3;)
+alert ip any any -> any any (msg:"ipv4"; ip.src; dataset:isset,v4,type ipv4,load ipv4.lst; sid:4;)
+alert ip any any -> any any (msg:"ip"; ip.src; dataset:isset,v6,type ip,load ip.lst; sid:5;)

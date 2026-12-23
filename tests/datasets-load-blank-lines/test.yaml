@@ -1,0 +1,25 @@
+requires:
+  min-version: 9
+  pcap: false
+
+# make a line that cannot be parsed stop startup
+args:
+  - --init-errors-fatal
+
+# Every load file starts, ends and is split up by blank lines.
+unix-commands:
+  - "dataset-lookup s string YWFh"
+  - "dataset-lookup m md5 47bce5c74f589f4867dbd57e9ca9f808"
+  - "dataset-lookup h sha256 9834876dcfb05cb167a5c24953eba58c4ac89b1adf57f28f2f9d09af107ee8f0"
+  - "dataset-lookup v4 ipv4 10.0.0.2"
+  - "dataset-lookup v6 ip 2001:db8::2"
+
+checks:
+  - filter:
+      filename: sc.json
+      count: 5
+      match:
+        message: "item found in set"
+  - shell:
+      args: grep -c "1 rule files processed. 5 rules successfully loaded, 0 rules failed" suricata.log
+      expect: 1
