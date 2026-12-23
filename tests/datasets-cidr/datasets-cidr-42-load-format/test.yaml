@@ -1,0 +1,39 @@
+requires:
+  min-version: 9
+  pcap: false
+
+# The load file has Windows line endings, blank lines, a line of spaces,
+# host bits set, a duplicate and bare addresses.
+unix-commands:
+  - "dataset-lookup fmt cidr 10.200.0.1"
+  - "dataset-lookup fmt cidr 192.168.1.5"
+  - "dataset-lookup fmt cidr 8.8.8.8"
+  - "dataset-lookup fmt cidr 8.8.8.9"
+  - "dataset-lookup fmt cidr 2001:db8:ffff::1"
+  - "dataset-lookup fmt cidr 2001:4860:4860::8888"
+  - "dataset-lookup fmt cidr 2001:4860:4860::8889"
+  # the entries without host bits are what is stored
+  - "dataset-add fmt cidr 10.0.0.0/8"
+  - "dataset-add fmt cidr 2001:db8::/32"
+  - "dataset-add fmt cidr 8.8.8.8/32"
+
+checks:
+  - filter:
+      filename: sc.json
+      count: 5
+      match:
+        message: "item found in set"
+  - filter:
+      filename: sc.json
+      count: 2
+      match:
+        message: "item not found in set"
+  - filter:
+      filename: sc.json
+      count: 3
+      match:
+        message: "data already in set"
+  # the replies, in order
+  - shell:
+      args: jq -r .message sc.json | diff - ${TEST_DIR}/expected.txt && echo same
+      expect: same

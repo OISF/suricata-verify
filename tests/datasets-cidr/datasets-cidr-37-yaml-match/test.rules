@@ -1,0 +1,1 @@
+alert ip any any -> any any (msg:"untyped isset on yaml set"; ip.src; dataset:isset,ycidr; sid:1;)

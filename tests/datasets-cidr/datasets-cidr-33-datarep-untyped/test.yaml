@@ -1,0 +1,17 @@
+requires:
+  min-version: 9
+  pcap: false
+
+# a rule fails to load, so engine analysis exits 1
+exit-code: 1
+
+args:
+  - --engine-analysis
+
+checks:
+  - shell:
+      args: grep -c "1 rule files processed. 1 rules successfully loaded, 1 rules failed" suricata.log
+      expect: 1
+  - shell:
+      args: grep -c "datarep does not support CIDR dataset 's'" suricata.log
+      expect: 1

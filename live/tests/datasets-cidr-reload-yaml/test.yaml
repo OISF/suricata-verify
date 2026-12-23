@@ -1,0 +1,40 @@
+# A CIDR set defined in the config keeps its entries on rule reload.
+environment: tap
+shutdown: client
+
+requires:
+  min-version: 9
+  command:
+    - jq
+    - ping
+
+args:
+  - --pcap=br0
+  - --runmode single
+  - --set pcap.bpf-filter=icmp
+  - --set datasets.yaml-cidr.type=cidr
+  - --set datasets.yaml-cidr.load=${OUTDIR}/cidr.lst
+
+before: |
+  cp ${TESTDIR}/cidr.rules ${OUTDIR}/suricata.rules
+  cp ${TESTDIR}/cidr.lst ${OUTDIR}/cidr.lst
+
+client: |
+  exec bash ${TESTDIR}/client.sh
+
+checks:
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  - filter:
+      count: 3
+      match:
+        event_type: alert
+        alert.signature_id: 3

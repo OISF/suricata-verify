@@ -1,0 +1,38 @@
+# Alerts follow changes made to a CIDR set over the unix socket.
+environment: tap
+shutdown: client
+
+requires:
+  min-version: 9
+  command:
+    - jq
+    - ping
+
+args:
+  - --pcap=br0
+  - --runmode single
+  - --set pcap.bpf-filter=icmp
+
+before: |
+  cp ${TESTDIR}/cidr.rules ${OUTDIR}/suricata.rules
+  cp ${TESTDIR}/cidr.lst ${OUTDIR}/cidr.lst
+
+client: |
+  exec bash ${TESTDIR}/client.sh
+
+checks:
+  - filter:
+      count: 3
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - filter:
+      count: 3
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  - filter:
+      count: 6
+      match:
+        event_type: alert
+        alert.signature_id: 3

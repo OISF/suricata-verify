@@ -1,0 +1,2 @@
+alert ip any any -> any any (msg:"cidr set"; ip.src; dataset:isset,c,type cidr,load preload.lst; sid:1;)
+alert ip any any -> any any (msg:"ipv4 set"; ip.src; dataset:isset,v4,type ipv4; sid:2;)

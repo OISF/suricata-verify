@@ -1,0 +1,3 @@
+alert ip any any -> any any (msg:"3 IPv4 entries, memcap fits"; ip.src; dataset:isset,fits,type cidr,load v4.lst,memcap 384; sid:1;)
+alert ip any any -> any any (msg:"3 IPv4 entries, memcap 1 byte short"; ip.src; dataset:isset,short4,type cidr,load v4.lst,memcap 383; sid:2;)
+alert ip any any -> any any (msg:"2 IPv6 entries, memcap 1 byte short"; ip.src; dataset:isset,short6,type cidr,load v6.lst,memcap 383; sid:3;)
