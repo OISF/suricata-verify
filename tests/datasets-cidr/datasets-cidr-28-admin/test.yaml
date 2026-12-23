@@ -1,0 +1,47 @@
+requires:
+  min-version: 9
+  pcap: false
+
+# Check the CIDR unix-socket admin commands end to end. Suricata starts
+# with a preloaded CIDR set (10.0.0.0/24). Sequence:
+#   1. lookup 10.0.0.5   -> hit (preload works)
+#   2. add 192.168.1.0/24
+#   3. lookup 192.168.1.10 -> hit (add works)
+#   4. remove 192.168.1.0/24
+#   5. lookup 192.168.1.10 -> miss (remove works)
+#   6. clear the whole set
+#   7. lookup 10.0.0.5   -> miss (clear wiped the preload too)
+unix-commands:
+  - "dataset-lookup admin-cidr cidr 10.0.0.5"
+  - "dataset-add admin-cidr cidr 192.168.1.0/24"
+  - "dataset-lookup admin-cidr cidr 192.168.1.10"
+  - "dataset-remove admin-cidr cidr 192.168.1.0/24"
+  - "dataset-lookup admin-cidr cidr 192.168.1.10"
+  - "dataset-clear admin-cidr cidr"
+  - "dataset-lookup admin-cidr cidr 10.0.0.5"
+
+# suricatasc appends each response to sc.json as a JSON object. Filter
+# by the message field on the lookup responses; the add/remove/clear
+# only need to return OK.
+checks:
+  # dataset-lookup 10.0.0.5 (preload)                -> found
+  # dataset-lookup 192.168.1.10 (after add)          -> found
+  - filter:
+      filename: sc.json
+      count: 2
+      match:
+        message: "item found in set"
+  # dataset-lookup 192.168.1.10 (after remove)       -> not found
+  # dataset-lookup 10.0.0.5 (after clear)            -> not found
+  - filter:
+      filename: sc.json
+      count: 2
+      match:
+        message: "item not found in set"
+  # add + remove + clear = 3 successful command returns; dataset-lookup
+  # with a hit also returns OK, so the total OK count is 3 + 2 = 5.
+  - filter:
+      filename: sc.json
+      count: 5
+      match:
+        return: OK

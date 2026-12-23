@@ -1,0 +1,14 @@
+requires:
+  min-version: 9
+  pcap: false
+
+# an invalid line in the load file stops startup, as for type ipv4
+exit-code: 1
+
+args:
+  - -T
+
+checks:
+  - shell:
+      args: grep -cF "invalid CIDR value '10.0.0.0/+8' in dataset bad" suricata.log
+      expect: 1

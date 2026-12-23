@@ -1,0 +1,23 @@
+requires:
+  min-version: 9
+  pcap: false
+
+# a rule fails to load, so engine analysis exits 1
+exit-code: 1
+
+args:
+  - --engine-analysis
+  # define the set in the config, not in a rule
+  - --set datasets.ycidr.type=cidr
+  - --set datasets.ycidr.load=rfc1918.lst
+
+checks:
+  - shell:
+      args: grep -c "1 rule files processed. 1 rules successfully loaded, 2 rules failed" suricata.log
+      expect: 1
+  - shell:
+      args: grep -c "'set'/'unset' is not supported for CIDR datasets" suricata.log
+      expect: 1
+  - shell:
+      args: grep -c "CIDR datasets require the ip.src or ip.dst sticky buffer" suricata.log
+      expect: 1

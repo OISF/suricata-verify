@@ -1,0 +1,4 @@
+alert ip any any -> any any (msg:"typed isset"; ip.src; dataset:isset,s,type cidr,load rfc1918.lst; sid:1;)
+alert ip any any -> any any (msg:"untyped set"; ip.src; dataset:set,s; sid:3;)
+alert ip any any -> any any (msg:"untyped unset"; ip.dst; dataset:unset,s; sid:4;)
+alert http any any -> any any (msg:"untyped other buffer"; http.host; dataset:isnotset,s; sid:5;)

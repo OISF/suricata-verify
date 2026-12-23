@@ -1,0 +1,3 @@
+alert ip any any -> any any (msg:"typed isset"; ip.src; dataset:isset,s,type cidr,load cidr.lst; sid:1;)
+alert ip any any -> any any (msg:"json on cidr set"; ip.src; dataset:isset,s,format json,context_key k,value_key v; sid:2;)
+alert ip any any -> any any (msg:"ndjson on cidr set"; ip.src; dataset:isset,s,format ndjson,context_key k,value_key v; sid:3;)

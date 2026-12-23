@@ -1,0 +1,61 @@
+requires:
+  min-version: 9
+  pcap: false
+
+# Ranges inside each other, at different addresses, with an unrelated
+# range that has the same prefix length as the middle one.
+unix-commands:
+  # remove the middle range: the outer and inner ones still match
+  - "dataset-remove nested cidr 10.1.0.0/16"
+  - "dataset-lookup nested cidr 10.9.9.9"
+  - "dataset-lookup nested cidr 10.1.9.9"
+  - "dataset-lookup nested cidr 10.1.2.9"
+  - "dataset-lookup nested cidr 172.16.0.1"
+  # remove the outer range: only the inner one is left
+  - "dataset-remove nested cidr 10.0.0.0/8"
+  - "dataset-lookup nested cidr 10.9.9.9"
+  - "dataset-lookup nested cidr 10.1.9.9"
+  - "dataset-lookup nested cidr 10.1.2.9"
+  - "dataset-lookup nested cidr 172.16.0.1"
+  # a range that was removed is not there to remove again
+  - "dataset-remove nested cidr 10.1.0.0/16"
+  # remove the middle range: the outer and inner ones still match
+  - "dataset-remove nested cidr 2001:db8:1::/48"
+  - "dataset-lookup nested cidr 2001:db8:9::1"
+  - "dataset-lookup nested cidr 2001:db8:1:9::1"
+  - "dataset-lookup nested cidr 2001:db8:1:2::1"
+  - "dataset-lookup nested cidr 2001:db9:1::1"
+  # remove the outer range: only the inner one is left
+  - "dataset-remove nested cidr 2001:db8::/32"
+  - "dataset-lookup nested cidr 2001:db8:9::1"
+  - "dataset-lookup nested cidr 2001:db8:1:9::1"
+  - "dataset-lookup nested cidr 2001:db8:1:2::1"
+  - "dataset-lookup nested cidr 2001:db9:1::1"
+  # a range that was removed is not there to remove again
+  - "dataset-remove nested cidr 2001:db8:1::/48"
+
+checks:
+  - filter:
+      filename: sc.json
+      count: 4
+      match:
+        message: "data removed"
+  - filter:
+      filename: sc.json
+      count: 12
+      match:
+        message: "item found in set"
+  - filter:
+      filename: sc.json
+      count: 4
+      match:
+        message: "item not found in set"
+  - filter:
+      filename: sc.json
+      count: 2
+      match:
+        message: "failed to remove data"
+  # the replies, in order
+  - shell:
+      args: jq -r .message sc.json | diff - ${TEST_DIR}/expected.txt && echo same
+      expect: same

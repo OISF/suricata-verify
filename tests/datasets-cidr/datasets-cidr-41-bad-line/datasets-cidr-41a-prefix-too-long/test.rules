@@ -1,0 +1,1 @@
+alert ip any any -> any any (msg:"cidr set"; ip.src; dataset:isset,bad,type cidr,load bad.lst; sid:1;)
