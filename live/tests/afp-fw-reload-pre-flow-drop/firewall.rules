@@ -1,0 +1,2 @@
+drop:packet ether:pre_flow any any -> any any (sid:1;)
+drop:packet ip:pre_flow any any -> any any (sid:2;)
