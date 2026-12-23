@@ -19,8 +19,9 @@ checks:
         iec61850_mms.write_items[0].control.origin.orCat: station-control
         iec61850_mms.write_items[0].control.origin.orIdent: ST1
         iec61850_mms.write_items[0].control.ctlNum: 1
-        iec61850_mms.write_items[0].control.check.interlockcheck: true
-        iec61850_mms.write_items[0].control.check.synchrocheck: false
+        # Frame 12: Check is 0x80 with six unused bits. Only bit 0 is set.
+        iec61850_mms.write_items[0].control.check.interlockcheck: false
+        iec61850_mms.write_items[0].control.check.synchrocheck: true
 
   - filter:
       count: 1
