@@ -35,3 +35,20 @@ checks:
         alert.signature_id: 2
         tx_id: 3
         frame.tx_id: 3
+  # output is not logged by default: no response line of a
+  # command tx can appear (the event has no telnet.response
+  # list at all, which the runner cannot name a key for; the
+  # positive assertions below are the direct half), but the
+  # retained lengths are logged either way
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "ls -a"
+        telnet.response_len: 71
+  - filter:
+      count: 1
+      match:
+        event_type: telnet
+        telnet.request[0]: "/sbin/ping www.yahoo.com"
+        telnet.response_len: 591

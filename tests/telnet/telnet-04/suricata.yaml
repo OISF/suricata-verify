@@ -7,4 +7,5 @@ outputs:
       types:
         - flow
         - frame
+        - telnet
         - alert
