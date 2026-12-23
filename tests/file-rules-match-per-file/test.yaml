@@ -1,0 +1,737 @@
+requires:
+  min-version: 9.0
+
+args:
+- -k none --runmode=single --set packet-alert-max=60
+
+# Rules 1-4 (SMTP) and 11-14 (HTTP) match one file buffer and filesize, and
+# both have to match on the same file. Ports ending in:
+#   0, 1: a.bin (large, MZ), b.txt (small)   -> 2 and 4 alert
+#   2, 3: a.bin (small, MZ), b.txt (large)   -> 1 and 3 alert
+#   4, 5: a.bin (large, MZ), b.bin (small, MZ) -> all four alert
+#   6, 7: a.txt (small), b.bin (large, MZ)   -> 2 and 4 alert
+#   8, 9: a.txt (large), b.bin (small, MZ)   -> 1 and 3 alert
+# On even ports the files follow each other directly.
+#
+# Not checked, as they give a wrong result without a stored match from an
+# earlier packet: rule 3 on 51006, 2 and 4 on 51008, 13 on 52006, 12 on 52007
+# and 12 and 14 on 52008.
+checks:
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 51000
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51000
+      alert.signature_id: 2
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 51000
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51000
+      alert.signature_id: 4
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 51001
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51001
+      alert.signature_id: 2
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 51001
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51001
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51002
+      alert.signature_id: 1
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 51002
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51002
+      alert.signature_id: 3
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 51002
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51003
+      alert.signature_id: 1
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 51003
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51003
+      alert.signature_id: 3
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 51003
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51004
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51004
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51004
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51004
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51005
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51005
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51005
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51005
+      alert.signature_id: 4
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 51006
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51006
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51006
+      alert.signature_id: 4
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 51007
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51007
+      alert.signature_id: 2
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 51007
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51007
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51008
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51008
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51009
+      alert.signature_id: 1
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 51009
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 51009
+      alert.signature_id: 3
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 51009
+      alert.signature_id: 4
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 13
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 14
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52001
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52001
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52001
+      alert.signature_id: 13
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52001
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 11
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 12
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52003
+      alert.signature_id: 11
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52003
+      alert.signature_id: 12
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52003
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52003
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52004
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52004
+      alert.signature_id: 12
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52004
+      alert.signature_id: 13
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52004
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52005
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52005
+      alert.signature_id: 12
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52005
+      alert.signature_id: 13
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52005
+      alert.signature_id: 14
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52006
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52006
+      alert.signature_id: 12
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52006
+      alert.signature_id: 14
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52007
+      alert.signature_id: 11
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52007
+      alert.signature_id: 13
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52007
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52008
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52008
+      alert.signature_id: 13
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52009
+      alert.signature_id: 11
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52009
+      alert.signature_id: 12
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52009
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52009
+      alert.signature_id: 14
+# 20 more rules with the same conditions as rule 12, so that the transaction
+# keeps more rules than one block of its state holds (15).
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 100
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 100
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 101
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 101
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 102
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 102
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 103
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 103
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 104
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 104
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 105
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 105
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 106
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 106
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 107
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 107
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 108
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 108
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 109
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 109
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 110
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 110
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 111
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 111
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 112
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 112
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 113
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 113
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 114
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 114
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 115
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 115
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 116
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 116
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 117
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 117
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 118
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 118
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52000
+      alert.signature_id: 119
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 52002
+      alert.signature_id: 119
+# Rules 21 and 22 match on a.bin, then wait for the end of the request body.
+# Opening b.txt has to keep the match on a.bin.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52010
+      alert.signature_id: 21
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52010
+      alert.signature_id: 22
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52011
+      alert.signature_id: 21
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52011
+      alert.signature_id: 22
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52012
+      alert.signature_id: 21
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 52012
+      alert.signature_id: 22
