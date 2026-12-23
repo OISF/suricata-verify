@@ -1,0 +1,70 @@
+requires:
+  min-version: 9
+
+args:
+  - -k none
+
+checks:
+  - filter:
+      count: 6
+      match:
+        event_type: modbus
+  # codes with a name are logged as before
+  - filter:
+      count: 1
+      match:
+        event_type: modbus
+        modbus.request.transaction_id: 1
+        modbus.request.function_code: RdCoils
+        modbus.response.function_code: RdCoils
+  # function_code is logged without the error bit, in both directions
+  - filter:
+      count: 1
+      match:
+        event_type: modbus
+        modbus.request.transaction_id: 2
+        modbus.request.function_raw: 100
+        modbus.request.function_code: unknown-100
+        modbus.response.function_raw: 228
+        modbus.response.function_code: unknown-100
+        modbus.response.exception.raw: 12
+        modbus.response.exception.code: unknown-12
+  - filter:
+      count: 1
+      match:
+        event_type: modbus
+        modbus.request.transaction_id: 3
+        modbus.request.function_raw: 44
+        modbus.request.function_code: unknown-44
+        modbus.response.function_raw: 172
+        modbus.response.function_code: unknown-44
+        modbus.response.exception.code: IllegalFunction
+  - filter:
+      count: 1
+      match:
+        event_type: modbus
+        modbus.request.transaction_id: 4
+        modbus.request.function_code: Diagnostic
+        modbus.request.diagnostic.raw: 5
+        modbus.request.diagnostic.code: unknown-5
+        modbus.response.diagnostic.raw: 5
+        modbus.response.diagnostic.code: unknown-5
+  - filter:
+      count: 1
+      match:
+        event_type: modbus
+        modbus.request.transaction_id: 5
+        modbus.request.diagnostic.raw: 22
+        modbus.request.diagnostic.code: unknown-22
+        modbus.response.diagnostic.raw: 22
+        modbus.response.diagnostic.code: unknown-22
+  - filter:
+      count: 1
+      match:
+        event_type: modbus
+        modbus.request.transaction_id: 6
+        modbus.request.function_code: MEI
+        modbus.request.mei.raw: 15
+        modbus.request.mei.code: unknown-15
+        modbus.response.function_raw: 171
+        modbus.response.function_code: MEI
