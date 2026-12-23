@@ -1,0 +1,21 @@
+%YAML 1.1
+---
+
+outputs:
+  - eve-log:
+      enabled: yes
+      types:
+        # the stats check pins the parser error counter
+        - stats:
+        - alert
+        - flow
+        - frame:
+            enabled: yes
+        - http:
+            extended: yes
+        - socks
+
+app-layer:
+  protocols:
+    socks:
+      enabled: yes

@@ -1,0 +1,5 @@
+# requirement 1 of #4965: HTTP keywords match inside a granted tunnel.
+# The proxy is on 9200; the yaml args move detection there (off-port proof),
+# these rules prove http.* actually parses the tunnel payload.
+alert http any any -> any any (msg:"SV socks tunnel uri"; flow:to_server; http.uri; content:"/submit"; sid:1; rev:1;)
+alert http any any -> any any (msg:"SV socks tunnel method"; flow:to_server; http.method; content:"POST"; sid:2; rev:1;)
