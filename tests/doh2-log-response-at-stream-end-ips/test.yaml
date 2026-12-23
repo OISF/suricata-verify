@@ -1,0 +1,33 @@
+requires:
+  min-version: 9
+
+pcap: ../dns-over-http2/dns_over_https.pcap
+
+args:
+  - -k none
+  - --simulate-ips
+
+checks:
+  # each DoH response logged once its DNS message is complete
+  - filter:
+      count: 4
+      match:
+        event_type: dns
+        dns.type: response
+  - filter:
+      count: 0
+      match:
+        event_type: dns
+        dns.type: request
+  - filter:
+      count: 2
+      match:
+        event_type: dns
+        dns.type: response
+        dns.answers[0].rrname: www.gstatic.com
+  - filter:
+      count: 2
+      match:
+        event_type: dns
+        dns.type: response
+        dns.answers[0].rrname: nav-edge.smartscreen.microsoft.com
