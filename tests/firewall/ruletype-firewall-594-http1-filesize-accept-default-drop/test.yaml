@@ -1,0 +1,34 @@
+requires:
+  min-version: 9.0
+
+pcap: ../../file-data-filesize-large-file/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+  - --set app-layer.protocols.http.libhtp.default-config.response-body-limit=0
+
+# Packet 6 is the first one with a response body. The default policy drops it
+# and the rest of the flow, 100 packets in all.
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2201001
+        pcap_cnt: 6
+  - filter:
+      count: 1
+      match:
+        event_type: drop
+        drop.reason: "firewall default app policy"
+        pcap_cnt: 6
+  - filter:
+      count: 100
+      match:
+        event_type: drop
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 200

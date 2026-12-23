@@ -1,0 +1,1 @@
+drop http any any -> any any (file.data; content:"MZ"; startswith; sid:900;)

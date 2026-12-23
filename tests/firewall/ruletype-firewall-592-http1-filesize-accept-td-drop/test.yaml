@@ -1,0 +1,29 @@
+requires:
+  min-version: 9.0
+
+pcap: ../../file-data-filesize-large-file/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+  - --set app-layer.protocols.http.libhtp.default-config.response-body-limit=0
+
+# The threat detection rule drops the flow at the start of the file, so the
+# file never closes and the firewall rule does not match. The packet that
+# drops is not checked: it depends on when the body is inspected.
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 900
+  - filter:
+      count: 1
+      match:
+        event_type: drop
+        drop.reason: "rules"
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 200
