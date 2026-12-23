@@ -1,0 +1,79 @@
+%YAML 1.1
+---
+# The bypass: a record of type 23 (application_data) from the client with no
+# ServerHello behind it. Such a record was taken as proof that the handshake
+# had finished, and that proof turns payload inspection off for the whole flow
+# in both directions, so everything after it dropped out of inspection. Two
+# flows cover both sides of the decision: in flow A (client port 4444) the
+# client sends the record and must not end the handshake; in flow B (client
+# port 4445) the server does, and its own record still ends it, as on a
+# mid-stream pickup.
+#
+# The same record shape is what ../tls-app-data-after-server-hello asserts must
+# *not* be inspected once a ServerHello has been seen, so a guard that
+# over-corrects cannot be green on both.
+#
+# input.pcap is crafted by craft-pcap.py (see that file).
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - --set
+  - app-layer.protocols.tls.encryption-handling=track-only
+
+checks:
+  # both flows ran through the TLS parser: the alerts below are about the
+  # inspection decision, not about a flow the engine never decoded
+  - filter:
+      count: 2
+      match:
+        event_type: flow
+        app_proto: tls
+  # Premise, first half: this fixture is TLS 1.2, and the value is what the
+  # *client* asserted in its hello. Nothing was negotiated, and an eve
+  # tls.version cannot say more than that here even where a tls event exists:
+  # the logger writes the server's version and falls back to the client's
+  # (src/output-json-tls.c:205-215). No tls event at all is logged for these
+  # flows, because a cert-less handshake below TLS 1.3 is skipped
+  # (src/output-json-tls.c:542, flag set at src/app-layer-ssl.c:760-764), and
+  # this engine has no tls.handshake.type field to ask. So the version is
+  # pinned through the keyword, which reads the hello of the direction the
+  # rule inspects (src/detect-tls-version.c:135-146) - one alert per flow.
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 4
+  # Premise, second half: the server never handshook. sid:5 is the same
+  # keyword in the to-client direction, where a match requires the server's
+  # own hello to have decoded, so a count of 0 here is the absence of a
+  # ServerHello rather than the absence of an event. Add a ServerHello to this
+  # capture and the count stops being 0, i.e. the fixture stops being the
+  # bypass it claims to be. The flow check above is what makes this zero
+  # mean something: both flows were decoded as TLS.
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 5
+  # the marker in the record glued to the ClientHello
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  # and a later record of the same kind
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  # the server's own record ends the handshake: the server speaks for its
+  # own track, so its payload is out of inspection as before
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 3

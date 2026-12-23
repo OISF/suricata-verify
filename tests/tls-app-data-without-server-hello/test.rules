@@ -1,0 +1,19 @@
+# Rules 1 to 3 are the assertions: markers riding in TLS records of type 23
+# (application_data) that arrive with no ServerHello anywhere in the capture.
+# They are not encrypted - the handshake never got past a client hello, so no
+# key material exists. sid:1 and sid:2 cover the client's records, whose
+# payload must stay under stream inspection. sid:3 covers the server's, which
+# must not alert: the server's own record ends the handshake.
+alert tcp any any -> any 443 (msg:"app data before server hello inspected"; content:"MARKER-1"; sid:1; rev:1;)
+alert tcp any any -> any 443 (msg:"later app data before server hello inspected"; content:"MARKER-2"; sid:2; rev:1;)
+alert tcp any 443 -> any any (msg:"server app data before its server hello"; content:"MARKER-3"; sid:3; rev:1;)
+
+# Rules 4 and 5 are the premise, not an assertion: they say which TLS version
+# this fixture is and that the server never handshook. tls.version as a keyword
+# reads the version field of the hello of the direction it is inspected in
+# (src/detect-tls-version.c), not the record header and not an event field,
+# because a cert-less TLS 1.2 flow produces no eve tls record at all
+# (src/output-json-tls.c:542). Both must hold on every engine, so they are
+# paired with the alerts above rather than standing on a zero count alone.
+alert tcp any any -> any 443 (msg:"client hello asserts tls 1.2"; tls.version:1.2; sid:4; rev:1;)
+alert tcp any 443 -> any any (msg:"server hello asserting tls 1.2, must not happen"; tls.version:1.2; sid:5; rev:1;)

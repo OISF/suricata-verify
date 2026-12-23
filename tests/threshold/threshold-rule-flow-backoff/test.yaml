@@ -3,24 +3,63 @@ requires:
 
 pcap: ../../bug-2482-01/proxyCONNECT_443.pcap
 
+# From 9.0, client TLS application data no longer ends the handshake before a
+# ServerHello: 6 flows here lose the server flight to bad checksums and stay
+# under payload inspection.
 checks:
   - filter:
+      requires:
+        lt-version: 9.0.0
       count: 1725
       match:
         event_type: alert
         alert.signature_id: 1
   - filter:
+      requires:
+        min-version: 9.0.0
+      count: 1755
+      match:
+        event_type: alert
+        alert.signature_id: 1
+  - filter:
+      requires:
+        lt-version: 9.0.0
       count: 707
       match:
         event_type: alert
         alert.signature_id: 2
   - filter:
+      requires:
+        min-version: 9.0.0
+      count: 712
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  - filter:
+      requires:
+        lt-version: 9.0.0
       count: 338
       match:
         event_type: alert
         alert.signature_id: 3
   - filter:
+      requires:
+        min-version: 9.0.0
+      count: 345
+      match:
+        event_type: alert
+        alert.signature_id: 3
+  - filter:
+      requires:
+        lt-version: 9.0.0
       count: 257
+      match:
+        event_type: alert
+        alert.signature_id: 4
+  - filter:
+      requires:
+        min-version: 9.0.0
+      count: 259
       match:
         event_type: alert
         alert.signature_id: 4
