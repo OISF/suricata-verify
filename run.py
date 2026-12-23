@@ -33,6 +33,8 @@ import threading
 import shutil
 import string
 import argparse
+import json
+import time
 import yaml
 import glob
 import re
@@ -525,6 +527,22 @@ class TestRunner:
             return None
         return lines
 
+    def wait_pcap_processed(self, env, timeout):
+        """Wait until no pcap given with the pcap-file command is queued or
+        being processed, so that the next command applies after it."""
+        def message(cmd):
+            out = subprocess.check_output(
+                [os.path.join(self.cwd, suricatasc_bin), os.path.join(self.output, "socket"),
+                 "-c", cmd], cwd=self.directory, env=env, timeout=timeout)
+            return json.loads(out)["message"]
+
+        end = time.time() + timeout
+        while time.time() < end:
+            if message("pcap-file-number") == 0 and message("pcap-current") == "None":
+                return
+            time.sleep(0.05)
+        raise TestError("pcap not processed before timeout")
+
     def terminate_process(self, p, delay):
         p.terminate()
 
@@ -640,17 +658,20 @@ class TestRunner:
                         stdout.write(start)
                     f = open(os.path.join(self.output, "sc.json"), "w")
                     for cmd in self.config["unix-commands"]:
+                        cmd = string.Template(cmd).substitute(safe_env)
                         argsl = [os.path.join(self.cwd, suricatasc_bin), os.path.join(self.output, "socket"), "-c", cmd]
                         try:
                             subprocess.check_call(
-                                argsl, shell=shell, cwd=self.directory, env=env,
+                                argsl, cwd=self.directory, env=env,
                                 stdout=f, stderr=subprocess.PIPE, timeout=timeout)
                         except:
                             raise TestError("got non zero exit code for unix-socket command %s" % cmd);
+                        if cmd.startswith("pcap-file "):
+                            self.wait_pcap_processed(env, PROC_TIMEOUT)
                     f.close()
                     argsl = [os.path.join(self.cwd, suricatasc_bin), os.path.join(self.output, "socket"), "-c", "shutdown"]
                     subprocess.check_call(
-                                argsl, shell=shell, cwd=self.directory, env=env,
+                                argsl, cwd=self.directory, env=env,
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
 
 

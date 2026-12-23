@@ -1,0 +1,60 @@
+requires:
+  min-version: 9
+
+setup:
+  - script: mkdir before after
+
+command: |
+  exec ${SRCDIR}/src/suricata -c ${TEST_DIR}/suricata.yaml -l ${OUTPUT_DIR} \
+      --unix-socket=${OUTPUT_DIR}/socket \
+      --set classification-file=${SRCDIR}/etc/classification.config \
+      --set reference-config-file=${SRCDIR}/etc/reference.config \
+      --set default-rule-path=${TEST_DIR} \
+      --set default-reputation-path=${TEST_DIR} \
+      --set reputation-categories-file=categories1.txt \
+      --set reputation-files.0=iprep1.list
+
+unix-commands:
+  - pcap-file ${TEST_DIR}/input.pcap ${OUTPUT_DIR}/before
+  - reload-rules
+  - pcap-file ${TEST_DIR}/input.pcap ${OUTPUT_DIR}/after
+
+checks:
+  - filter:
+      filename: sc.json
+      count: 3
+      match:
+        return: OK
+
+  - filter:
+      filename: before/eve.json
+      count: 1
+      match:
+        event_type: alert
+  - filter:
+      filename: before/eve.json
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_ip: 10.0.0.1
+
+  - filter:
+      filename: after/eve.json
+      count: 2
+      match:
+        event_type: alert
+  - filter:
+      filename: after/eve.json
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_ip: 10.0.0.2
+  - filter:
+      filename: after/eve.json
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        src_ip: 10.0.0.2

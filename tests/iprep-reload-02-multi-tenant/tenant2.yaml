@@ -1,0 +1,10 @@
+%YAML 1.1
+---
+
+# IP reputation settings are global, so these are not used
+reputation-categories-file: tenant-categories.txt
+reputation-files:
+  - tenant-iprep.list
+
+rule-files:
+  - test.rules

@@ -1,0 +1,24 @@
+%YAML 1.1
+---
+
+reputation-categories-file: categories.txt
+reputation-files:
+  - iprep.list
+
+multi-detect:
+  enabled: yes
+  selector: direct
+  loaders: 2
+
+  tenants:
+    - id: 1
+      yaml: tenant1.yaml
+    - id: 2
+      yaml: tenant2.yaml
+
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      types:
+        - alert
