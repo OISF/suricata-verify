@@ -1,0 +1,3 @@
+alert smtp any any -> any any (msg:"BDAT last-chunk marker"; file.data; content:"EVILMARK"; sid:1; rev:1;)
+alert smtp any any -> any any (msg:"BDAT new subject"; email.subject; content:"new"; sid:5; rev:1;)
+alert smtp any any -> any any (msg:"BDAT attachment name"; file.name; content:"two.bin"; sid:6; rev:1;)

@@ -1,0 +1,81 @@
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - -k none
+
+checks:
+  # the chunk stops half way through the attachment and the stream ends:
+  # the file is truncated, as it is for the same cut over DATA.
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        src_port: 40003
+        anomaly.event: BDAT_INCOMPLETE_CHUNK
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40003
+        fileinfo.filename: att.bin
+        fileinfo.state: TRUNCATED
+        fileinfo.size: 1968
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40003
+        email.status: PARSE_DONE
+  # Zero-length non-final chunk followed by EOF: the message is open but all
+  # declared octets arrived, so LAST is missing rather than the chunk incomplete.
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40004
+        email.status: PARSE_DONE
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        src_port: 40004
+        anomaly.event: BDAT_LAST_MISSING
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        src_port: 40004
+        anomaly.event: BDAT_INCOMPLETE_CHUNK
+  # The same zero-length non-final chunk followed by LAST completes cleanly.
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40005
+        email.status: PARSE_DONE
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        src_port: 40005
+        anomaly.event: BDAT_LAST_MISSING
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        src_port: 40005
+        anomaly.event: BDAT_INCOMPLETE_CHUNK
+  # These lifecycle cases have no MIME attachment and must not invent a file.
+  - filter:
+      count: 0
+      match:
+        event_type: fileinfo
+        src_port: 40004
+  - filter:
+      count: 0
+      match:
+        event_type: fileinfo
+        src_port: 40005

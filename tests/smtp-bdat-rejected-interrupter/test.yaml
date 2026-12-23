@@ -1,0 +1,667 @@
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - -k none
+
+checks:
+  # The server rejects the RSET, so the message survives it and the
+  # BDAT <n> LAST that follows completes it as one transaction. RSET drops the
+  # message once accepted; the rejection must keep it open.
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        src_port: 40006
+        anomaly.event: BDAT_LAST_MISSING
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        dest_port: 40006
+        anomaly.event: BDAT_LAST_MISSING
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        src_port: 40006
+        anomaly.event: BDAT_INCOMPLETE_CHUNK
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        dest_port: 40006
+        anomaly.event: BDAT_INCOMPLETE_CHUNK
+  # The completed message is parsed as one transaction.
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40006
+        tx_id: 0
+        smtp.mail_from: <alice@example.com>
+        smtp.rcpt_to[0]: <bob@example.com>
+  # The attachment is extracted whole, not cut off at the rejected command.
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40006
+        fileinfo.filename: att.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 4096
+  # BDAT reply before the rejected RSET: one whole message, no anomaly.
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40007
+        tx_id: 0
+        smtp.mail_from: <alice@example.com>
+        smtp.rcpt_to[0]: <bob@example.com>
+        email.status: PARSE_DONE
+        email.attachment[0]: att.bin
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40007
+        fileinfo.filename: att.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 4096
+        fileinfo.tx_id: 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        src_port: 40007
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        dest_port: 40007
+  # Rejected unknown verb: the old message survives for LAST.
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40008
+        tx_id: 0
+        smtp.mail_from: <alice@example.com>
+        email.status: PARSE_DONE
+        email.attachment[0]: att.bin
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40008
+        fileinfo.filename: att.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 4096
+        fileinfo.tx_id: 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        src_port: 40008
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        dest_port: 40008
+  # Rejected nested MAIL FROM: the old message survives for LAST.
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40009
+        tx_id: 0
+        smtp.mail_from: <alice@example.com>
+        email.status: PARSE_DONE
+        email.attachment[0]: att.bin
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40009
+        fileinfo.filename: att.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 4096
+        fileinfo.tx_id: 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        src_port: 40009
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        dest_port: 40009
+  # Accepted RSET with a pipelined new envelope: old message dropped, new one parsed.
+  - filter:
+      count: 2
+      match:
+        event_type: smtp
+        src_port: 40010
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40010
+        tx_id: 0
+        smtp.mail_from: <alice@example.com>
+        email.attachment[0]: att.bin
+        email.status: PARSE_DONE
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40010
+        tx_id: 1
+        smtp.mail_from: <carol@example.com>
+        smtp.rcpt_to[0]: <dave@example.com>
+        email.from: carol@example.com
+        email.to[0]: dave@example.com
+        email.status: PARSE_DONE
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40010
+        fileinfo.filename: att.bin
+        fileinfo.state: TRUNCATED
+        fileinfo.size: 1968
+        fileinfo.tx_id: 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        src_port: 40010
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        dest_port: 40010
+  # Rejected RSET with pipelined MAIL FROM: the old message survives for LAST.
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40011
+        tx_id: 0
+        smtp.mail_from: <alice@example.com>
+        email.status: PARSE_DONE
+        email.attachment[0]: att.bin
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40011
+        fileinfo.filename: att.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 4096
+        fileinfo.tx_id: 0
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        src_port: 40011
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        dest_port: 40011
+  # Accepted unknown command: old message is abandoned, new envelope is parsed.
+  - filter:
+      count: 2
+      match:
+        event_type: smtp
+        src_port: 40012
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40012
+        tx_id: 0
+        smtp.mail_from: <alice@example.com>
+        email.attachment[0]: att.bin
+        email.status: PARSE_DONE
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40012
+        tx_id: 1
+        smtp.mail_from: <carol@example.com>
+        smtp.rcpt_to[0]: <dave@example.com>
+        email.from: carol@example.com
+        email.to[0]: dave@example.com
+        email.status: PARSE_DONE
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40012
+        fileinfo.filename: att.bin
+        fileinfo.state: TRUNCATED
+        fileinfo.size: 1968
+        fileinfo.tx_id: 0
+  # The old transaction is completed by the accepted interrupter's reply,
+  # not left request-complete until the flow ends.
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40012
+        tx_id: 0
+        pcap_cnt: 273
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        src_port: 40012
+        tx_id: 0
+        anomaly.event: BDAT_LAST_MISSING
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        dest_port: 40012
+  # The refused MAIL FROM does not hide the marker in the last chunk.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40013
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40013
+        fileinfo.filename: att.bin
+        fileinfo.state: CLOSED
+  # A refused command before a refused MAIL FROM cannot hide the last chunk.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40014
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40014
+        fileinfo.filename: att.bin
+        fileinfo.state: CLOSED
+  # A long chunk behind a refused MAIL is inspected through its last segment.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40016
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40016
+        fileinfo.filename: att.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 5152
+  # A marker in the first segment behind an unknown command is also inspected.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40017
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40017
+        fileinfo.filename: att.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 6230
+  # A small chunk split into 40-byte segments retains its last-segment marker.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40018
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40018
+        fileinfo.filename: att.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 33
+  # A refused command before an accepted RSET must not hide the new message.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40019
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40019
+        tx_id: 1
+        smtp.mail_from: <carol@example.com>
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40019
+        fileinfo.filename: two.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 32
+  # Refused MAIL followed by accepted RSET selects the new Carol message.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40020
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40020
+        tx_id: 2
+        smtp.mail_from: <carol@example.com>
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40020
+        fileinfo.filename: two.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 32
+  # All commands refused: LAST closes the original Alice attachment whole.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40021
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40021
+        smtp.mail_from: <alice@example.com>
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40021
+        fileinfo.filename: att.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 33
+  # Completed messages must survive a refused nested MAIL rollback.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40022
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40022
+        tx_id: 0
+        smtp.mail_from: <alice@example.com>
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40022
+        fileinfo.filename: att.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 33
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40023
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40023
+        tx_id: 0
+        smtp.mail_from: <alice@example.com>
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40023
+        fileinfo.filename: att.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 33
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40024
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40024
+        tx_id: 0
+        smtp.mail_from: <alice@example.com>
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40024
+        fileinfo.filename: att.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 33
+  # Accepted EHLO/HELO chains must inspect the new message and its metadata.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40025
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40025
+        alert.signature_id: 5
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40025
+        alert.signature_id: 6
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40025
+        fileinfo.filename: two.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 32
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40025
+        smtp.rcpt_to[0]: <dave@example.com>
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40026
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40026
+        alert.signature_id: 5
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40026
+        alert.signature_id: 6
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40026
+        fileinfo.filename: two.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 32
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40026
+        smtp.rcpt_to[0]: <dave@example.com>
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40027
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40027
+        alert.signature_id: 5
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40027
+        alert.signature_id: 6
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40027
+        fileinfo.filename: two.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 32
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40027
+        smtp.rcpt_to[0]: <dave@example.com>
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40028
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40028
+        alert.signature_id: 5
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40028
+        alert.signature_id: 6
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40028
+        fileinfo.filename: two.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 32
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40028
+        smtp.rcpt_to[0]: <dave@example.com>
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40029
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40029
+        alert.signature_id: 5
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40029
+        alert.signature_id: 6
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40029
+        fileinfo.filename: two.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 32
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40029
+        smtp.rcpt_to[0]: <dave@example.com>
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40030
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40030
+        alert.signature_id: 5
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40030
+        alert.signature_id: 6
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40030
+        fileinfo.filename: two.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 32
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40030
+        smtp.rcpt_to[0]: <dave@example.com>

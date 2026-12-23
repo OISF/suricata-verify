@@ -1,0 +1,202 @@
+requires:
+  min-version: 9
+
+pcap: input.pcap
+
+args:
+  - -k none
+
+checks:
+  # the same message over BDAT (port 40014) and DATA (port 40015): a base64
+  # attachment on one 8192-char line and an 8bit attachment that is one
+  # 12288-byte line. DATA does not cap body lines, so neither may BDAT.
+  - filter:
+      count: 2
+      match:
+        event_type: fileinfo
+        fileinfo.filename: b64line.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 6144
+  - filter:
+      count: 2
+      match:
+        event_type: fileinfo
+        fileinfo.filename: longline.txt
+        fileinfo.state: CLOSED
+        fileinfo.size: 12288
+  # the 5000-byte X-Long header line is capped on both framings
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        dest_port: 40014
+        anomaly.event: TRUNCATED_LINE
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        dest_port: 40015
+        anomaly.event: TRUNCATED_LINE
+  # A complete slice and assembled segments have identical cap and metadata results.
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        dest_port: 40021
+        anomaly.event: MIME_LONG_LINE
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        dest_port: 40021
+        anomaly.event: MIME_LONG_HEADER_VALUE
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        dest_port: 40021
+        anomaly.event: TRUNCATED_LINE
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40021
+        email.status: PARSE_DONE
+        email.from: alice@example.com
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        dest_port: 40022
+        anomaly.event: MIME_LONG_LINE
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        dest_port: 40022
+        anomaly.event: MIME_LONG_HEADER_VALUE
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        dest_port: 40022
+        anomaly.event: TRUNCATED_LINE
+  - filter:
+      count: 1
+      match:
+        event_type: smtp
+        src_port: 40022
+        email.status: PARSE_DONE
+        email.from: alice@example.com
+  # A boundary-like string at offset 4096 is mid-line content on both paths.
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40016
+        fileinfo.filename: att.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 4108
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40017
+        fileinfo.filename: att.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 4108
+  # Bare LF and CRLF are preserved without a stale extra byte on both paths.
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40018
+        fileinfo.filename: att.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 6
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40019
+        fileinfo.filename: att.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 6
+  # A chunk boundary after 4096 body octets does not turn the next chunk's
+  # boundary string into a real MIME boundary; the last-chunk marker matches.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40020
+        alert.signature_id: 1
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40020
+        fileinfo.filename: att.bin
+        fileinfo.state: CLOSED
+  # Quoted-printable body delivery is not changed by the header-only split.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40023
+        alert.signature_id: 1
+        files[0].filename: qp.bin
+        files[0].state: CLOSED
+        files[0].size: 4205
+        email.attachment[0]: qp.bin
+        email.status: PARSE_DONE
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40023
+        fileinfo.filename: qp.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 4205
+  - filter:
+      count: 1
+      match:
+        event_type: anomaly
+        dest_port: 40023
+        anomaly.event: MIME_LONG_ENC_LINE
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        dest_port: 40023
+        anomaly.event: MIME_INVALID_QP
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_port: 40024
+        alert.signature_id: 1
+        files[0].filename: qp.bin
+        files[0].state: CLOSED
+        files[0].size: 4205
+        email.attachment[0]: qp.bin
+        email.status: PARSE_DONE
+  - filter:
+      count: 1
+      match:
+        event_type: fileinfo
+        src_port: 40024
+        fileinfo.filename: qp.bin
+        fileinfo.state: CLOSED
+        fileinfo.size: 4205
+  - filter:
+      count: 2
+      match:
+        event_type: anomaly
+        dest_port: 40024
+        anomaly.event: MIME_LONG_ENC_LINE
+  - filter:
+      count: 0
+      match:
+        event_type: anomaly
+        dest_port: 40024
+        anomaly.event: MIME_INVALID_QP

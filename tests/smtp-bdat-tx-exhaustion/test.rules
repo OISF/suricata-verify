@@ -1,0 +1,1 @@
+alert smtp any any -> any any (msg:"p235 marker in file_data"; file.data; content:"PROBE235MARKER"; sid:1; rev:1;)
