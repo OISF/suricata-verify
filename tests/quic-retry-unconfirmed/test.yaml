@@ -1,0 +1,25 @@
+%YAML 1.1
+---
+
+requires:
+  min-version: 9
+
+args:
+  - --set app-layer.protocols.quic.detection-ports.dp=4434
+
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1000001
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1000002
+  - filter:
+      count: 1
+      match:
+        event_type: quic
+        quic.sni: attacker.example.com

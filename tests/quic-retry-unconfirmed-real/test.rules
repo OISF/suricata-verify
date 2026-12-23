@@ -1,0 +1,4 @@
+alert quic any any -> any any (msg:"real hello sni"; quic.sni; content:"evil.example"; sid:1000001; rev:1;)
+alert quic any any -> any any (msg:"real hello ja4"; ja4.hash; content:"q13"; quic.sni; content:"evil.example"; sid:1000002; rev:1;)
+alert quic any any -> any any (msg:"flagged real hello"; app-layer-event:quic.retry_unconfirmed; quic.sni; content:"evil.example"; sid:1000003; rev:1;)
+alert quic any any -> any any (msg:"decoy hello"; quic.sni; content:"decoy.example"; sid:1000004; rev:1;)

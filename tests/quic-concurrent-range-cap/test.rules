@@ -1,0 +1,1 @@
+alert quic any any -> any any (msg:"crypto_frag_too_long"; app-layer-event:quic.crypto_frag_too_long; sid:1000100; rev:1;)
