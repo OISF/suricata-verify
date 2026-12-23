@@ -1,0 +1,29 @@
+# A rule-defined CIDR set is reloaded from its load file on rule reload.
+environment: tap
+shutdown: client
+
+requires:
+  min-version: 9
+  command:
+    - jq
+    - ping
+
+args:
+  - --pcap=br0
+  - --runmode single
+  - --set pcap.bpf-filter=icmp
+
+before: |
+  cp ${TESTDIR}/cidr.rules ${OUTDIR}/suricata.rules
+  cp ${TESTDIR}/cidr-1.lst ${OUTDIR}/cidr.lst
+
+client: |
+  exec bash ${TESTDIR}/client.sh
+
+checks:
+  # only the ping before the reload alerts
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1

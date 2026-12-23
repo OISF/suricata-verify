@@ -1,0 +1,1 @@
+alert icmp any any -> any any (itype:8; ip.dst; dataset:isset,reload-cidr,type cidr,load cidr.lst; sid:1;)
