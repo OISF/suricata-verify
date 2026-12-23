@@ -1,0 +1,3 @@
+alert llmnr any any -> any any (msg:"LLMNR follow-up query"; flow:to_server; llmnr.queries.rrname; content:"after"; sid:1; rev:1;)
+alert llmnr any any -> any any (msg:"LLMNR malformed data"; flow:to_server; app-layer-event:llmnr.malformed_data; sid:2; rev:1;)
+alert llmnr any any -> any any (msg:"LLMNR event on a valid query"; flow:to_server; llmnr.queries.rrname; content:"after"; app-layer-event:llmnr.malformed_data; sid:3; rev:1;)

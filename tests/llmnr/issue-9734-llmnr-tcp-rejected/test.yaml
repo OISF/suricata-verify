@@ -1,0 +1,102 @@
+requires:
+  min-version: 9
+
+checks:
+  # Log all lookups. The rejected message with a readable header is logged
+  # without a question, the one that is too short is not logged.
+  - filter:
+      count: 3
+      match:
+        event_type: llmnr
+        llmnr.type: request
+        llmnr.queries[0].rrname: before
+  - filter:
+      count: 3
+      match:
+        event_type: llmnr
+        llmnr.type: response
+        llmnr.queries[0].rrname: before
+  - filter:
+      count: 3
+      match:
+        event_type: llmnr
+        llmnr.type: request
+        llmnr.queries[0].rrname: after
+  - filter:
+      count: 3
+      match:
+        event_type: llmnr
+        llmnr.type: response
+        llmnr.queries[0].rrname: after
+  - filter:
+      count: 1
+      match:
+        event_type: llmnr
+        src_port: 41001
+        llmnr.id: 2
+        not-has-key: llmnr.queries
+  - filter:
+      count: 13
+      match:
+        event_type: llmnr
+
+  # The query rule matches in every session.
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 41000
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 41001
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 1
+        src_port: 41002
+
+  # Each rejected message has a transaction of its own with the event.
+  - filter:
+      count: 2
+      match:
+        event_type: anomaly
+        anomaly.app_proto: llmnr
+        anomaly.event: malformed_data
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        src_port: 41001
+        tx_id: 2
+        llmnr.id: 2
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 2
+        src_port: 41002
+        tx_id: 3
+        not-has-key: llmnr
+  - filter:
+      count: 2
+      match:
+        event_type: alert
+        alert.signature_id: 2
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 3
+
+  # A rejected message is not a fatal TCP parser error.
+  - filter:
+      count: 1
+      match:
+        event_type: stats
+        stats.app_layer.error.llmnr_tcp.parser: 0
