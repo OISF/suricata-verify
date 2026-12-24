@@ -1,0 +1,22 @@
+%YAML 1.1
+---
+
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - files
+        - alert
+  - file-store:
+      version: 2
+      enabled: yes
+
+app-layer:
+  protocols:
+    http:
+      libhtp:
+        default-config:
+          request-body-limit: 0
+          randomize-inspection-sizes: no

@@ -1,0 +1,4 @@
+alert http any any -> any any (msg:"store a file, wait for the body"; file.data; content:"MZ"; startswith; fast_pattern; filestore; http.request_body; content:"LASTMARK"; sid:1;)
+alert http any [43140,43150] -> any any (msg:"file size before file data"; filesize:>100; filestore; file.data; content:"MZ"; startswith; sid:2;)
+alert http any 43030 -> any any (msg:"byte of the first file"; http.uri; content:"/upload"; fast_pattern; file.data; content:"MZ"; startswith; byte_extract:1,2,val; filesize:<5000; filestore; http.request_body; content:"LASTMARK"; byte_test:1,=,val,0,relative; sid:3;)
+alert http any 43110 -> any any (msg:"two files"; file.data; content:"MZ"; startswith; filesize:>500; filestore; sid:4;)

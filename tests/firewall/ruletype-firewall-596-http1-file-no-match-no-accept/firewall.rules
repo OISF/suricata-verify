@@ -1,0 +1,13 @@
+# Accept the TCP handshake and keep established flows alive at the
+# packet level.
+accept:hook tcp:all any any -> any any (flow:not_established; sid:1000;)
+accept:hook tcp:all any any <> any any (flow:established; sid:1001;)
+
+accept:hook http1:<request_body any any -> any any (sid:90;)
+
+# Accept an upload with a file named "upload..." that is smaller than 1000 bytes
+# and has "OK" in it.
+accept:hook http1:request_body any any -> any any (file.name; content:"upload"; fast_pattern; file.data; content:"OK"; filesize:<1000; sid:200;)
+accept:hook http1:request_trailer any any -> any any (sid:105;)
+accept:hook http1:request_complete any any -> any any (sid:106;)
+accept:tx http1:response_started any any -> any any (sid:201;)

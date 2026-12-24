@@ -1,0 +1,66 @@
+requires:
+  min-version: 9.0
+
+pcap: ../../file-rules-several-files-pending/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+# Both files of the uploads on these ports are named "upload..." and neither has
+# "OK" in it. The packets of the request body are dropped from the first one on.
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43130
+      alert.signature_id: 2201001
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43130
+      alert.signature_id: 200
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      src_port: 43130
+      pcap_cnt: 1142
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      src_port: 43130
+      pcap_cnt: 1144
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      src_port: 43130
+      pcap_cnt: 1146
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      src_port: 43130
+      pcap_cnt: 1148
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      src_port: 43130
+      pcap_cnt: 1150
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      src_port: 43130
+      pcap_cnt: 1152
+- filter:
+    count: 1
+    match:
+      event_type: drop
+      src_port: 43130
+      pcap_cnt: 1154

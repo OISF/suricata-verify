@@ -1,0 +1,2542 @@
+requires:
+  min-version: 9.0
+
+args:
+- -k none --runmode=single --set packet-alert-max=60
+
+# One file matches the file part of each rule before the rest of the rule does,
+# and another file of the same upload does not. That must not undo the match.
+# The .bin files start with MZ. Rules 1-10 need one that is smaller than 5000
+# bytes, rules 2 and 6 one with 3000 bytes. In the uploads on ports 4304x and
+# 4308x the .bin file has 7000 bytes and only a text file is smaller: no rule may
+# combine the two.
+#
+# On ports 4310x the text that rules 8 and 9 look for in the body comes before
+# the file that matches. Rules 4 to 7 look for it after the file and are not
+# checked there. The server's response on port 43090 has a body.
+#
+# Rules 1-3 and 10 alert on the response, so the client port is the destination
+# port.
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43010
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43010
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43010
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43010
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43010
+      alert.signature_id: 5
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43010
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43010
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43010
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43010
+      alert.signature_id: 9
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43010
+      alert.signature_id: 10
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43010
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43010
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43010
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43010
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43010
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43010
+      alert.signature_id: 17
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43011
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43011
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43011
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43011
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43011
+      alert.signature_id: 5
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43011
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43011
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43011
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43011
+      alert.signature_id: 9
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43011
+      alert.signature_id: 10
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43011
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43011
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43011
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43011
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43011
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43011
+      alert.signature_id: 17
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43020
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43020
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43020
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43020
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43020
+      alert.signature_id: 5
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43020
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43020
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43020
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43020
+      alert.signature_id: 9
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43020
+      alert.signature_id: 10
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43020
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43020
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43020
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43020
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43020
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43020
+      alert.signature_id: 17
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43021
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43021
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43021
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43021
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43021
+      alert.signature_id: 5
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43021
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43021
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43021
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43021
+      alert.signature_id: 9
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43021
+      alert.signature_id: 10
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43021
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43021
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43021
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43021
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43021
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43021
+      alert.signature_id: 17
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43030
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43030
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43030
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43030
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43030
+      alert.signature_id: 5
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43030
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43030
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43030
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43030
+      alert.signature_id: 9
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43030
+      alert.signature_id: 10
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43030
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43030
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43030
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43030
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43030
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43030
+      alert.signature_id: 17
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43031
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43031
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43031
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43031
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43031
+      alert.signature_id: 5
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43031
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43031
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43031
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43031
+      alert.signature_id: 9
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43031
+      alert.signature_id: 10
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43031
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43031
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43031
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43031
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43031
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43031
+      alert.signature_id: 17
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43040
+      alert.signature_id: 1
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43040
+      alert.signature_id: 2
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43040
+      alert.signature_id: 3
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43040
+      alert.signature_id: 4
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43040
+      alert.signature_id: 5
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43040
+      alert.signature_id: 6
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43040
+      alert.signature_id: 7
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43040
+      alert.signature_id: 8
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43040
+      alert.signature_id: 9
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43040
+      alert.signature_id: 10
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43040
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43040
+      alert.signature_id: 13
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43040
+      alert.signature_id: 14
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43040
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43040
+      alert.signature_id: 16
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43040
+      alert.signature_id: 17
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43041
+      alert.signature_id: 1
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43041
+      alert.signature_id: 2
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43041
+      alert.signature_id: 3
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43041
+      alert.signature_id: 4
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43041
+      alert.signature_id: 5
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43041
+      alert.signature_id: 6
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43041
+      alert.signature_id: 7
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43041
+      alert.signature_id: 8
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43041
+      alert.signature_id: 9
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43041
+      alert.signature_id: 10
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43041
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43041
+      alert.signature_id: 13
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43041
+      alert.signature_id: 14
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43041
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43041
+      alert.signature_id: 16
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43041
+      alert.signature_id: 17
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43050
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43050
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43050
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43050
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43050
+      alert.signature_id: 5
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43050
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43050
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43050
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43050
+      alert.signature_id: 9
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43050
+      alert.signature_id: 10
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43050
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43050
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43050
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43050
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43050
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43050
+      alert.signature_id: 17
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43051
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43051
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43051
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43051
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43051
+      alert.signature_id: 5
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43051
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43051
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43051
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43051
+      alert.signature_id: 9
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43051
+      alert.signature_id: 10
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43051
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43051
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43051
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43051
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43051
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43051
+      alert.signature_id: 17
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43060
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43060
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43060
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43060
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43060
+      alert.signature_id: 5
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43060
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43060
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43060
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43060
+      alert.signature_id: 9
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43060
+      alert.signature_id: 10
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43060
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43060
+      alert.signature_id: 13
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43060
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43060
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43060
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43060
+      alert.signature_id: 17
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43061
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43061
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43061
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43061
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43061
+      alert.signature_id: 5
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43061
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43061
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43061
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43061
+      alert.signature_id: 9
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43061
+      alert.signature_id: 10
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43061
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43061
+      alert.signature_id: 13
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43061
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43061
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43061
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43061
+      alert.signature_id: 17
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43070
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43070
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43070
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43070
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43070
+      alert.signature_id: 5
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43070
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43070
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43070
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43070
+      alert.signature_id: 9
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43070
+      alert.signature_id: 10
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43070
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43070
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43070
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43070
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43070
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43070
+      alert.signature_id: 17
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43071
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43071
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43071
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43071
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43071
+      alert.signature_id: 5
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43071
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43071
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43071
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43071
+      alert.signature_id: 9
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43071
+      alert.signature_id: 10
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43071
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43071
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43071
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43071
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43071
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43071
+      alert.signature_id: 17
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43080
+      alert.signature_id: 1
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43080
+      alert.signature_id: 2
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43080
+      alert.signature_id: 3
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43080
+      alert.signature_id: 4
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43080
+      alert.signature_id: 5
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43080
+      alert.signature_id: 6
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43080
+      alert.signature_id: 7
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43080
+      alert.signature_id: 8
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43080
+      alert.signature_id: 9
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43080
+      alert.signature_id: 10
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43080
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43080
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43080
+      alert.signature_id: 14
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43080
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43080
+      alert.signature_id: 16
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43080
+      alert.signature_id: 17
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43081
+      alert.signature_id: 1
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43081
+      alert.signature_id: 2
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43081
+      alert.signature_id: 3
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43081
+      alert.signature_id: 4
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43081
+      alert.signature_id: 5
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43081
+      alert.signature_id: 6
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43081
+      alert.signature_id: 7
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43081
+      alert.signature_id: 8
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43081
+      alert.signature_id: 9
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43081
+      alert.signature_id: 10
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43081
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43081
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43081
+      alert.signature_id: 14
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43081
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43081
+      alert.signature_id: 16
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43081
+      alert.signature_id: 17
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43100
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43100
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43100
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43100
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43100
+      alert.signature_id: 9
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43100
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43100
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43100
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43100
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43100
+      alert.signature_id: 17
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43101
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43101
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43101
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43101
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43101
+      alert.signature_id: 9
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43101
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43101
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43101
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43101
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43101
+      alert.signature_id: 17
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43110
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43110
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43110
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43110
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43110
+      alert.signature_id: 5
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43110
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43110
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43110
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43110
+      alert.signature_id: 9
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43110
+      alert.signature_id: 10
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43110
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43110
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43110
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43110
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43110
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43111
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43111
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43111
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43111
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43111
+      alert.signature_id: 5
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43111
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43111
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43111
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43111
+      alert.signature_id: 9
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43111
+      alert.signature_id: 10
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43111
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43111
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43111
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43111
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43111
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43120
+      alert.signature_id: 1
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43120
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43120
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43120
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43120
+      alert.signature_id: 5
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43120
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43120
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43120
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43120
+      alert.signature_id: 9
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43120
+      alert.signature_id: 10
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43120
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43120
+      alert.signature_id: 13
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43120
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43120
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43120
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43121
+      alert.signature_id: 1
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43121
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43121
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43121
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43121
+      alert.signature_id: 5
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43121
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43121
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43121
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43121
+      alert.signature_id: 9
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43121
+      alert.signature_id: 10
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43121
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43121
+      alert.signature_id: 13
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43121
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43121
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43121
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43140
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43140
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43140
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43140
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43140
+      alert.signature_id: 5
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43140
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43140
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43140
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43140
+      alert.signature_id: 9
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43140
+      alert.signature_id: 10
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43140
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43140
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43140
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43140
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43140
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43140
+      alert.signature_id: 17
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43141
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43141
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43141
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43141
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43141
+      alert.signature_id: 5
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43141
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43141
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43141
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43141
+      alert.signature_id: 9
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43141
+      alert.signature_id: 10
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43141
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43141
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43141
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43141
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43141
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43141
+      alert.signature_id: 17
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43150
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43150
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43150
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43150
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43150
+      alert.signature_id: 5
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43150
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43150
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43150
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43150
+      alert.signature_id: 9
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43150
+      alert.signature_id: 10
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43150
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43150
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43150
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43150
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43150
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43150
+      alert.signature_id: 17
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43151
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43151
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43151
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43151
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43151
+      alert.signature_id: 5
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43151
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43151
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43151
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43151
+      alert.signature_id: 9
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43151
+      alert.signature_id: 10
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43151
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43151
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43151
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43151
+      alert.signature_id: 15
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43151
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43151
+      alert.signature_id: 17
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43090
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43090
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43090
+      alert.signature_id: 3
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43090
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43090
+      alert.signature_id: 5
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43090
+      alert.signature_id: 6
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43090
+      alert.signature_id: 7
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43090
+      alert.signature_id: 8
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43090
+      alert.signature_id: 9
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43090
+      alert.signature_id: 10
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43090
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43090
+      alert.signature_id: 13
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      dest_port: 43090
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43090
+      alert.signature_id: 15
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43090
+      alert.signature_id: 16
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43090
+      alert.signature_id: 17
+# The byte that rule 12 compares comes after the file that is too large.
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43160
+      alert.signature_id: 12
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 43161
+      alert.signature_id: 12
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      dest_port: 43180
+      alert.signature_id: 16
+# one alert for b.bin, also when c.txt opens in the next packet
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43190
+      alert.signature_id: 17

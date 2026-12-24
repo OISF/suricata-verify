@@ -1,0 +1,99 @@
+requires:
+  min-version: 9.0
+
+pcap: ../file-rules-several-files-pending/input.pcap
+
+args:
+- -k none --runmode=single 
+
+# The rule matches on a .bin file, and on the body right after that file. The
+# text file in front of it on port 43150 must not be stored.
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43140
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 43140
+      fileinfo.filename: a.bin
+      fileinfo.size: 3000
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43150
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 43150
+      fileinfo.filename: b.bin
+      fileinfo.size: 3000
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 43150
+      fileinfo.filename: a.txt
+      fileinfo.size: 4000
+      fileinfo.stored: false
+# a small text file follows the .bin file, before the body match
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43170
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 43170
+      fileinfo.filename: a.bin
+      fileinfo.size: 3000
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 43170
+      fileinfo.filename: b.txt
+      fileinfo.size: 48
+      fileinfo.stored: false
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 43030
+      alert.signature_id: 3
+# b.bin is still open when a.bin matches
+- filter:
+    count: 2
+    match:
+      event_type: alert
+      src_port: 43110
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 43110
+      fileinfo.filename: a.bin
+      fileinfo.size: 3000
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 43110
+      fileinfo.filename: b.bin
+      fileinfo.size: 4000
+      fileinfo.stored: true

@@ -1,0 +1,2 @@
+alert http any 44110 -> any any (msg:"byte of a file with another name"; http.uri; content:"/upload"; fast_pattern; file.data; content:"MZ"; startswith; byte_extract:1,2,val; http.request_body; content:"LASTMARK"; byte_test:1,=,val,0,relative; file.name; content:".bin"; endswith; filesize:<5000; sid:1;)
+alert http any 44120 -> any any (msg:"byte of a file that is too large"; http.uri; content:"/upload"; fast_pattern; file.data; content:"MZ"; startswith; byte_extract:1,2,val; http.request_body; content:"LASTMARK"; byte_test:1,=,val,0,relative; filesize:<5000; sid:2;)

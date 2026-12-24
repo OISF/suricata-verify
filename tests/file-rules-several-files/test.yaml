@@ -1,0 +1,842 @@
+requires:
+  min-version: 9.0
+
+args:
+- -k none --runmode=single --set packet-alert-max=60
+
+# The 3000-byte file that starts with MZ is in every flow except
+# those on ports 4109x and 4209x, and in exe.list; the large text file is in
+# text.list. Rules 1 and 11 alert once per flow.
+# Rules 2 and 12 need both conditions on one file, so they never alert.
+checks:
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 41010
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 41011
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 41020
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 41021
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 41030
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 41031
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 41040
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 41041
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 41050
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 41051
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 41060
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 41061
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 41070
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 41071
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 41080
+      alert.signature_id: 1
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 41081
+      alert.signature_id: 1
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 2
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 42010
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 42011
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 42020
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 42021
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 42030
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 42031
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 42040
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 42041
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 42050
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 42051
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 42060
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 42061
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 42070
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 42071
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 42080
+      alert.signature_id: 11
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 42081
+      alert.signature_id: 11
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      alert.signature_id: 12
+# Rules 3 and 13 store only the 3000-byte file.
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41080
+      fileinfo.filename: b.txt
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 41080
+      fileinfo.filename: c.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42080
+      fileinfo.filename: b.txt
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 42080
+      fileinfo.filename: c.bin
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 41010
+      fileinfo.filename: a.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41010
+      fileinfo.filename: b.txt
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 41011
+      fileinfo.filename: a.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41011
+      fileinfo.filename: b.txt
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 41020
+      fileinfo.filename: a.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41020
+      fileinfo.filename: b.txt
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 41021
+      fileinfo.filename: a.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41021
+      fileinfo.filename: b.txt
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41030
+      fileinfo.filename: a.txt
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 41030
+      fileinfo.filename: b.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41031
+      fileinfo.filename: a.txt
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 41031
+      fileinfo.filename: b.bin
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 41040
+      fileinfo.filename: a.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41040
+      fileinfo.filename: b.bin
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 41041
+      fileinfo.filename: a.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41041
+      fileinfo.filename: b.bin
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 41050
+      fileinfo.filename: a.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41050
+      fileinfo.filename: b.txt
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41050
+      fileinfo.filename: c.bin
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 41051
+      fileinfo.filename: a.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41051
+      fileinfo.filename: b.txt
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41051
+      fileinfo.filename: c.bin
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 41060
+      fileinfo.filename: a.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41060
+      fileinfo.filename: b.txt
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41060
+      fileinfo.filename: c.txt
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 41061
+      fileinfo.filename: a.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41061
+      fileinfo.filename: b.txt
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41061
+      fileinfo.filename: c.txt
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41070
+      fileinfo.filename: a.txt
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 41070
+      fileinfo.filename: b.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41070
+      fileinfo.filename: c.txt
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41071
+      fileinfo.filename: a.txt
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 41071
+      fileinfo.filename: b.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41071
+      fileinfo.filename: c.txt
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41081
+      fileinfo.filename: a.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41081
+      fileinfo.filename: b.txt
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 41081
+      fileinfo.filename: c.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 41081
+      fileinfo.filename: d.txt
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 42010
+      fileinfo.filename: a.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42010
+      fileinfo.filename: b.txt
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 42011
+      fileinfo.filename: a.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42011
+      fileinfo.filename: b.txt
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 42020
+      fileinfo.filename: a.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42020
+      fileinfo.filename: b.txt
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 42021
+      fileinfo.filename: a.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42021
+      fileinfo.filename: b.txt
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42030
+      fileinfo.filename: a.txt
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 42030
+      fileinfo.filename: b.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42031
+      fileinfo.filename: a.txt
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 42031
+      fileinfo.filename: b.bin
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 42040
+      fileinfo.filename: a.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42040
+      fileinfo.filename: b.bin
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 42041
+      fileinfo.filename: a.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42041
+      fileinfo.filename: b.bin
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 42050
+      fileinfo.filename: a.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42050
+      fileinfo.filename: b.txt
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42050
+      fileinfo.filename: c.bin
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 42051
+      fileinfo.filename: a.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42051
+      fileinfo.filename: b.txt
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42051
+      fileinfo.filename: c.bin
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 42060
+      fileinfo.filename: a.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42060
+      fileinfo.filename: b.txt
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42060
+      fileinfo.filename: c.txt
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 42061
+      fileinfo.filename: a.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42061
+      fileinfo.filename: b.txt
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42061
+      fileinfo.filename: c.txt
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42070
+      fileinfo.filename: a.txt
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 42070
+      fileinfo.filename: b.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42070
+      fileinfo.filename: c.txt
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42071
+      fileinfo.filename: a.txt
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 42071
+      fileinfo.filename: b.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42071
+      fileinfo.filename: c.txt
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42081
+      fileinfo.filename: a.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42081
+      fileinfo.filename: b.txt
+      fileinfo.stored: true
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 42081
+      fileinfo.filename: c.bin
+      fileinfo.stored: true
+- filter:
+    count: 0
+    match:
+      event_type: fileinfo
+      src_port: 42081
+      fileinfo.filename: d.txt
+      fileinfo.stored: true
+# Rule 14 reads the third byte of a.bin (7) from the variable after b.txt has
+# opened, and compares it with the byte after LASTMARK in the last form field.
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 42010
+      alert.signature_id: 14
+- filter:
+    count: 1
+    match:
+      event_type: alert
+      src_port: 42011
+      alert.signature_id: 14
+# On ports 4109x and 4209x the two .bin files are small and the large file is
+# c.txt, so rules 4 and 15 must not alert.
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 41090
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 41090
+      fileinfo.filename: c.txt
+      fileinfo.size: 40000
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 41091
+      alert.signature_id: 4
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 41091
+      fileinfo.filename: c.txt
+      fileinfo.size: 40000
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 42090
+      alert.signature_id: 15
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 42090
+      fileinfo.filename: c.txt
+      fileinfo.size: 40000
+- filter:
+    count: 0
+    match:
+      event_type: alert
+      src_port: 42091
+      alert.signature_id: 15
+- filter:
+    count: 1
+    match:
+      event_type: fileinfo
+      src_port: 42091
+      fileinfo.filename: c.txt
+      fileinfo.size: 40000

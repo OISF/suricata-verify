@@ -1,0 +1,28 @@
+requires:
+  min-version: 9.0
+
+pcap: ../../file-rules-match-per-file/input.pcap
+
+args:
+  - --simulate-ips
+  - -k none
+
+# Only the upload from port 52011 is checked: a.bin has 3000 bytes and b.txt
+# has 4000 bytes.
+checks:
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        alert.signature_id: 200
+        src_port: 52011
+  - filter:
+      count: 0
+      match:
+        event_type: drop
+        src_port: 52011
+  - filter:
+      count: 0
+      match:
+        event_type: drop
+        dest_port: 52011

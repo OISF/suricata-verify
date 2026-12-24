@@ -1,0 +1,4 @@
+alert http any any => any any (msg:"file and response"; http.uri; content:"/upload"; file.data: to_server; content:"MZ"; startswith; http.server; content:"srv1"; sid:1;)
+alert http any any -> any any (msg:"file"; file.data; content:"MZ"; startswith; sid:2;)
+alert http any any -> any any (msg:"uri and file"; http.uri; content:"/upload"; fast_pattern; file.data; content:"MZ"; startswith; sid:3;)
+alert http any any => any any (msg:"byte of the file in the response"; http.uri; content:"/upload"; fast_pattern; file.data: to_server; content:"MZ"; startswith; byte_extract:1,0,val,relative,string,dec; filesize: to_server,>50000; http.server; content:"srv"; byte_test:1,=,val,0,relative,string,dec; sid:4;)

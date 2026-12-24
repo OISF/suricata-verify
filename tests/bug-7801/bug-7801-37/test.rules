@@ -1,0 +1,1 @@
+alert http any any => any any (msg:"http.uri sets v, http.stat_code reads it, the request body arrives last"; http.uri; content:"v="; fast_pattern; byte_extract:3,0,v,relative,string,dec; http.request_body; content:"body"; http.stat_code; byte_test:3,<,v,0,string,dec; sid:1;)
