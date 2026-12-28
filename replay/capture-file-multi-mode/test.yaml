@@ -1,0 +1,22 @@
+requires:
+  min-version: 9
+  os: linux
+
+tcpreplay_args:
+  - --pps=100
+
+timeout: 5
+
+pcap: ../capture-file-normal-mode/extracted_from_smallFlows.pcap
+
+rules: test.rules
+
+args:
+- -k none
+
+checks:
+  - filter:
+      count: 3
+      match:
+        event_type: alert
+        capture_file.__find: 'pcap.'
