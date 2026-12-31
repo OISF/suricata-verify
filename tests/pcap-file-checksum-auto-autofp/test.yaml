@@ -1,0 +1,15 @@
+requires:
+  min-version: 9
+
+args:
+  - --runmode autofp
+
+count: 10
+
+checks:
+  - stats:
+      tcp.sessions: 500
+  - filter:
+      count: 500
+      match:
+        event_type: http
